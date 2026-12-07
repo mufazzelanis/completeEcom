@@ -683,8 +683,8 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
     ->whereNull('parent_id')->active()->orderBy('sort_order')->take(12)->get());
 @endphp
 
-{{-- Top Utility Bar --}}
-@if($topBarEnabled)
+{{-- Top Utility Bar (the Clean header has its own strip with these links) --}}
+@if($topBarEnabled && $headerLayout !== 'clean')
 <div class="bg-gray-800 text-gray-300 text-xs hidden md:block">
     <div class="max-w-[1200px] mx-auto px-4 flex items-center justify-between h-8">
         <div class="flex items-center gap-4">
@@ -826,7 +826,19 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
      (a CSS filter, which like `transform` makes its element a containing block for
      fixed descendants); as a sibling of <header> rather than nested inside it, the
      drawer isn't affected by that at all. --}}
-<header class="{{ $stickyHeader ? 'bg-white/75 dark:bg-gray-900/75 backdrop-blur-xl backdrop-saturate-150 sticky top-0' : 'bg-white dark:bg-gray-900' }} shadow-sm z-50 transition-colors">
+<header class="{{ $stickyHeader ? 'bg-white/75 dark:bg-gray-900/75 backdrop-blur-xl backdrop-saturate-150 sticky top-0' : 'bg-white dark:bg-gray-900' }} {{ $headerLayout === 'clean' ? 'chx-header' : '' }} shadow-sm z-50 transition-colors">
+    @if($headerLayout === 'clean')
+    {{-- Clean layout: phones keep the floating capsule (logo + icons), desktop gets partials/storefront/header-clean --}}
+    <div class="md:hidden max-w-[1200px] mx-auto px-2 pt-2">
+        <div class="rounded-2xl bg-white/95 dark:bg-gray-900/95 shadow-[0_4px_20px_-2px_rgb(var(--brand-500)/0.18)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.5)] ring-1 ring-orange-100/70 dark:ring-gray-800/80 px-2">
+            <div class="flex items-center justify-between h-16 gap-2">
+                @include('partials.storefront.header-logo')
+                @include('partials.storefront.header-actions', ['chxMobile' => true])
+            </div>
+        </div>
+    </div>
+    <div class="hidden md:block">@include('partials.storefront.header-clean')</div>
+    @else
     {{-- pt-2 on mobile only (zeroed again at md:) is the gap that lets the capsule below
          read as floating off the top, rather than filling the strip edge-to-edge — the
          translucent/blurred header background shows through that gap. No matching pb-2: a
@@ -1075,6 +1087,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
          accent rather than reinforcing the first. Still earns its place under the orange
          category bar on desktop. Pure decoration, not a focus target. --}}
     <div class="hidden md:block h-[2px] bg-gradient-to-r from-orange-400 via-red-400 to-orange-400 opacity-70" aria-hidden="true"></div>
+    @endif
 </header>
 
 @include('partials.storefront.mobile-scroll-search')

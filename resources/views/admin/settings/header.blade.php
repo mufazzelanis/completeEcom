@@ -14,6 +14,7 @@
                 <option value="default" @selected(setting('header_layout','default')==='default')>Default (Logo Left)</option>
                 <option value="centered" @selected(setting('header_layout','default')==='centered')>Centered Logo</option>
                 <option value="minimal" @selected(setting('header_layout','default')==='minimal')>Minimal</option>
+                <option value="clean" @selected(setting('header_layout','default')==='clean')>Clean (delivery area, labelled icons, category tabs)</option>
             </select>
         </div>
         <div class="flex items-end gap-4">

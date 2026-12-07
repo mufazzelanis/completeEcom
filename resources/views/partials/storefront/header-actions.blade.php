@@ -46,6 +46,7 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
     </button>
 
+@unless($chxMobile ?? false) {{-- the Clean header has its own desktop cart / account (one #header-cart-count on the page) --}}
     {{-- Cart — desktop only. Mobile already has a Cart tab (with its own live badge) in the
          bottom app-style tab bar (bottom-nav.blade.php), which is the thumb-reachable,
          always-on-screen place to find it on a phone; duplicating it up here too just gave
@@ -122,6 +123,7 @@
         <a href="{{ route('register') }}" class="hidden md:block bg-orange-700 text-white px-4 py-1.5 rounded text-sm font-medium hover:brightness-110 transition">{{ t('header.signup', 'Sign Up', [], 'header') }}</a>
     @endauth
 
+@endunless
     {{-- Mobile Menu Toggle — the one solid-filled icon in the row on purpose: every other
          action here (theme, blog, search, cart) is a secondary/optional action, but this is
          the primary way into the rest of the site on mobile (categories, account, everything
