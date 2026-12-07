@@ -1,0 +1,113 @@
+{{-- Clean header, phones (< md). Two parts:
+       $part = 'top'  — inside <header>, pinned: logo · "Delivery to" · theme · menu
+       $part = 'rows' — right under <header>, scrolls away: full-width search · quick tabs ·
+                        category tabs. Once scrolled past, the pinned search bar
+                        (partials/storefront/mobile-scroll-search) takes over.
+     The tab rows only show where they help (home and product listings); on a product page, cart
+     and checkout the screen belongs to the product / the order. --}}
+@php
+    $part ??= 'rows';
+    $chmFocus = request()->routeIs('products.show', 'cart.index', 'checkout.index');
+    $chmTabs = request()->routeIs('home', 'shop.*', 'categories.index', 'brands.index', 'flash-sale.show');
+@endphp
+
+@if($part === 'top')
+<div class="md:hidden chm-top">
+    @include('partials.storefront.header-logo')
+    @include('partials.storefront.header-area', ['compact' => true])
+    <div class="chm-acts">
+        <span class="chm-theme">@include('partials.theme-toggle')</span>
+        @if($chmFocus)
+            <button type="button" class="chm-btn" @click="mobileOpen = true; setTimeout(() => document.querySelector('[data-ss-drawer] input[type=search]')?.focus(), 60)" aria-label="Search">
+                <svg width="21" height="21" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </button>
+        @endif
+        <button type="button" class="chm-btn chm-menu" @click="mobileOpen = !mobileOpen" aria-label="Toggle menu">
+            <svg x-show="!mobileOpen" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg x-show="mobileOpen" x-cloak width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+    </div>
+</div>
+@else
+@php
+    $chmQuick = [
+        ['Home', route('home'), request()->routeIs('home'), 'M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10'],
+        ['Offers', route('shop.index', ['on_sale' => 1]), request()->boolean('on_sale'), 'M7 7h.01M7 3h5a2 2 0 011.41.59l7 7a2 2 0 010 2.82l-7 7a2 2 0 01-2.82 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z'],
+        ['New', route('shop.index', ['sort' => 'latest']), request('sort') === 'latest', 'M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z'],
+        ['Best Sellers', route('shop.index', ['sort' => 'popular']), request('sort') === 'popular', 'M13 10V3L4 14h7v7l9-11h-7z'],
+        ['Brands', route('brands.index'), request()->routeIs('brands.index', 'shop.brand'), 'M5 13l4 4L19 7'],
+        ['Categories', route('categories.index'), request()->routeIs('categories.index'), 'M4 6h6v6H4zM14 6h6v6h-6zM4 16h6v4H4zM14 16h6v4h-6z'],
+        ['Blog', setting('nav_blog_url') ?: route('blog.index'), request()->routeIs('blog.*'), 'M19 20H7a2 2 0 01-2-2V4a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2zM9 13h6m-6 4h4'],
+    ];
+@endphp
+@unless($chmFocus)
+<div class="md:hidden chm-rows">
+    <div class="chm-search">@include('partials.storefront.smart-search', ['variant' => 'bar'])</div>
+    @if($chmTabs)
+        <nav class="chm-scroll chm-quick" aria-label="Shop">
+            @foreach($chmQuick as [$label, $url, $on, $icon])
+                <a href="{{ $url }}" @class(['is-on' => $on])>
+                    <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="{{ $icon }}"/></svg>
+                    {{ $label }}
+                </a>
+            @endforeach
+        </nav>
+        <nav class="chm-scroll chm-cats" aria-label="Categories">
+            @foreach($navCategories as $navCat)
+                <a href="{{ route('shop.category', $navCat->slug) }}" @class(['is-on' => request()->is('shop/category/' . $navCat->slug)])>{{ $navCat->name }}</a>
+            @endforeach
+            <a href="{{ route('shop.index') }}" class="chm-all">{{ t('header.all_products', 'All Products', [], 'header') }} →</a>
+        </nav>
+    @endif
+</div>
+@endunless
+<style>
+    @media (max-width: 767px) {
+        /* flat white bar instead of the floating capsule */
+        header.chx-header { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 0 #eef2f6; }
+        .dark header.chx-header { background: #111827; box-shadow: 0 1px 0 #1f2937; }
+    }
+    .chm-top { display: flex; align-items: center; gap: .5rem; height: 3.6rem; padding: 0 .75rem; }
+    @media (min-width: 768px) { .chm-top, .chm-rows { display: none !important; } }
+    .chm-top .chx-two small { display: block; }
+    .chm-top .chx-area { min-width: 0; }
+    .chm-top .chx-area-btn { padding: .3rem .4rem; gap: .3rem; }
+    .chm-top .chx-area-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .chm-top .chx-two small { font-size: .62rem; }
+    .chm-top .chx-two b { font-size: .76rem; overflow: hidden; text-overflow: ellipsis; }
+    .chx-area--m .chx-menu { position: fixed; left: .75rem; right: .75rem; top: 3.5rem; min-width: 0; }
+    .chm-acts { margin-left: auto; display: flex; align-items: center; gap: .3rem; flex-shrink: 0; }
+    @media (max-width: 359px) { .chm-theme { display: none; } }
+    .chm-btn { width: 2.4rem; height: 2.4rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #334155; }
+    .chm-btn:active { transform: scale(.92); }
+    .dark .chm-btn { color: #e5e7eb; }
+    .chm-menu { color: #fff; background: #0f172a; }
+    .dark .chm-menu { color: #0f172a; background: #fff; }
+
+    .chm-rows { background: #fff; border-bottom: 1px solid #eef2f6; }
+    .dark .chm-rows { background: #111827; border-color: #1f2937; }
+    .chm-search { padding: .5rem .75rem .35rem; }
+    .chm-scroll { display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 .4rem; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+    .chm-scroll::-webkit-scrollbar { display: none; }
+    .chm-scroll a { position: relative; flex-shrink: 0; white-space: nowrap; transition: color .15s; }
+    .chm-scroll a::after { content: ''; position: absolute; left: .55rem; right: .55rem; bottom: 0; height: 2.5px; border-radius: 3px 3px 0 0; background: rgb(var(--brand-600)); transform: scaleX(0); transition: transform .25s ease; }
+    .chm-scroll a.is-on::after { transform: scaleX(1); }
+    .chm-quick { border-bottom: 1px solid #f1f5f9; }
+    .dark .chm-quick { border-color: #1f2937; }
+    .chm-quick a { display: inline-flex; align-items: center; gap: .35rem; padding: .6rem .55rem .65rem; font-size: .8rem; font-weight: 700; color: #475569; }
+    .chm-quick a svg { color: #94a3b8; transition: color .15s; }
+    .chm-quick a.is-on, .chm-quick a.is-on svg { color: rgb(var(--brand-700)); }
+    .chm-cats a { padding: .65rem .55rem; font-size: .8rem; font-weight: 600; color: #334155; }
+    .chm-cats a.is-on { color: rgb(var(--brand-700)); font-weight: 800; }
+    .chm-cats .chm-all { color: rgb(var(--brand-700)); font-weight: 800; }
+    .dark .chm-quick a, .dark .chm-cats a { color: #cbd5e1; }
+    .dark .chm-quick a.is-on, .dark .chm-quick a.is-on svg, .dark .chm-cats a.is-on { color: rgb(var(--brand-300)); }
+</style>
+<script>
+    // the current tab scrolled into view (a category far down the list would otherwise be off screen)
+    document.querySelectorAll('.chm-scroll').forEach(function (row) {
+        var on = row.querySelector('.is-on');
+        if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2;
+    });
+</script>
+@endif

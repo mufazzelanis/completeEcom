@@ -41,6 +41,15 @@ class CleanHeaderTest extends TestCase
         $this->assertSame(1, substr_count($html, 'id="header-cart-count"'));
     }
 
+    public function test_phone_rows_show_on_listings_but_not_on_cart(): void
+    {
+        Setting::set('header_layout', 'clean');
+
+        $this->get('/')->assertOk()->assertSee('chm-top', false)->assertSee('chm-quick', false);
+        $this->get('/shop')->assertOk()->assertSee('chm-quick', false);
+        $this->get('/cart')->assertOk()->assertSee('chm-top', false)->assertDontSee('class="md:hidden chm-rows"', false);
+    }
+
     public function test_migration_switches_to_clean_and_back(): void
     {
         Setting::set('header_layout', 'centered');

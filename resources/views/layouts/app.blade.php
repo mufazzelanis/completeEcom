@@ -828,15 +828,8 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
      drawer isn't affected by that at all. --}}
 <header class="{{ $stickyHeader ? 'bg-white/75 dark:bg-gray-900/75 backdrop-blur-xl backdrop-saturate-150 sticky top-0' : 'bg-white dark:bg-gray-900' }} {{ $headerLayout === 'clean' ? 'chx-header' : '' }} shadow-sm z-50 transition-colors">
     @if($headerLayout === 'clean')
-    {{-- Clean layout: phones keep the floating capsule (logo + icons), desktop gets partials/storefront/header-clean --}}
-    <div class="md:hidden max-w-[1200px] mx-auto px-2 pt-2">
-        <div class="rounded-2xl bg-white/95 dark:bg-gray-900/95 shadow-[0_4px_20px_-2px_rgb(var(--brand-500)/0.18)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.5)] ring-1 ring-orange-100/70 dark:ring-gray-800/80 px-2">
-            <div class="flex items-center justify-between h-16 gap-2">
-                @include('partials.storefront.header-logo')
-                @include('partials.storefront.header-actions', ['chxMobile' => true])
-            </div>
-        </div>
-    </div>
+    {{-- Clean layout: phones get partials/storefront/header-clean-mobile, desktop partials/storefront/header-clean --}}
+    @include('partials.storefront.header-clean-mobile', ['part' => 'top'])
     <div class="hidden md:block">@include('partials.storefront.header-clean')</div>
     @else
     {{-- pt-2 on mobile only (zeroed again at md:) is the gap that lets the capsule below
@@ -1090,6 +1083,9 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
     @endif
 </header>
 
+@if($headerLayout === 'clean')
+    @include('partials.storefront.header-clean-mobile', ['part' => 'rows'])
+@endif
 @include('partials.storefront.mobile-scroll-search')
 
 {{-- Backdrop — dims and blocks the page behind the drawer; tapping it closes

@@ -84,36 +84,7 @@
     <div class="chx-in chx-main-in">
         @include('partials.storefront.header-logo')
 
-        @if($chxZones)
-            <div class="chx-drop chx-area" x-data="{
-                    open: false, zone: null,
-                    init() { try { const d = JSON.parse(localStorage.getItem('mv_checkout_v1') || 'null'); if (d && (d.shipping_zone === 'dhaka' || d.shipping_zone === 'outside_dhaka')) this.zone = d.shipping_zone; } catch (e) {} },
-                    pick(z) {
-                        this.zone = z; this.open = false;
-                        {{-- the same memory checkout reads, so the area is already picked there --}}
-                        try { const d = JSON.parse(localStorage.getItem('mv_checkout_v1') || 'null') || {}; d.shipping_zone = z; d.saved_at = d.saved_at || Date.now(); localStorage.setItem('mv_checkout_v1', JSON.stringify(d)); } catch (e) {}
-                    },
-                 }" @click.outside="open = false" @keydown.escape="open = false">
-                <button type="button" class="chx-area-btn" @click="open = !open" :aria-expanded="open" aria-haspopup="true">
-                    <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.66 16.66L13.41 20.9a2 2 0 01-2.83 0l-4.24-4.24a8 8 0 1111.32 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span class="chx-two">
-                        <small>Delivery to</small>
-                        <b><span x-text="zone === 'dhaka' ? 'Inside Dhaka' : (zone === 'outside_dhaka' ? 'Outside Dhaka' : 'Bangladesh')">Bangladesh</span> <i aria-hidden="true">▾</i></b>
-                    </span>
-                </button>
-                <div class="chx-menu chx-area-menu" x-show="open" x-cloak x-transition.opacity.duration.150ms>
-                    <p class="chx-menu-h">Where should we deliver?</p>
-                    @foreach(['dhaka' => ['Inside Dhaka', '🏙️', $chxDhaka], 'outside_dhaka' => ['Outside Dhaka', '🚚', $chxOut]] as $z => [$zl, $zi, $zd])
-                        <button type="button" @click="pick('{{ $z }}')" :class="zone === '{{ $z }}' && 'is-on'">
-                            <span class="chx-mi">{{ $zi }}</span>
-                            <span><b>{{ $zl }}</b><small>{{ $zd['days'] }} days · {{ $chxCur }}{{ $zd['fee'] }} delivery</small></span>
-                            <span class="chx-tick" aria-hidden="true">✓</span>
-                        </button>
-                    @endforeach
-                    <p class="chx-menu-f">💵 Cash on delivery everywhere @if($chxFree > 0)· Free delivery over {{ $chxCur }}{{ number_format($chxFree) }}@endif</p>
-                </div>
-            </div>
-        @endif
+        @include('partials.storefront.header-area')
 
         @include('partials.storefront.header-search')
 
@@ -330,5 +301,17 @@
     .chx-panel-in { animation: chx-drop .18s cubic-bezier(.2, .9, .3, 1); }
     @keyframes chx-drop { from { opacity: 0; transform: translateY(-6px); } }
     @media (max-width: 1100px) { .chx-tabs a:nth-child(n+5) { display: none; } .chx-muted { display: none; } }
+    /* tablets: icons without their labels, fewer quick tabs */
+    @media (max-width: 1023px) {
+        .chx-main-in { gap: .6rem; }
+        .chx-act .chx-two, .chx-area .chx-two small { display: none; }
+        .chx-act { padding: .55rem; }
+        .chx-tabs a:nth-child(n+4), .chx-strip-end .chx-link:nth-child(2) { display: none; }
+        .chx-cat { padding: .8rem .6rem; font-size: .84rem; }
+    }
+    @media (max-width: 899px) {
+        .chx-cart b, .chx-main .chx-area .chx-two { display: none; }
+        .chx-cart { padding: .55rem .7rem; }
+    }
     @media (prefers-reduced-motion: reduce) { .chx-bolt, .chx-live { animation: none; } .chx-uline { transition: none; } }
 </style>
