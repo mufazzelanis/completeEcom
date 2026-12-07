@@ -119,7 +119,7 @@
             async show() {
                 if (this.open || this.waiting || !this.p || document.hidden && !cfg.preview) return;
                 // don't cover an open menu / drawer / another dialog
-                if (document.body.style.overflow === 'hidden' && !cfg.preview) { this.timers.push(setTimeout(() => this.show(), 4000)); return; }
+                if (document.documentElement.style.overflow === 'hidden' && !cfg.preview) { this.timers.push(setTimeout(() => this.show(), 4000)); return; }
                 this.stop();
                 // open only once the picture is in — never an empty card that jumps when it arrives;
                 // a picture that won't load drops a picture-only popup, and turns picture+text into text

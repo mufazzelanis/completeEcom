@@ -669,7 +669,7 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
      (now a direct child of it, see below) has the full page height to stick within,
      same as before the off-canvas drawer was introduced. Confirmed by reproducing the
      broken behavior with the old wrapper and fixing it by removing it. --}}
-<body data-theme-key="site-theme" @if($pvEventId) data-pv="{{ $pvEventId }}" @endif x-data="{ mobileOpen: false }" x-effect="document.body.style.overflow = mobileOpen ? 'hidden' : ''" class="{{ request()->routeIs('cart.index', 'checkout.index') ? 'shop-focus' : '' }} bg-gray-100 dark:bg-gray-950 font-sans antialiased transition-colors pb-[calc(4.9rem_+_env(safe-area-inset-bottom))] md:pb-0">
+<body data-theme-key="site-theme" @if($pvEventId) data-pv="{{ $pvEventId }}" @endif x-data="{ mobileOpen: false }" x-effect="document.documentElement.style.overflow = mobileOpen ? 'hidden' : ''; document.documentElement.classList.toggle('menu-open', mobileOpen)" class="{{ request()->routeIs('cart.index', 'checkout.index') ? 'shop-focus' : '' }} bg-gray-100 dark:bg-gray-950 font-sans antialiased transition-colors pb-[calc(4.9rem_+_env(safe-area-inset-bottom))] md:pb-0">
 
 @include('partials.delivery-loader')
 @include('partials.confirm-modal')
@@ -1090,7 +1090,9 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
 
 {{-- Backdrop — dims and blocks the page behind the drawer; tapping it closes
      the drawer, same as the X button or Escape. --}}
-<div x-show="mobileOpen" x-cloak x-transition.opacity class="md:hidden fixed inset-0 bg-black/50 z-[45]" @click="mobileOpen = false" aria-hidden="true"></div>
+<div x-show="mobileOpen" x-cloak x-transition.opacity class="md:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-[55]" @click="mobileOpen = false" aria-hidden="true"></div>
+{{-- while the menu is open the bottom tab bar and floating buttons step aside (they peeked out beside the drawer) --}}
+<style>.menu-open [data-bottom-nav], .menu-open [data-fab], .menu-open [data-to-top] { opacity: 0 !important; pointer-events: none !important; transition: opacity .2s; }</style>
 
 {{-- Mobile Menu — a real off-canvas slide-in drawer (fixed over the page, its
      own scroll, a dedicated close button) rather than an in-flow accordion
@@ -1100,7 +1102,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
      x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
      x-transition:leave="transition ease-in duration-200" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
      @keydown.escape.window="mobileOpen = false"
-     class="md:hidden fixed inset-y-0 right-0 z-50 w-[85%] max-w-sm bg-white dark:bg-gray-900 shadow-2xl flex flex-col"
+     class="md:hidden fixed inset-y-0 right-0 z-[60] w-[85%] max-w-sm bg-white dark:bg-gray-900 shadow-2xl flex flex-col"
      style="padding-top: env(safe-area-inset-top);">
     <div class="flex items-center justify-between px-4 py-4 border-b border-gray-100 dark:border-gray-700 flex-shrink-0">
         <span class="font-bold text-gray-900 dark:text-gray-100">{{ t('header.menu', 'Menu', [], 'header') }}</span>
@@ -1141,7 +1143,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
                 {{ t('header.blog', 'Blogs', [], 'header') }}
             </a>
             @php
-                $mobileCategories = $navCategories->take(8); // same top-level list as the header nav
+                $mobileCategories = $navCategories; // same top-level list as the header nav
             @endphp
             @if($mobileCategories->count() > 0)
                 <div x-data="{ showCats: false }">
@@ -1153,7 +1155,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
                         @foreach($mobileCategories as $cat)
                             <a href="{{ route('shop.category', $cat->slug) }}" @click="mobileOpen = false" class="block px-3 py-2 text-xs text-gray-600 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-gray-800 hover:text-orange-600 rounded-lg transition">{{ $cat->name }}</a>
                         @endforeach
-                        <a href="{{ route('shop.index') }}" @click="mobileOpen = false" class="block px-3 py-2 text-xs text-orange-700 font-medium hover:bg-orange-50 dark:hover:bg-gray-800 rounded-lg transition">{{ t('header.view_all_categories', 'View All Categories', [], 'header') }} →</a>
+                        <a href="{{ route('categories.index') }}" @click="mobileOpen = false" class="block px-3 py-2 text-xs text-orange-700 dark:text-orange-300 font-semibold hover:bg-orange-50 dark:hover:bg-gray-800 rounded-lg transition">{{ t('header.view_all_categories', 'View All Categories', [], 'header') }} →</a>
                     </div>
                 </div>
             @endif
@@ -1166,8 +1168,8 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
                     <button type="submit" class="block w-full text-left px-3 py-2.5 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-gray-800 rounded-lg transition">{{ t('header.logout', 'Logout', [], 'header') }}</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" @click="mobileOpen = false" class="block px-3 py-2.5 text-sm text-orange-600 font-medium hover:bg-orange-50 dark:hover:bg-gray-800 rounded-lg transition">{{ t('header.login', 'Login', [], 'header') }}</a>
-                <a href="{{ route('register') }}" @click="mobileOpen = false" class="block px-3 py-2.5 text-sm text-white bg-orange-500 text-center font-medium rounded-lg hover:bg-orange-600 transition">{{ t('header.signup', 'Sign Up', [], 'header') }}</a>
+                <a href="{{ route('login') }}" @click="mobileOpen = false" class="block px-3 py-2.5 text-sm text-orange-600 dark:text-orange-300 font-semibold hover:bg-orange-50 dark:hover:bg-gray-800 rounded-lg transition">{{ t('header.login', 'Login', [], 'header') }}</a>
+                <a href="{{ route('register') }}" @click="mobileOpen = false" class="block px-3 py-2.5 text-sm text-white bg-orange-600 text-center font-semibold rounded-lg hover:bg-orange-700 transition">{{ t('header.signup', 'Sign Up', [], 'header') }}</a>
             @endauth
         </nav>
     </div>
