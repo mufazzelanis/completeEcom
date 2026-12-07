@@ -22,7 +22,7 @@
     <div x-show="$store.mobileSearchBar.visible" x-cloak
          x-transition:enter="transition ease-out duration-250" x-transition:enter-start="opacity-0 -translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
          x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-3"
-         class="bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-md border-b border-gray-100 dark:border-gray-800 px-3 py-2">
+         class="mss-bar bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-md border-b border-gray-100 dark:border-gray-800 px-3 py-2">
         {{-- the same smart search as the desktop bar (partials/storefront/smart-search) --}}
         @include('partials.storefront.smart-search', ['variant' => 'bar'])
     </div>

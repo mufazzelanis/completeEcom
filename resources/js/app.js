@@ -121,13 +121,26 @@ document.addEventListener('turbo:load', () => {
 //    before the customer has scrolled this page at all would look like a glitch.
 let mobileSearchBarTicking = false;
 window.addEventListener('scroll', () => {
+    // when the page last moved — heavy work (inserting a product section, auto-advancing a
+    // carousel) waits until the visitor's finger is still, so it never lands mid-swipe
+    window.__mvScrollAt = performance.now();
     if (mobileSearchBarTicking) return;
     mobileSearchBarTicking = true;
     requestAnimationFrame(() => {
-        Alpine.store('mobileSearchBar').visible = window.scrollY > 220;
+        const show = window.scrollY > 220;
+        const store = Alpine.store('mobileSearchBar');
+        if (store.visible !== show) store.visible = show;
         mobileSearchBarTicking = false;
     });
 }, { passive: true });
+
+// Run fn once the page has been still for a moment, in idle time — or at once if `now` says the
+// visitor is already looking at the spot (they'd rather see it than wait).
+window.mvWhenStill = (fn, now = () => false) => {
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 700 }) : setTimeout(fn, 50));
+    const check = () => (now() || performance.now() - (window.__mvScrollAt || 0) > 140 ? idle() : setTimeout(check, 100));
+    check();
+};
 document.addEventListener('turbo:load', () => {
     Alpine.store('mobileSearchBar').visible = false;
 });

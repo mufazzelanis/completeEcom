@@ -8,7 +8,7 @@
         ['🔒', 'Sealed & in date', 'সিল করা প্যাকেট, মেয়াদ দেখে পাঠানো', 'Every order leaves sealed, with the expiry date checked — open it and see for yourself.'],
     ];
 @endphp
-<section class="vo-wrap mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="vo-title">
+<section style="contain-intrinsic-size:auto 380px" class="cv-auto vo-wrap mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="vo-title">
     <div class="max-w-[1200px] mx-auto px-4 py-6 md:py-8">
         <div class="vo-head">
             <span class="vo-seal" aria-hidden="true">

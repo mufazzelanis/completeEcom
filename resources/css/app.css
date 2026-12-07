@@ -175,6 +175,26 @@ html, body { overflow-x: clip; }
 }
 
 /*
+ * Phones: no frosted glass on bars that stay on screen while the page scrolls (bottom dock,
+ * scroll search bar, sticky header, sticky buy/checkout bars). backdrop-filter re-blurs
+ * everything behind the bar on every scrolled frame — on mid-range Android that alone
+ * drops frames. The bars are already ~95% opaque, so a solid fill looks the same.
+ * The big blurred decorative glows are hidden for the same reason.
+ */
+@media (max-width: 767px) {
+    .bn-dock, .pd-sb-in, .ct-bar-in, .bsb-in, .mss-bar,
+    header.sticky, .lt-head, .lt-bar {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    .bn-dock { background: rgba(255, 255, 255, .985) !important; }
+    .dark .bn-dock { background: rgba(17, 24, 39, .985) !important; }
+    header.sticky { background-color: rgb(255 255 255) !important; }
+    .dark header.sticky { background-color: rgb(17 24 39) !important; }
+    .pointer-events-none.blur-3xl, .pointer-events-none.blur-2xl { display: none !important; }
+}
+
+/*
  * Rich text pasted into product descriptions / blog posts / pages from other
  * sites carries inline `background-color: rgb(255,255,255); color: rgb(36,36,36)`
  * on every span — in dark mode that's dark text on white patches scattered over

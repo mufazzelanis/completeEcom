@@ -225,8 +225,10 @@
     .chx-link { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .55rem; border-radius: .5rem; font-weight: 600; color: #475569; white-space: nowrap; }
     .chx-link:hover { color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); }
     .dark .chx-link { color: #cbd5e1; } .dark .chx-link:hover { background: rgb(var(--brand-600) / .15); color: #fff; }
-    .chx-live { width: .45rem; height: .45rem; border-radius: 50%; background: rgb(var(--accent-500)); box-shadow: 0 0 0 0 rgb(var(--accent-500) / .6); animation: chx-ping 1.8s ease-out infinite; }
-    @keyframes chx-ping { to { box-shadow: 0 0 0 6px rgb(var(--accent-500) / 0); } }
+    /* the ring is a pseudo-element scaled + faded (compositor only) — animating box-shadow repainted every frame */
+    .chx-live { position: relative; width: .45rem; height: .45rem; border-radius: 50%; background: rgb(var(--accent-500)); }
+    .chx-live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgb(var(--accent-500) / .55); animation: chx-ping 1.8s ease-out infinite; will-change: transform, opacity; }
+    @keyframes chx-ping { to { transform: scale(2.6); opacity: 0; } }
 
     /* dropdowns */
     .chx-drop { position: relative; }

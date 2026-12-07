@@ -108,7 +108,8 @@
             const evs = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
             const start = () => {
                 evs.forEach(ev => window.removeEventListener(ev, start));
-                this.timer = setInterval(() => { this.rotated = true; this.current = (this.current + 1) % this.total }, 5000);
+                // not while the banner is scrolled out of sight — a crossfade nobody sees still costs a repaint
+                this.timer = setInterval(() => { if (window.scrollY > innerHeight) return; this.rotated = true; this.current = (this.current + 1) % this.total }, 5000);
             };
             evs.forEach(ev => window.addEventListener(ev, start, { passive: true, once: true }));
             @endif
@@ -519,9 +520,15 @@
                     io.disconnect();
                     fetch('{{ route('home.section-products', $sec) }}?offset=0&count={{ $sec->product_limit }}&mobile_cap={{ min(8, $sec->product_limit) }}', { headers: { 'Accept': 'application/json' } })
                         .then(r => r.json())
-                        .then(data => { this.$refs.grid.innerHTML = data.html; })
+                        .then(data => {
+                            // dropped in while the page is still (not mid-swipe) — or at once if the
+                            // visitor has already reached this section and is looking at the placeholders
+                            const grid = this.$refs.grid;
+                            const seen = () => { const r = grid.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+                            (window.mvWhenStill || ((f) => f()))(() => { grid.innerHTML = data.html; }, seen);
+                        })
                         .catch(() => { this.$refs.grid.innerHTML = ''; });
-                }, { rootMargin: '800px 0px' });
+                }, { rootMargin: '1500px 0px' });
                 io.observe(this.$el);
             },
             @endif
@@ -698,11 +705,15 @@ $reviewThemes = [
              scrollbar, same "soft mask" treatment panels like this use elsewhere. --}}
         <div class="relative"
              x-data="{
-                atStart: true, atEnd: false, paused: false, timer: null,
+                atStart: true, atEnd: false, paused: false, timer: null, onScreen: false, raf: 0,
                 init() {
                     this.$nextTick(() => this.updateEdges());
-                    this.$refs.track.addEventListener('scroll', () => this.updateEdges(), { passive: true });
-                    this.timer = setInterval(() => { if (!this.paused) this.step(1, true); }, 3000);
+                    // edges measured once per frame at most (each read forces layout)
+                    this.$refs.track.addEventListener('scroll', () => { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.updateEdges(); }); }, { passive: true });
+                    new IntersectionObserver((e) => { this.onScreen = e[0].isIntersecting; }).observe(this.$el);
+                    // auto-advance only while the rail is on screen and the page isn't being scrolled —
+                    // a smooth sideways scroll running under a vertical swipe made the page stutter
+                    this.timer = setInterval(() => { if (!this.paused && this.onScreen && performance.now() - (window.__mvScrollAt || 0) > 1500) this.step(1, true); }, 3000);
                 },
                 destroy() { clearInterval(this.timer); },
                 updateEdges() {

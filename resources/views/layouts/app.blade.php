@@ -655,6 +655,7 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
              without the id the server's copy carries. Off: the turbo:load PageView below is the one. --}}
         fbq.disablePushState = true;
         fbq.allowDuplicatePageViews = true; // …and lets that one through on every Turbo page, not only the first
+        fbq('set','autoConfig',false,'{{ $pixelId }}');
         fbq('init','{{ $pixelId }}'@if($fbAdvancedMatchingOn && $fbPixelMatch), {!! Js::from($fbPixelMatch) !!}@endif);
         {{-- each page's own event id rides on <body data-pv> (Turbo swaps the body), matching the server's PageView --}}
         document.addEventListener('turbo:load', function () { var id = document.body.dataset.pv; fbq('track','PageView',{},id ? {eventID:id} : undefined); });

@@ -575,6 +575,7 @@
         @if($fbAdvancedMatchingOn && $orderTrackingData['fb'])
         // Refresh Advanced Matching with this order's shipping details right
         // before the highest-value event fires — see the @php block above.
+        fbq('set', 'autoConfig', false, {!! Js::from($pixelId) !!});
         fbq('init', {!! Js::from($pixelId) !!}, {!! Js::from($orderTrackingData['fb']) !!});
         @endif
         // eventID matches the server-side Conversions API call CheckoutController@success

@@ -2,7 +2,7 @@
      compact row of links instead of a full shelf each: the home page stays short, every
      category is still one tap away. --}}
 @if($moreSections->isNotEmpty())
-<section class="xm-wrap mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="xm-title">
+<section style="contain-intrinsic-size:auto 420px" class="cv-auto xm-wrap mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="xm-title">
     <div class="max-w-[1200px] mx-auto px-4 py-5">
         <h2 id="xm-title" class="text-base md:text-xl font-extrabold text-gray-900 dark:text-gray-100">Explore more</h2>
         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-3">আরও ক্যাটাগরি দেখুন</p>

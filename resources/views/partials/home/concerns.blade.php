@@ -15,7 +15,7 @@
         ['🩸', 'Diabetes Care', 'ডায়াবেটিস কেয়ার', route('shop.index', ['search' => 'diabetes']), '#f43f5e'],
     ];
 @endphp
-<section class="hc-wrap mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="hc-title">
+<section style="contain-intrinsic-size:auto 340px" class="cv-auto hc-wrap mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="hc-title">
     <div class="max-w-[1200px] mx-auto px-4 py-5">
         <div class="flex items-end justify-between gap-3 mb-3">
             <div>
