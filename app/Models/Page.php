@@ -29,7 +29,19 @@ class Page extends Model
     // profile) matches what the Summernote editor's toolbar actually produces.
     public function setContentAttribute($value)
     {
-        $this->attributes['content'] = $value !== null ? clean($value, 'rich_content') : $value;
+        $this->attributes['content'] = $value !== null ? clean(self::fixLinks($value), 'rich_content') : $value;
+    }
+
+    /**
+     * Links pasted from JSON / AI output arrive with escaped slashes — href="\/contact\/", which
+     * the browser turns into /pages/%5C/contact%5C (live: Return Policy's "Contact Us" was broken).
+     */
+    public static function fixLinks(string $html): string
+    {
+        return preg_replace_callback('/\b(href|src)=(["\'])(.*?)\2/i', function ($m) {
+            $url = str_ireplace(['%5C', '\\'], '', $m[3]);
+            return $m[1] . '=' . $m[2] . $url . $m[2];
+        }, $html) ?? $html;
     }
 
     public function scopeActive($query)  { return $query->where('is_active', true); }

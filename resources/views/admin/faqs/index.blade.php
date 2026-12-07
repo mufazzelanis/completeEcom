@@ -18,6 +18,7 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">Answer <span class="text-red-500">*</span></label>
                     <textarea name="answer" rows="3" required
                         class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ old('answer') }}</textarea>
+                    <p class="text-xs text-gray-400 mt-1">Write <code class="font-mono">{delivery_days}</code> or <code class="font-mono">{return_days}</code> to show the numbers from Settings ({{ setting('delivery_days', '3-7') }} days delivery · {{ setting('return_days', '7') }}-day returns) — change them there once and every page follows.</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>

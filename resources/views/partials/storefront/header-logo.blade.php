@@ -24,7 +24,7 @@
     $mobileLogo = ($logoMobileUrl ?? null) ? $logoImg('site_logo_mobile') : null;
     $mobileLogo ??= $mainLogo;
 @endphp
-<a href="{{ route('home') }}" class="flex-shrink-0 flex items-center gap-2">
+<a href="{{ route('home') }}" class="flex-shrink-0 flex items-center gap-2" aria-label="{{ $siteName }} — home">
     {{-- h-9/max-w-[130px] (was h-12/190px) — the floating capsule (layouts/app.blade.php)
          added its own horizontal padding on top of this row's existing inset, and combined
          with a 190px-wide logo plus the full action-icon row, the smallest common phone
@@ -33,7 +33,7 @@
          entire page shifting sideways on scroll — not just the header looking cramped. --}}
     <div class="md:hidden flex items-center gap-2">
         @if($mobileLogo)
-            <img src="{{ $mobileLogo['src'] }}" srcset="{{ $mobileLogo['srcset'] }}" sizes="{{ $mobileLogo['w'] ? (int) ceil(min(130, 36 * $mobileLogo['w'] / max(1, $mobileLogo['h']))) : 130 }}px" alt="{{ $siteName }}" class="h-9 max-w-[130px] object-contain" style="width:auto"
+            <img src="{{ $mobileLogo['src'] }}" srcset="{{ $mobileLogo['srcset'] }}" sizes="{{ $mobileLogo['w'] ? (int) ceil(min(130, 36 * $mobileLogo['w'] / max(1, $mobileLogo['h']))) : 130 }}px" alt="" class="h-9 max-w-[130px] object-contain" style="width:auto"
                  @if($mobileLogo['w']) width="{{ $mobileLogo['w'] }}" height="{{ $mobileLogo['h'] }}" @endif decoding="async">
         @else
             <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
@@ -44,7 +44,7 @@
     </div>
     <div class="hidden md:flex items-center gap-2">
         @if($mainLogo)
-            <img src="{{ $mainLogo['src'] }}" srcset="{{ $mainLogo['srcset'] }}" sizes="{{ $mainLogo['w'] ? (int) ceil(min(220, 64 * $mainLogo['w'] / max(1, $mainLogo['h']))) : 220 }}px" alt="{{ $siteName }}" class="h-16 max-w-[220px] object-contain" style="width:auto"
+            <img src="{{ $mainLogo['src'] }}" srcset="{{ $mainLogo['srcset'] }}" sizes="{{ $mainLogo['w'] ? (int) ceil(min(220, 64 * $mainLogo['w'] / max(1, $mainLogo['h']))) : 220 }}px" alt="" class="h-16 max-w-[220px] object-contain" style="width:auto"
                  @if($mainLogo['w']) width="{{ $mainLogo['w'] }}" height="{{ $mainLogo['h'] }}" @endif
                  {{-- same file as the phone logo → already being fetched; a different one stays lazy so phones (where it's hidden) never download it --}}
                  @if(($mobileLogo['src'] ?? null) !== $mainLogo['src']) loading="lazy" @endif decoding="async">

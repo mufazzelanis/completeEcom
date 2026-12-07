@@ -27,7 +27,7 @@
                     </svg>
                 </button>
                 <div x-show="open === {{ $i }}" x-collapse class="px-6 pb-4">
-                    <p class="text-sm text-gray-600 leading-relaxed">{{ $faq->answer }}</p>
+                    <p class="text-sm text-gray-600 leading-relaxed">{{ store_facts($faq->answer) }}</p>
                 </div>
             </div>
             @endforeach

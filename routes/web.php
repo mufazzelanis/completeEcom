@@ -151,6 +151,12 @@ Route::post('/contact', [PageController::class, 'sendContact'])->middleware('thr
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/about', [PageController::class, 'about'])->name('about');
+// the addresses people (and old links) type for the info pages: one permanent hop to the real page
+// (live: /about-us was a 404)
+Route::permanentRedirect('/about-us', '/about');
+Route::permanentRedirect('/terms-conditions', '/terms');
+Route::permanentRedirect('/privacy-policy', '/privacy');
+Route::permanentRedirect('/return-policy', '/pages/return-policy');
 Route::get('/pages/{page}', [PageController::class, 'show'])->name('pages.show');
 
 // Newsletter (public)

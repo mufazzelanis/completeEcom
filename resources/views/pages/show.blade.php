@@ -28,7 +28,7 @@
     <h1 class="text-3xl font-bold text-gray-900 mb-6">{{ $page->title }}</h1>
     @if($page->excerpt)<p class="text-lg text-gray-600 mb-8 leading-relaxed">{{ $page->excerpt }}</p>@endif
     <div class="prose prose-gray dark:prose-invert max-w-none text-gray-700 leading-relaxed">
-        {!! demote_h1($page->content) !!}
+        {!! demote_h1(store_facts($page->content)) !!}
     </div>
 </div>
 @endsection

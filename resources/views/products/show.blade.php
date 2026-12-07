@@ -741,7 +741,7 @@
                                     </svg>
                                 </button>
                                 <div x-show="open" x-cloak x-transition class="px-4 pb-4 text-sm text-gray-600">
-                                    {{ $faq->answer }}
+                                    {{ store_facts($faq->answer) }}
                                 </div>
                             </div>
                         @endforeach

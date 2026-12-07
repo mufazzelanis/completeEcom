@@ -799,3 +799,21 @@ if (!function_exists('abort_past_last_page')) {
         }
     }
 }
+
+if (!function_exists('store_facts')) {
+    /**
+     * {delivery_days} / {return_days} in an info page or FAQ answer → the numbers from Settings
+     * (Shipping → Delivery days, Orders → Return days), so a policy changed once is right on every
+     * page — the live Return Policy said 7 days while product pages said 10, and the FAQ's
+     * delivery time disagreed with the product pages'.
+     */
+    function store_facts(?string $text): string
+    {
+        $days = (int) setting('return_days', '7');
+
+        return strtr((string) $text, [
+            '{delivery_days}' => trim((string) setting('delivery_days', '3-7')),
+            '{return_days}' => (string) ($days > 0 ? $days : 7),
+        ]);
+    }
+}
