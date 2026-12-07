@@ -113,12 +113,8 @@ class ShopController extends Controller
         // Same "same for every visitor" data as the homepage's own category grid, which
         // already caches this exact shape of query (StorefrontCache, see HomeController) —
         // this page's withCount()s were recomputed from scratch on every single request.
-        $categories = StorefrontCache::remember('shop_categories_page', fn () => Category::whereNull('parent_id')
-            ->active()
-            ->withCount('products')
-            ->with(['children' => fn($q) => $q->active()->withCount('products')->orderBy('sort_order')])
-            ->orderBy('sort_order')
-            ->get());
+        // design picked in Admin → Settings → Category Display; counts include sub-category products
+        $categories = \App\Support\CategoryShowcase::forPage();
 
         return view('shop.categories', compact('categories'));
     }

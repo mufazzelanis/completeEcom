@@ -34,14 +34,10 @@ class HomeController extends Controller
         // plus version-bump invalidation on edits) — the page ran ~20 queries per visit for
         // data that changes a few times a day. Per-visitor parts (personalized section, flash
         // sale countdown) stay live.
-        $categories = $this->remember('categories_v2', fn () => Category::where('is_active', true)
-            ->withCount('products')
-            // the home category cards name a few of each one's sub-categories
-            ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->select('id', 'parent_id', 'name', 'slug')])
-            ->whereNull('parent_id')
-            ->orderBy('sort_order')
-            ->take(12)
-            ->get());
+        // "Shop by Category" — which categories and how they look: Admin → Settings → Category Display
+        $categories = setting('home_categories_enabled', '1') === '1'
+            ? \App\Support\CategoryShowcase::forHome()
+            : collect();
 
         $subcategories = $this->remember('subcategories', fn () => Category::where('is_active', true)
             ->whereNotNull('parent_id')
