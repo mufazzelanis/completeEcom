@@ -34,8 +34,10 @@ class HomeController extends Controller
         // plus version-bump invalidation on edits) — the page ran ~20 queries per visit for
         // data that changes a few times a day. Per-visitor parts (personalized section, flash
         // sale countdown) stay live.
-        $categories = $this->remember('categories', fn () => Category::where('is_active', true)
+        $categories = $this->remember('categories_v2', fn () => Category::where('is_active', true)
             ->withCount('products')
+            // the home category cards name a few of each one's sub-categories
+            ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')->select('id', 'parent_id', 'name', 'slug')])
             ->whereNull('parent_id')
             ->orderBy('sort_order')
             ->take(12)
