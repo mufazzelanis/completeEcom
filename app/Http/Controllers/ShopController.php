@@ -27,85 +27,19 @@ class ShopController extends Controller
             return redirect()->route('shop.brand', array_filter([$brandModel, 'page' => $request->page]), 301);
         }
 
-        // 'reviews' is needed by every product-card partial for its star rating
-        // (avg) and count — without it, each card lazy-loads its own reviews query,
-        // turning a 12-24-product listing page into 12-24+ extra DB round-trips.
-        $query = Product::with(['category', 'brand', 'activeFlashSaleProduct', 'reviews'])->active();
+        // Any other combination (e.g. ?category=X&sort=price_low, or picking a brand/price/tag
+        // while already browsing a category) keeps its own /shop URL — sort/price/tag combos
+        // aren't worth a dedicated indexable page — but still resolves that single category/
+        // brand below so the page keeps ITS heading, breadcrumb and SEO fields instead of
+        // "downgrading" to a generic, unbranded listing the moment any other filter is touched.
+        $category = $request->filled('category') && !str_contains($request->category, ',')
+            ? Category::active()->where('slug', $request->category)->first()
+            : null;
+        $currentBrand = $request->filled('brand')
+            ? Brand::where('is_active', true)->where('slug', $request->brand)->first()
+            : null;
 
-        $searchMode = null;
-        if ($request->filled('search')) {
-            $s = trim($request->search);
-            // Every word, in any order (Product::scopeSearch). Only when that finds nothing at
-            // all, fall back to products matching most of the words — shown with a "closest
-            // matches" note — instead of an empty "No products found" page.
-            if ((clone $query)->search($s)->exists()) {
-                $query->search($s);
-                $searchMode = 'exact';
-            } else {
-                $query->search($s, loose: true);
-                $searchMode = 'close';
-            }
-            // An actually-submitted search (landed here), not every autosuggest keystroke —
-            // see SearchQuery::record()'s own docblock. Feeds the homepage personalized
-            // section (HomeSection::getPersonalizedProducts()).
-            SearchQuery::record($s, auth()->id(), session()->getId());
-        }
-
-        if ($request->filled('category')) {
-            // Comma-separated so a homepage section scoped to several categories at
-            // once (see HomeSection::getViewAllUrl()) can still deep-link its
-            // "VIEW ALL" here — a single slug works the same as before.
-            $slugs = explode(',', $request->category);
-            $query->where(fn($q) => $q
-                ->whereHas('category', fn($q2) => $q2->whereIn('slug', $slugs))
-                ->orWhereHas('subcategory', fn($q2) => $q2->whereIn('slug', $slugs))
-            );
-        }
-
-        if ($request->filled('brand')) {
-            $query->whereHas('brand', fn($q) => $q->where('slug', $request->brand));
-        }
-
-        if ($request->filled('tag')) {
-            $query->whereHas('tags', fn($q) => $q->where('slug', $request->tag));
-        }
-
-        if ($request->filled('min_price')) {
-            $query->where('price', '>=', (float) $request->min_price);
-        }
-
-        if ($request->filled('max_price')) {
-            $query->where('price', '<=', (float) $request->max_price);
-        }
-
-        if ($request->boolean('featured')) {
-            $query->where('is_featured', true);
-        }
-
-        if ($request->boolean('in_stock')) {
-            $query->where('stock', '>', 0)->where('marked_out_of_stock', false);
-        }
-
-        if ($request->boolean('on_sale')) {
-            $query->whereNotNull('sale_price');
-        }
-
-        // a search with no sort picked is ordered by how well each product matches it
-        $sortBy = $request->get('sort', $searchMode ? 'relevance' : 'latest');
-        match($sortBy) {
-            'relevance'  => $query->orderByRelevance($request->search),
-            'price_low'  => $query->orderBy('price', 'asc'),
-            'price_high' => $query->orderBy('price', 'desc'),
-            'name'       => $query->orderBy('name', 'asc'),
-            'popular'    => $query->orderBy('views', 'desc'),
-            default      => $query->latest(),
-        };
-
-        $products   = $query->paginate(12)->withQueryString();
-        abort_past_last_page($products);
-        [$categories, $brands, $tags, $priceMax] = $this->sidebarFilters();
-
-        return view('shop.index', compact('products', 'categories', 'brands', 'tags', 'priceMax', 'searchMode'));
+        return $this->render($request, $category, $currentBrand);
     }
 
     public function categories()
@@ -165,22 +99,12 @@ class ShopController extends Controller
         // URL with no guard at all.
         abort_unless($category->is_active, 404);
 
-        // A parent category (e.g. "Women's Shop") usually has no products of its own — they're
-        // all filed under its subcategories — so its page used to come up completely empty
-        // (and sat in the sitemap as a thin page). Include every descendant's products too.
-        $ids = collect([$category->id]);
-        $frontier = $ids;
-        while ($frontier->isNotEmpty()) {
-            $frontier = Category::active()->whereIn('parent_id', $frontier)->whereNotIn('id', $ids)->pluck('id');
-            $ids = $ids->merge($frontier);
-        }
-
         // buying guide under the grid — first page only, so paginated pages don't repeat it
-        $guide = request()->integer('page', 1) <= 1 ? \App\Support\ListingGuide::forCategory($category, $ids->all()) : null;
+        $guide = request()->integer('page', 1) <= 1
+            ? \App\Support\ListingGuide::forCategory($category, $this->categoryAndDescendantIds($category))
+            : null;
 
-        return $this->listing(fn ($q) => $q
-            ->whereIn('category_id', $ids)
-            ->orWhereIn('subcategory_id', $ids), compact('category', 'guide'));
+        return $this->render(request(), $category, null, compact('guide'));
     }
 
     /**
@@ -194,21 +118,127 @@ class ShopController extends Controller
 
         $guide = request()->integer('page', 1) <= 1 ? \App\Support\ListingGuide::forBrand($brand) : null;
 
-        return $this->listing(fn ($q) => $q->where('brand_id', $brand->id), ['currentBrand' => $brand, 'guide' => $guide]);
+        return $this->render(request(), null, $brand, compact('guide'));
     }
 
-    private function listing(\Closure $scope, array $context)
+    /**
+     * A parent category (e.g. "Women's Shop") usually has no products of its own — they're all
+     * filed under its subcategories — so its page used to come up completely empty (and sat in
+     * the sitemap as a thin page). Include every descendant's products too.
+     */
+    private function categoryAndDescendantIds(Category $category): array
     {
-        $products = Product::with(['category', 'brand', 'activeFlashSaleProduct', 'reviews'])
-            ->where($scope)
-            ->active()
-            ->orderBy('sort_order')
-            ->latest()
-            ->paginate(12)
-            ->withQueryString();
+        $ids = collect([$category->id]);
+        $frontier = $ids;
+        while ($frontier->isNotEmpty()) {
+            $frontier = Category::active()->whereIn('parent_id', $frontier)->whereNotIn('id', $ids)->pluck('id');
+            $ids = $ids->merge($frontier);
+        }
+
+        return $ids->all();
+    }
+
+    /**
+     * Shared by /shop (with any mix of ?search=&category=&brand=&tag=&min_price=&max_price=&
+     * featured=&in_stock=&on_sale=&sort=) and the dedicated /shop/category/{category} and
+     * /brand/{brand} pages — every filter and sort option works identically everywhere, and
+     * landing on a category/brand page never loses that filtering just because $category or
+     * $currentBrand came from a bound route model instead of the query string.
+     */
+    private function render(Request $request, ?Category $category, ?Brand $currentBrand, array $extra = [])
+    {
+        // 'reviews' is needed by every product-card partial for its star rating
+        // (avg) and count — without it, each card lazy-loads its own reviews query,
+        // turning a 12-24-product listing page into 12-24+ extra DB round-trips.
+        $query = Product::with(['category', 'brand', 'activeFlashSaleProduct', 'reviews'])->active();
+
+        $searchMode = null;
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            // Every word, in any order (Product::scopeSearch). Only when that finds nothing at
+            // all, fall back to products matching most of the words — shown with a "closest
+            // matches" note — instead of an empty "No products found" page.
+            if ((clone $query)->search($s)->exists()) {
+                $query->search($s);
+                $searchMode = 'exact';
+            } else {
+                $query->search($s, loose: true);
+                $searchMode = 'close';
+            }
+            // An actually-submitted search (landed here), not every autosuggest keystroke —
+            // see SearchQuery::record()'s own docblock. Feeds the homepage personalized
+            // section (HomeSection::getPersonalizedProducts()).
+            SearchQuery::record($s, auth()->id(), session()->getId());
+        }
+
+        if ($category) {
+            $ids = $this->categoryAndDescendantIds($category);
+            $query->where(fn ($q) => $q->whereIn('category_id', $ids)->orWhereIn('subcategory_id', $ids));
+        } elseif ($request->filled('category')) {
+            // Comma-separated so a homepage section scoped to several categories at
+            // once (see HomeSection::getViewAllUrl()) can still deep-link its
+            // "VIEW ALL" here — a single slug works the same as before.
+            $slugs = explode(',', $request->category);
+            $query->where(fn($q) => $q
+                ->whereHas('category', fn($q2) => $q2->whereIn('slug', $slugs))
+                ->orWhereHas('subcategory', fn($q2) => $q2->whereIn('slug', $slugs))
+            );
+        }
+
+        if ($currentBrand) {
+            $query->where('brand_id', $currentBrand->id);
+        } elseif ($request->filled('brand')) {
+            $query->whereHas('brand', fn($q) => $q->where('slug', $request->brand));
+        }
+
+        if ($request->filled('tag')) {
+            $query->whereHas('tags', fn($q) => $q->where('slug', $request->tag));
+        }
+
+        if ($request->filled('min_price')) {
+            $query->where('price', '>=', (float) $request->min_price);
+        }
+
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', (float) $request->max_price);
+        }
+
+        if ($request->boolean('featured')) {
+            $query->where('is_featured', true);
+        }
+
+        if ($request->boolean('in_stock')) {
+            $query->where('stock', '>', 0)->where('marked_out_of_stock', false);
+        }
+
+        if ($request->boolean('on_sale')) {
+            $query->whereNotNull('sale_price');
+        }
+
+        if ($request->filled('sort')) {
+            // a search with no sort picked is ordered by how well each product matches it
+            match($request->sort) {
+                'relevance'  => $query->orderByRelevance($request->search),
+                'price_low'  => $query->orderBy('price', 'asc'),
+                'price_high' => $query->orderBy('price', 'desc'),
+                'name'       => $query->orderBy('name', 'asc'),
+                'popular'    => $query->orderBy('views', 'desc'),
+                default      => $query->latest(),
+            };
+        } elseif ($searchMode) {
+            $query->orderByRelevance($request->search);
+        } elseif ($category || $currentBrand) {
+            // admin-curated display order first (Admin → Categories/Brands), same as before
+            $query->orderBy('sort_order')->latest();
+        } else {
+            $query->latest();
+        }
+
+        $products = $query->paginate(12)->withQueryString();
         abort_past_last_page($products);
         [$categories, $brands, $tags, $priceMax] = $this->sidebarFilters();
 
-        return view('shop.index', compact('products', 'categories', 'brands', 'tags', 'priceMax') + $context);
+        return view('shop.index', compact('products', 'categories', 'brands', 'tags', 'priceMax', 'searchMode', 'category')
+            + ['currentBrand' => $currentBrand] + $extra);
     }
 }

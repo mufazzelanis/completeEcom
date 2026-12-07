@@ -63,7 +63,16 @@
             <svg class="w-3.5 h-3.5 transition-transform" :class="expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
         </button>
         <div x-show="expanded" x-collapse class="space-y-0.5 max-h-64 overflow-y-auto pr-1 -mr-1">
-            @php $noCat = !request()->query('category'); @endphp
+            {{-- request()->query('category') ?? the bound $category's own slug — on a dedicated
+                 /shop/category/{category} page there is no ?category= query string at all (the
+                 category comes from the route itself), so without this fallback NONE of these
+                 radios reflected the page actually being filtered to it: "All Categories" showed
+                 checked instead, and that's the value a submit here when changing some OTHER
+                 filter (price, brand, sort…) silently carried along — broadening the results to
+                 every category and making the category filter look totally broken. Same fallback
+                 the Brand section below already used for /brand/{brand}. --}}
+            @php $currentCategorySlug = request()->query('category') ?? ($category->slug ?? null); @endphp
+            @php $noCat = !$currentCategorySlug; @endphp
             <label class="flex items-center justify-between gap-2 cursor-pointer rounded-lg px-2 py-1.5 -mx-2 transition {{ $noCat ? 'bg-orange-50 border-l-2 border-orange-500' : 'hover:bg-gray-50 border-l-2 border-transparent' }}">
                 <span class="flex items-center gap-2 min-w-0">
                     <input type="radio" name="category" value="" {{ $noCat ? 'checked' : '' }} @change="submitNow()" class="text-orange-500 focus:ring-orange-500 flex-shrink-0">
@@ -71,7 +80,7 @@
                 </span>
             </label>
             @foreach($categories as $cat)
-                @php $catOn = request()->query('category') === $cat->slug; @endphp
+                @php $catOn = $currentCategorySlug === $cat->slug; @endphp
                 <label class="flex items-center justify-between gap-2 cursor-pointer rounded-lg px-2 py-1.5 -mx-2 transition {{ $catOn ? 'bg-orange-50 border-l-2 border-orange-500' : 'hover:bg-gray-50 border-l-2 border-transparent' }}">
                     <span class="flex items-center gap-2 min-w-0">
                         <input type="radio" name="category" value="{{ $cat->slug }}" {{ $catOn ? 'checked' : '' }} @change="submitNow()" class="text-orange-500 focus:ring-orange-500 flex-shrink-0">
@@ -80,7 +89,7 @@
                     <span class="text-xs {{ $catOn ? 'text-orange-500' : 'text-gray-400' }} tabular-nums flex-shrink-0">{{ $cat->products_count }}</span>
                 </label>
                 @foreach($cat->children as $child)
-                    @php $childOn = request()->query('category') === $child->slug; @endphp
+                    @php $childOn = $currentCategorySlug === $child->slug; @endphp
                     <label class="flex items-center justify-between gap-2 cursor-pointer rounded-lg px-2 py-1.5 pl-6 -mx-2 transition {{ $childOn ? 'bg-orange-50 border-l-2 border-orange-500' : 'hover:bg-gray-50 border-l-2 border-transparent' }}">
                         <span class="flex items-center gap-2 min-w-0">
                             <input type="radio" name="category" value="{{ $child->slug }}" {{ $childOn ? 'checked' : '' }} @change="submitNow()" class="text-orange-500 focus:ring-orange-500 flex-shrink-0 w-3.5 h-3.5">
