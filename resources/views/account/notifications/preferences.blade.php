@@ -59,7 +59,7 @@
         @endforeach
 
         <div class="flex justify-end">
-            <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">
+            <button type="submit" class="px-6 py-2 bg-orange-600 text-white rounded-lg text-sm font-medium hover:bg-orange-700 transition-colors">
                 Save Preferences
             </button>
         </div>

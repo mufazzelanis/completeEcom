@@ -29,7 +29,7 @@
                     @endif
                     <div class="p-5">
                         <h2 class="font-bold text-gray-800 mb-2 leading-snug">
-                            <a href="{{ route('blog.show', $post) }}" class="hover:text-indigo-600 transition">{{ $post->title }}</a>
+                            <a href="{{ route('blog.show', $post) }}" class="hover:text-orange-600 transition">{{ $post->title }}</a>
                         </h2>
                         @if($post->excerpt)<p class="text-sm text-gray-500 mb-3 line-clamp-2">{{ $post->excerpt }}</p>@endif
                         {{-- Publish date deliberately not shown here — every post should read
@@ -69,7 +69,7 @@
                     @foreach($categories as $cat)
                     <li>
                         <a href="{{ route('blog.category', $cat) }}"
-                           class="flex items-center justify-between text-sm py-1.5 transition {{ $cat->id === $blogCategory->id ? 'text-indigo-600 dark:text-indigo-400 font-medium' : 'text-gray-600 hover:text-indigo-600' }}">
+                           class="flex items-center justify-between text-sm py-1.5 transition {{ $cat->id === $blogCategory->id ? 'text-orange-600 dark:text-orange-400 font-medium' : 'text-gray-600 hover:text-orange-600' }}">
                             <span>{{ $cat->name }}</span>
                             <span class="text-xs text-gray-400 bg-gray-50 dark:bg-gray-800 rounded-full px-2 py-0.5">{{ $cat->posts_count }}</span>
                         </a>

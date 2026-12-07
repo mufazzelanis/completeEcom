@@ -91,7 +91,7 @@
 <div class="relative max-w-[1200px] mx-auto px-3 sm:px-4 pt-2 sm:pt-4">
     {{-- Soft ambient glow behind the hero card — purely decorative depth, clipped by the
          page's own overflow so it never creates a horizontal scrollbar. --}}
-    <div class="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 w-[90%] h-[80%] bg-gradient-to-r from-orange-300/30 via-pink-300/20 to-indigo-300/30 blur-3xl rounded-full"></div>
+    <div class="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 w-[90%] h-[80%] bg-gradient-to-r from-orange-300/30 via-pink-300/20 to-orange-300/30 blur-3xl rounded-full"></div>
 
     <div class="relative" x-data="{
         current: 0,
@@ -296,7 +296,7 @@
         [
             'icon' => 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
             'text' => 'Easy Returns',
-            'sub'  => '7-day return policy',
+            'sub'  => ((int) setting('return_days', '7') ?: 7) . '-day return policy',
             'link' => route('pages.show', 'return-policy'),
             'blank' => false,
         ],
@@ -316,7 +316,7 @@
 <div class="mx-3 md:mx-0 mt-3 md:mt-4 bg-white dark:bg-gray-900 rounded-2xl md:rounded-none shadow-sm md:shadow-none">
     <div class="max-w-[1200px] mx-auto px-4 py-3">
         @php
-            $highlightGradients = ['from-orange-400 to-red-500', 'from-emerald-400 to-teal-500', 'from-indigo-400 to-blue-500', 'from-pink-400 to-fuchsia-500'];
+            $highlightGradients = ['from-orange-400 to-red-500', 'from-emerald-400 to-teal-500', 'from-orange-400 to-blue-500', 'from-pink-400 to-fuchsia-500'];
         @endphp
         {{-- A single row of 4 on every screen size, not a 2x2 grid on mobile — with only 4
              short trust items that already all fit at once, a horizontal *scroller* would
@@ -559,6 +559,9 @@
 </div>
 @endif
 
+{{-- ═══════════ SHOP BY CONCERN ═══════════ --}}
+@include('partials.home.concerns')
+
 {{-- ═══════════ RECENTLY VIEWED (returning visitors only — 2+ products in their history) ═══════════ --}}
 @if($recentlyViewed->count() >= 2)
 <div class="max-w-[1200px] mx-auto px-4 mt-6">
@@ -708,20 +711,24 @@
     </div>
 @endforeach
 
+{{-- ═══════════ MORE CATEGORIES + 100% ORIGINAL ═══════════ --}}
+@include('partials.home.explore-more')
+@include('partials.home.verified')
+
 {{-- ═══════════ CUSTOMER REVIEWS (auto-scroll marquee) ═══════════ --}}
 @if($testimonials->count() > 0)
 @php
 $reviewThemes = [
     ['bg' => 'from-pink-50 to-rose-100', 'ring' => 'ring-pink-200', 'avatar' => 'from-pink-500 to-rose-500', 'quote' => 'text-pink-300', 'star' => 'text-pink-500', 'bar' => 'from-pink-400 to-rose-500'],
-    ['bg' => 'from-indigo-50 to-blue-100', 'ring' => 'ring-indigo-200', 'avatar' => 'from-indigo-500 to-blue-500', 'quote' => 'text-indigo-300', 'star' => 'text-indigo-500', 'bar' => 'from-indigo-400 to-blue-500'],
+    ['bg' => 'from-orange-50 to-blue-100', 'ring' => 'ring-orange-200', 'avatar' => 'from-orange-500 to-blue-500', 'quote' => 'text-orange-300', 'star' => 'text-orange-500', 'bar' => 'from-orange-400 to-blue-500'],
     ['bg' => 'from-emerald-50 to-teal-100', 'ring' => 'ring-emerald-200', 'avatar' => 'from-emerald-500 to-teal-500', 'quote' => 'text-emerald-300', 'star' => 'text-emerald-500', 'bar' => 'from-emerald-400 to-teal-500'],
     ['bg' => 'from-amber-50 to-orange-100', 'ring' => 'ring-amber-200', 'avatar' => 'from-amber-500 to-orange-500', 'quote' => 'text-amber-300', 'star' => 'text-amber-500', 'bar' => 'from-amber-400 to-orange-500'],
     ['bg' => 'from-purple-50 to-fuchsia-100', 'ring' => 'ring-purple-200', 'avatar' => 'from-purple-500 to-fuchsia-500', 'quote' => 'text-purple-300', 'star' => 'text-purple-500', 'bar' => 'from-purple-400 to-fuchsia-500'],
 ];
 @endphp
-<div class="cv-auto mx-3 md:mx-0 mt-3 md:mt-4 py-8 bg-gradient-to-r from-indigo-50 via-white to-orange-50 overflow-hidden rounded-2xl md:rounded-none shadow-sm md:shadow-none">
+<div class="cv-auto mx-3 md:mx-0 mt-3 md:mt-4 py-8 bg-gradient-to-r from-orange-50 via-white to-orange-50 overflow-hidden rounded-2xl md:rounded-none shadow-sm md:shadow-none">
     <div class="max-w-[1200px] mx-auto px-4 mb-6 text-center reveal">
-        <h2 class="text-lg md:text-2xl font-extrabold bg-gradient-to-r from-pink-500 via-orange-500 to-indigo-500 bg-clip-text text-transparent inline-block">What Our Customers Say</h2>
+        <h2 class="text-lg md:text-2xl font-extrabold bg-gradient-to-r from-pink-500 via-orange-500 to-orange-500 bg-clip-text text-transparent inline-block">What Our Customers Say</h2>
         <p class="text-gray-500 dark:text-gray-500 text-xs md:text-sm mt-1">Real reviews from real, happy buyers</p>
     </div>
     <div class="relative marquee-pause" style="-webkit-mask-image:linear-gradient(to right, transparent, black 5%, black 95%, transparent); mask-image:linear-gradient(to right, transparent, black 5%, black 95%, transparent);">
@@ -884,7 +891,7 @@ $reviewThemes = [
     <div class="max-w-[1200px] mx-auto px-4">
         <div class="relative overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-2xl p-6 md:p-8 reveal">
             <div class="pointer-events-none absolute -top-10 -right-10 w-56 h-56 bg-orange-500/10 blur-3xl rounded-full"></div>
-            <div class="pointer-events-none absolute -bottom-10 -left-10 w-56 h-56 bg-indigo-500/10 blur-3xl rounded-full"></div>
+            <div class="pointer-events-none absolute -bottom-10 -left-10 w-56 h-56 bg-orange-500/10 blur-3xl rounded-full"></div>
             <div class="relative grid grid-cols-2 md:grid-cols-4 gap-6 text-center reveal-group">
                 @foreach([
                     ['icon' => 'M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z', 'num' => '100%', 'label' => 'Genuine Products'],

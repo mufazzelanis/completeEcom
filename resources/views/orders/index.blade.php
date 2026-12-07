@@ -12,7 +12,7 @@
             </svg>
             <h3 class="text-lg font-semibold text-gray-700 mb-2">No orders yet</h3>
             <p class="text-gray-500 text-sm mb-6">Start shopping to create your first order</p>
-            <a href="{{ route('shop.index') }}" class="bg-indigo-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-indigo-700 transition inline-block">Shop Now</a>
+            <a href="{{ route('shop.index') }}" class="bg-orange-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-orange-700 transition inline-block">Shop Now</a>
         </div>
     @else
         <div class="space-y-4">
@@ -37,7 +37,7 @@
                             </span>
                         </div>
                         <div class="flex items-center space-x-3">
-                            <a href="{{ route('orders.show', $order->id) }}" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">View Details</a>
+                            <a href="{{ route('orders.show', $order->id) }}" class="text-orange-600 hover:text-orange-700 text-sm font-medium">View Details</a>
                             @if(in_array($order->status, ['pending', 'processing']))
                                 <form action="{{ route('orders.cancel', $order->id) }}" method="POST">
                                     @csrf

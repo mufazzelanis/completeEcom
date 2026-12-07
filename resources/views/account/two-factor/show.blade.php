@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="max-w-xl">
-    <a href="{{ route('account.security') }}" class="text-indigo-600 hover:text-indigo-700 text-sm flex items-center gap-1.5 mb-4">
+    <a href="{{ route('account.security') }}" class="text-orange-600 hover:text-orange-700 text-sm flex items-center gap-1.5 mb-4">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         Back to Security
     </a>
@@ -39,7 +39,7 @@
         <h3 class="text-sm font-semibold text-gray-800 mb-3">Recovery Codes</h3>
         <form action="{{ route('account.two-factor.recovery-codes') }}" method="POST" onsubmit="return uiConfirm(event, 'Generate new recovery codes? Your old codes will stop working.')" data-turbo="false">
             @csrf
-            <button type="submit" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium">Regenerate Recovery Codes</button>
+            <button type="submit" class="text-sm text-orange-600 hover:text-orange-800 font-medium">Regenerate Recovery Codes</button>
         </form>
     </div>
 

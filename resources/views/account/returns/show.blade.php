@@ -57,7 +57,7 @@
             <div class="space-y-3 text-sm">
                 <div class="flex justify-between">
                     <span class="text-gray-500">Order</span>
-                    <a href="{{ route('orders.show', $return->order) }}" class="text-indigo-600 hover:underline font-medium">{{ $return->order->order_number }}</a>
+                    <a href="{{ route('orders.show', $return->order) }}" class="text-orange-600 hover:underline font-medium">{{ $return->order->order_number }}</a>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-500">Requested type</span>

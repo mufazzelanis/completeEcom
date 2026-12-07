@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="max-w-2xl mx-auto px-4 py-10">
-    <a href="{{ route('orders.show', $order) }}" class="text-indigo-600 hover:text-indigo-700 text-sm flex items-center space-x-2 mb-6">
+    <a href="{{ route('orders.show', $order) }}" class="text-orange-600 hover:text-orange-700 text-sm flex items-center space-x-2 mb-6">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         <span>Back to Order</span>
     </a>
@@ -29,7 +29,7 @@
                 <h3 class="text-sm font-semibold text-gray-700 mb-3">Select Items to Return</h3>
                 <div class="space-y-3">
                     @foreach($order->items as $item)
-                    <div class="flex items-center justify-between p-4 border border-gray-100 rounded-xl hover:border-indigo-200 transition">
+                    <div class="flex items-center justify-between p-4 border border-gray-100 rounded-xl hover:border-orange-200 transition">
                         <div class="flex-1">
                             <p class="text-sm font-medium text-gray-800">{{ $item->product_name }}</p>
                             <p class="text-xs text-gray-400">Ordered: {{ $item->quantity }} × ৳{{ number_format($item->price, 2) }}</p>
@@ -37,7 +37,7 @@
                         <div class="flex items-center space-x-2">
                             <label class="text-xs text-gray-500">Qty to return</label>
                             <select name="items[{{ $item->id }}][qty]"
-                                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                                class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
                                 <option value="0">0 (keep)</option>
                                 @for($i = 1; $i <= $item->quantity; $i++)
                                 <option value="{{ $i }}" {{ old("items.{$item->id}.qty") == $i ? 'selected' : '' }}>{{ $i }}</option>
@@ -55,9 +55,9 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" x-data="{ type: '{{ old('refund_type', 'refund') }}' }">
                     @foreach(['refund' => 'Cash Refund', 'exchange' => 'Exchange', 'store_credit' => 'Store Credit'] as $val => $label)
                     <label class="flex flex-col items-center p-3 border-2 rounded-xl cursor-pointer transition"
-                           :class="type === '{{ $val }}' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:border-gray-300'">
+                           :class="type === '{{ $val }}' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300'">
                         <input type="radio" name="refund_type" value="{{ $val }}" x-model="type" class="sr-only">
-                        {{-- dark:text-gray-800 — this label sits on bg-indigo-50 when selected,
+                        {{-- dark:text-gray-800 — this label sits on bg-orange-50 when selected,
                              a light card that (correctly) never darkens for dark mode; letting
                              the site-wide retrofit lighten this text too would make it nearly
                              invisible against that still-light selected state. --}}
@@ -71,7 +71,7 @@
             <div class="mb-6">
                 <label class="block text-sm font-semibold text-gray-700 mb-2">Reason for Return <span class="text-red-500">*</span></label>
                 <textarea name="reason" rows="4" required placeholder="Please describe the issue with your order…"
-                    class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none">{{ old('reason') }}</textarea>
+                    class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none">{{ old('reason') }}</textarea>
             </div>
 
             <div class="bg-gray-50 rounded-xl p-4 mb-6 text-xs text-gray-500">
@@ -81,7 +81,7 @@
 
             <div class="flex gap-3">
                 <button type="submit"
-                    class="flex-1 py-3 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">
+                    class="flex-1 py-3 bg-orange-600 text-white rounded-xl text-sm font-semibold hover:bg-orange-700 transition">
                     Submit Return Request
                 </button>
                 <a href="{{ route('orders.show', $order) }}"

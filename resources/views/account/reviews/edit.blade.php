@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="flex items-center gap-4 mb-5">
-    <a href="{{ route('account.reviews.index') }}" class="text-indigo-600 hover:text-indigo-700 text-sm flex items-center gap-1">
+    <a href="{{ route('account.reviews.index') }}" class="text-orange-600 hover:text-orange-700 text-sm flex items-center gap-1">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> Back
     </a>
     <h1 class="text-xl font-bold text-gray-800">Edit Review</h1>
@@ -45,11 +45,11 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Your Review</label>
             <textarea name="comment" rows="5" maxlength="1000" placeholder="Share your thoughts about this product..."
-                class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none">{{ old('comment', $review->comment) }}</textarea>
+                class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none">{{ old('comment', $review->comment) }}</textarea>
         </div>
 
         <div class="flex gap-3">
-            <button type="submit" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">Update Review</button>
+            <button type="submit" class="bg-orange-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-700 transition">Update Review</button>
             <a href="{{ route('account.reviews.index') }}" class="bg-gray-100 text-gray-600 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-200 transition">Cancel</a>
         </div>
     </form>

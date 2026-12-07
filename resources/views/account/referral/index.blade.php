@@ -4,13 +4,13 @@
 
 @section('content')
 <h1 class="text-xl font-bold text-gray-800 mb-1">Referral Program</h1>
-<p class="text-sm text-gray-500 mb-5">Your points balance also includes points earned from your own purchases — use them for a discount at <a href="{{ route('cart.index') }}" class="text-indigo-600 hover:underline">checkout</a>.</p>
+<p class="text-sm text-gray-500 mb-5">Your points balance also includes points earned from your own purchases — use them for a discount at <a href="{{ route('cart.index') }}" class="text-orange-600 hover:underline">checkout</a>.</p>
 
 {{-- Stats --}}
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
     @foreach([
         ['Points Balance', number_format($stats['points_balance']).' pts', 'text-purple-600', 'bg-purple-50'],
-        ['Total Referrals', $stats['total_uses'], 'text-indigo-600', 'bg-indigo-50'],
+        ['Total Referrals', $stats['total_uses'], 'text-orange-600', 'bg-orange-50'],
         ['Points from Referrals', number_format($stats['total_earned']).' pts', 'text-green-600', 'bg-green-50'],
         ['Points Redeemed', number_format($stats['points_redeemed']).' pts', 'text-blue-600', 'bg-blue-50'],
     ] as [$label, $value, $color, $bg])
@@ -22,23 +22,23 @@
 </div>
 
 {{-- Referral Code --}}
-<div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-6 text-white mb-5"
+<div class="bg-gradient-to-br from-orange-500 to-purple-600 rounded-2xl p-6 text-white mb-5"
      x-data="{ copied: false }">
     <h2 class="font-bold text-lg mb-1">Your Referral Code</h2>
-    <p class="text-indigo-100 text-sm mb-4">Share this code with friends. When they make their first order, you both earn rewards!</p>
+    <p class="text-orange-100 text-sm mb-4">Share this code with friends. When they make their first order, you both earn rewards!</p>
     <div class="flex items-center gap-3 bg-white/20 rounded-xl px-4 py-3">
         <span class="font-mono text-xl font-bold tracking-widest flex-1" id="ref-code">{{ $referral->code }}</span>
         <button @click="navigator.clipboard.writeText('{{ $referral->code }}').then(() => { copied = true; setTimeout(() => copied = false, 2000) })"
-            class="bg-white text-indigo-600 text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-indigo-50 transition flex-shrink-0">
+            class="bg-white text-orange-600 text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-orange-50 transition flex-shrink-0">
             <span x-show="!copied">Copy</span>
             <span x-show="copied" x-cloak>Copied!</span>
         </button>
     </div>
     <div class="mt-3 flex items-center gap-2">
-        <p class="text-xs text-indigo-100">Share link:</p>
+        <p class="text-xs text-orange-100">Share link:</p>
         <span class="text-xs text-white font-mono bg-white/20 px-2 py-1 rounded truncate max-w-xs" id="ref-link">{{ url('/') }}?ref={{ $referral->code }}</span>
         <button @click="navigator.clipboard.writeText('{{ url('/') }}?ref={{ $referral->code }}')"
-            class="text-xs text-indigo-200 hover:text-white transition">Copy</button>
+            class="text-xs text-orange-200 hover:text-white transition">Copy</button>
     </div>
 </div>
 
@@ -70,7 +70,7 @@
                 <td class="px-5 py-3 text-gray-600">{{ $tx->description }}</td>
                 <td class="px-5 py-3 text-center">
                     @if($tx->order)
-                        <a href="{{ route('orders.show', $tx->order) }}" class="text-indigo-600 hover:text-indigo-800 text-xs font-mono">{{ $tx->order->order_number }}</a>
+                        <a href="{{ route('orders.show', $tx->order) }}" class="text-orange-600 hover:text-orange-800 text-xs font-mono">{{ $tx->order->order_number }}</a>
                     @else
                         <span class="text-gray-300 text-xs">—</span>
                     @endif

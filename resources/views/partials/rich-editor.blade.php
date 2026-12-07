@@ -228,24 +228,24 @@
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">Link URL (where clicking the image goes)</label>
                         <input type="url" x-model="promoUrl" placeholder="https://mitavin.com/products/…"
-                               class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                               class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">Button text (optional)</label>
                         <input type="text" x-model="promoButtonText" placeholder="Shop Now →"
-                               class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                               class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-600 mb-1">Alt text (optional)</label>
                         <input type="text" x-model="promoAlt" placeholder="Describe the image"
-                               class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                               class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400">
                     </div>
                     <p x-show="promoError" x-cloak x-text="promoError" class="text-xs text-red-600"></p>
                 </div>
                 <div class="flex justify-end gap-2 mt-5">
                     <button type="button" @click="promoOpen = false" class="px-4 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Cancel</button>
                     <button type="button" @click="insertPromo()" :disabled="promoUploading"
-                            class="px-4 py-2 text-sm rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition disabled:opacity-50">
+                            class="px-4 py-2 text-sm rounded-lg bg-orange-600 text-white font-semibold hover:bg-orange-700 transition disabled:opacity-50">
                         <span x-show="!promoUploading">Insert</span>
                         <span x-show="promoUploading" x-cloak>Uploading…</span>
                     </button>

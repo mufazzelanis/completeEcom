@@ -132,7 +132,7 @@
 
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-4 text-sm text-gray-500">
                 @if($blogPost->category)
-                <a href="{{ route('blog.category', $blogPost->category) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 font-medium">{{ $blogPost->category->name }}</a>
+                <a href="{{ route('blog.category', $blogPost->category) }}" class="text-orange-600 dark:text-orange-400 hover:text-orange-800 font-medium">{{ $blogPost->category->name }}</a>
                 <span class="text-gray-300 dark:text-gray-700">·</span>
                 @endif
                 {{-- Publish date deliberately left out of the visible meta line — showing it
@@ -150,7 +150,7 @@
             <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-4 leading-tight">{{ $view['title'] }}</h1>
 
             @if($view['excerpt'])
-            <p class="text-base sm:text-lg text-gray-600 mb-8 leading-relaxed border-l-4 border-indigo-500 pl-4">{{ $view['excerpt'] }}</p>
+            <p class="text-base sm:text-lg text-gray-600 mb-8 leading-relaxed border-l-4 border-orange-500 pl-4">{{ $view['excerpt'] }}</p>
             @endif
 
             @include('partials.adsense-unit', ['slot' => setting('adsense_slot_article')])
@@ -190,7 +190,7 @@
                     },
                  }">
                 <span class="text-sm font-medium text-gray-500">Share:</span>
-                <button type="button" @click="share()" class="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300 hover:text-indigo-600 transition">
+                <button type="button" @click="share()" class="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300 hover:text-orange-600 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342a3 3 0 000 2.316m0-2.316a3 3 0 110-2.316m0 2.316l6.632 3.316m-6.632-5.632l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 8.632a3 3 0 105.367 2.684 3 3 0 00-5.367-2.684z"/></svg>
                     <span x-text="copied ? 'Link copied!' : 'Share'"></span>
                 </button>
@@ -230,7 +230,7 @@
                         <img src="{{ image_thumb($r->image, 200) }}" alt="" loading="lazy" width="64" height="64" class="w-16 h-16 object-cover rounded-xl flex-shrink-0">{{-- the title right beside it already says it --}}
                         @endif
                         <div class="min-w-0">
-                            <p class="text-sm font-medium text-gray-700 group-hover:text-indigo-600 transition line-clamp-2">{{ $r->title }}</p>
+                            <p class="text-sm font-medium text-gray-700 group-hover:text-orange-600 transition line-clamp-2">{{ $r->title }}</p>
                         </div>
                     </a>
                     @endforeach
@@ -241,7 +241,7 @@
             @if($blogPost->category)
             <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm p-5">
                 <h3 class="font-semibold text-gray-800 mb-3">In {{ $blogPost->category->name }}</h3>
-                <a href="{{ route('blog.category', $blogPost->category) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 text-sm">
+                <a href="{{ route('blog.category', $blogPost->category) }}" class="text-orange-600 dark:text-orange-400 hover:text-orange-800 text-sm">
                     View all {{ $blogPost->category->name }} posts →
                 </a>
             </div>

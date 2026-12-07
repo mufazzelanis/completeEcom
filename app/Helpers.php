@@ -493,13 +493,25 @@ if (!function_exists('brand_color_shades')) {
      */
     function brand_color_shades(string $hex): array
     {
-        [$h, $s] = hex_to_hsl($hex);
+        [$h, $s, $l] = hex_to_hsl($hex);
 
         $lightnessCurve = [
             '50' => 97, '100' => 93, '200' => 85, '300' => 74,
             '400' => 62, '500' => 53, '600' => 45, '700' => 38,
             '800' => 31, '900' => 24,
         ];
+
+        // A deep brand colour (e.g. teal #0f766e, lightness 26%) must stay deep: buttons use 600,
+        // and the fixed curve would turn it into a light neon shade with unreadable white text.
+        // So a colour darker than the curve's 600 becomes 600 itself, with darker steps below
+        // it and 500 halfway back to 400.
+        if ($l < $lightnessCurve['600']) {
+            $shift = $lightnessCurve['600'] - $l;
+            foreach (['600', '700', '800', '900'] as $step) {
+                $lightnessCurve[$step] = max(8, $lightnessCurve[$step] - $shift);
+            }
+            $lightnessCurve['500'] = (int) round(($lightnessCurve['400'] + $lightnessCurve['600']) / 2);
+        }
 
         $shades = [];
         foreach ($lightnessCurve as $step => $lightness) {

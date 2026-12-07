@@ -76,6 +76,15 @@ class HomeController extends Controller
         // what that section itself displays) so the two blocks never repeat products.
         $justForYou = $this->justForYouProducts($homeSections);
 
+        // A lighter home page: the first few product sections in full (Settings → Homepage
+        // Sections order), the rest as one row of "explore" chips to their own pages — it was
+        // eleven ~700 px shelves one after another (a 13,000 px page on a phone).
+        $maxSections = max(1, (int) setting('home_max_sections', 5));
+        $moreSections = $homeSections->slice($maxSections)
+            ->map(fn ($entry) => ['title' => $entry['section']->title, 'url' => $entry['section']->getViewAllUrl(), 'count' => $entry['totalCount'] ?? null])
+            ->values();
+        $homeSections = $homeSections->take($maxSections)->values();
+
         $banners = $this->remember('banners', fn () => Banner::active()
             ->position('hero')
             ->orderBy('sort_order')
@@ -87,10 +96,11 @@ class HomeController extends Controller
             ->take(4)
             ->get());
 
-        $brands = $this->remember('brands', fn () => Brand::where('is_active', true)
+        // ten brands on the home page (the full list is one tap away) — was twenty logos
+        $brands = $this->remember('brands_10', fn () => Brand::where('is_active', true)
             ->withCount('products')
             ->orderBy('sort_order')
-            ->take(20)
+            ->take(10)
             ->get());
 
         $testimonials = $this->remember('testimonials', fn () => Review::with('user', 'product')
@@ -125,6 +135,7 @@ class HomeController extends Controller
             'categories',
             'subcategories',
             'homeSections',
+            'moreSections',
             'justForYou',
             'banners',
             'promoBanners',

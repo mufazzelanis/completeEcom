@@ -8,7 +8,7 @@
     <div class="flex gap-1.5 overflow-x-auto pb-1 -mb-1">
         @foreach(['all' => 'All', 'pending' => 'Pending', 'processing' => 'Processing', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'] as $val => $label)
         <a href="{{ route('orders.index', $val !== 'all' ? ['status' => $val] : []) }}"
-            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap {{ (request('status', 'all') === $val) ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-100' }}">
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap {{ (request('status', 'all') === $val) ? 'bg-orange-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-100' }}">
             {{ $label }}
         </a>
         @endforeach
@@ -19,7 +19,7 @@
 <div class="bg-white rounded-2xl shadow-sm p-16 text-center">
     <svg class="w-16 h-16 text-gray-200 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
     <p class="text-gray-500 text-sm mb-4">No orders found.</p>
-    <a href="{{ route('shop.index') }}" class="inline-block bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">Start Shopping</a>
+    <a href="{{ route('shop.index') }}" class="inline-block bg-orange-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-orange-700 transition">Start Shopping</a>
 </div>
 @else
 <div class="space-y-3">
@@ -72,7 +72,7 @@
 
         {{-- Row 4: Actions --}}
         <div class="flex items-center gap-3 mt-3 pt-3 border-t border-gray-100">
-            <a href="{{ route('orders.show', $order) }}" class="flex-1 text-center bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-xs font-semibold px-3 py-2 rounded-xl">View Details</a>
+            <a href="{{ route('orders.show', $order) }}" class="flex-1 text-center bg-orange-50 text-orange-600 hover:bg-orange-100 transition text-xs font-semibold px-3 py-2 rounded-xl">View Details</a>
             @if(in_array($order->status, ['pending','processing']))
             <form action="{{ route('orders.cancel', $order) }}" method="POST">
                 @csrf

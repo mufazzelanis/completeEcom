@@ -8,7 +8,7 @@
     @if($notifications->total() > 0)
     <form action="{{ route('account.notifications.read-all') }}" method="POST">
         @csrf @method('PATCH')
-        <button class="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium">Mark all as read</button>
+        <button class="text-sm text-orange-600 dark:text-orange-400 hover:text-orange-800 dark:hover:text-orange-300 font-medium">Mark all as read</button>
     </form>
     @endif
 </div>
@@ -28,21 +28,21 @@
 @else
 <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm dark:shadow-black/20 overflow-hidden">
     @foreach($notifications as $notif)
-    <div class="flex items-start gap-4 px-5 py-4 border-b border-gray-50 dark:border-gray-700/60 hover:bg-gray-50 dark:hover:bg-gray-700/40 transition {{ !$notif->is_read ? 'bg-indigo-50/30 dark:bg-indigo-500/10' : '' }}">
+    <div class="flex items-start gap-4 px-5 py-4 border-b border-gray-50 dark:border-gray-700/60 hover:bg-gray-50 dark:hover:bg-gray-700/40 transition {{ !$notif->is_read ? 'bg-orange-50/30 dark:bg-orange-500/10' : '' }}">
         <div class="mt-0.5 flex-shrink-0">{!! $notif->icon !!}</div>
         <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <p class="text-sm font-medium text-gray-800 dark:text-gray-100 flex items-center gap-2">
                         {{ $notif->title }}
-                        @if(!$notif->is_read)<span class="w-2 h-2 bg-indigo-500 rounded-full inline-block flex-shrink-0"></span>@endif
+                        @if(!$notif->is_read)<span class="w-2 h-2 bg-orange-500 rounded-full inline-block flex-shrink-0"></span>@endif
                     </p>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ $notif->message }}</p>
                 </div>
                 <span class="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0 whitespace-nowrap">{{ $notif->created_at->diffForHumans() }}</span>
             </div>
             @if($notif->url)
-            <a href="{{ $notif->url }}" class="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium mt-1 inline-block">View details →</a>
+            <a href="{{ $notif->url }}" class="text-xs text-orange-600 dark:text-orange-400 hover:text-orange-800 dark:hover:text-orange-300 font-medium mt-1 inline-block">View details →</a>
             @endif
         </div>
     </div>

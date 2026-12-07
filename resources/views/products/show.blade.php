@@ -183,11 +183,11 @@
 <div class="max-w-7xl mx-auto px-3 sm:px-4 pt-3 pb-6 md:py-8">
     <!-- Breadcrumb -->
     <div class="flex items-center gap-2 text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3 md:mb-6 whitespace-nowrap overflow-hidden">
-        <a href="{{ route('home') }}" class="hover:text-indigo-600">Home</a>
+        <a href="{{ route('home') }}" class="hover:text-orange-600">Home</a>
         <span>/</span>
-        <a href="{{ route('shop.index') }}" class="hover:text-indigo-600">Shop</a>
+        <a href="{{ route('shop.index') }}" class="hover:text-orange-600">Shop</a>
         <span>/</span>
-        <a href="{{ route('shop.category', $product->category->slug) }}" class="hover:text-indigo-600">{{ $product->category->name }}</a>
+        <a href="{{ route('shop.category', $product->category->slug) }}" class="hover:text-orange-600">{{ $product->category->name }}</a>
         <span>/</span>
         <span class="text-gray-900 font-medium truncate min-w-0">{{ $product->breadcrumb_title ?: $product->name }}</span>
     </div>
@@ -286,14 +286,14 @@
                         @if($product->image)
                             <button type="button" aria-label="Show image 1" @click="active = '{{ image_thumb($product->image, 1200) }}'"
                                 class="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden border-2 bg-gray-50 p-1.5 transition-colors"
-                                :class="active === '{{ image_thumb($product->image, 1200) }}' ? 'border-indigo-500' : 'border-gray-200 hover:border-indigo-300'">
+                                :class="active === '{{ image_thumb($product->image, 1200) }}' ? 'border-orange-500' : 'border-gray-200 hover:border-orange-300'">
                                 <img src="{{ image_thumb($product->image, 200) }}" alt="" class="w-full h-full object-contain">
                             </button>
                         @endif
                         @foreach($product->images as $img)
                             <button type="button" aria-label="Show image {{ $loop->iteration + ($product->image ? 1 : 0) }}" @click="active = '{{ image_thumb($img->image, 1200) }}'"
                                 class="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden border-2 bg-gray-50 p-1.5 transition-colors"
-                                :class="active === '{{ image_thumb($img->image, 1200) }}' ? 'border-indigo-500' : 'border-gray-200 hover:border-indigo-300'">
+                                :class="active === '{{ image_thumb($img->image, 1200) }}' ? 'border-orange-500' : 'border-gray-200 hover:border-orange-300'">
                                 <img src="{{ image_thumb($img->image, 200) }}" alt="" loading="lazy" class="w-full h-full object-contain">
                             </button>
                         @endforeach
@@ -304,7 +304,7 @@
             <!-- Product Info -->
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-indigo-600 text-sm font-medium">
+                    <span class="text-orange-600 text-sm font-medium">
                         {{ $product->category->name }}
                         @if($product->brand)
                             <span class="text-gray-300 mx-1">•</span>
@@ -323,7 +323,33 @@
                     @endauth
                 </div>
 
-                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-3 md:mb-4 leading-snug">{{ $product->name }}</h1>
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-2 leading-snug">{{ $product->name }}</h1>
+
+                {{-- "Verified Original" seal — tap to see how the shop checks (same three points as
+                     the home page's 100% Original section) --}}
+                <div class="mb-3 md:mb-4" x-data="{ vo: false }">
+                    <button type="button" class="pd-vo" @click="vo = !vo" :aria-expanded="vo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <span>100% Original · Verified</span>
+                        <span class="pd-vo-bn">আসল পণ্য</span>
+                        <svg class="pd-vo-chev" :class="vo && 'rot'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z"/></svg>
+                    </button>
+                    <ul class="pd-vo-list" x-show="vo" x-cloak x-transition.opacity>
+                        <li>🏢 <b>Trusted sources only</b> — bought from authorised importers / distributors</li>
+                        <li>📄 <b>Papers & batch checked</b> — import documents and batch number verified</li>
+                        <li>🔒 <b>Sealed & in date</b> — leaves sealed, expiry date checked before shipping</li>
+                    </ul>
+                </div>
+                <style>
+                    .pd-vo { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .55rem .3rem .4rem; border-radius: 999px; font-size: .78rem; font-weight: 800;
+                        color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-200)); }
+                    .pd-vo > svg:first-child { width: 1.1rem; height: 1.1rem; padding: .12rem; border-radius: 999px; color: #fff; background: rgb(var(--brand-600)); }
+                    .pd-vo-bn { font-weight: 600; opacity: .75; }
+                    .pd-vo-chev { width: .95rem; height: .95rem; opacity: .6; transition: transform .2s; } .pd-vo-chev.rot { transform: rotate(180deg); }
+                    .pd-vo-list { margin-top: .5rem; padding: .6rem .8rem; border-radius: .8rem; font-size: .8rem; line-height: 1.5; color: #334155; background: #f8fafc; box-shadow: inset 0 0 0 1px #e2e8f0; display: grid; gap: .25rem; }
+                    .dark .pd-vo { color: rgb(var(--brand-200)); background: rgb(var(--brand-950)); box-shadow: inset 0 0 0 1px rgb(var(--brand-800)); }
+                    .dark .pd-vo-list { color: #cbd5e1; background: #0b1222; box-shadow: inset 0 0 0 1px #1e293b; }
+                </style>
 
                 <!-- Rating -->
                 <div class="flex items-center space-x-2 mb-4">
@@ -406,7 +432,7 @@
                 @endif
 
                 @if($product->isBundle() && $product->bundleItems->isNotEmpty())
-                    <div class="mb-6 border border-indigo-100 bg-indigo-50/50 rounded-xl p-4">
+                    <div class="mb-6 border border-orange-100 bg-orange-50/50 rounded-xl p-4">
                         <h3 class="font-semibold text-gray-800 mb-3 text-sm">This bundle includes:</h3>
                         <ul class="space-y-2">
                             @foreach($product->bundleItems as $bundleItem)
@@ -441,7 +467,7 @@
                                     <button type="button" @click="selectColor(color)"
                                         :disabled="!colorAvailable(color.id)"
                                         :class="{
-                                            'ring-2 ring-offset-2 ring-indigo-600': selectedColorId === color.id,
+                                            'ring-2 ring-offset-2 ring-orange-600': selectedColorId === color.id,
                                             'opacity-30 cursor-not-allowed': !colorAvailable(color.id),
                                         }"
                                         class="w-9 h-9 rounded-full border border-gray-200 flex-shrink-0 transition"
@@ -459,7 +485,7 @@
                                     <button type="button" @click="selectSize(size)"
                                         :disabled="!sizeAvailable(size.id)"
                                         :class="selectedSizeId === size.id
-                                            ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                                            ? 'border-orange-600 bg-orange-50 text-orange-700'
                                             : (sizeAvailable(size.id) ? 'border-gray-200 text-gray-700 hover:border-gray-300' : 'border-gray-100 text-gray-300 cursor-not-allowed')"
                                         class="px-4 py-2 rounded-xl border text-sm font-medium transition"
                                         x-text="size.name"></button>
@@ -542,7 +568,7 @@
                     // product card's circular quick-add button — this outline button is a
                     // different shape (border + text, not a filled circle), so the base
                     // color drives the border/text instead, with a light auto-tinted hover
-                    // background (hex_shade) standing in for Tailwind's old hover:bg-indigo-50.
+                    // background (hex_shade) standing in for Tailwind's old hover:bg-orange-50.
                     $addToCartColor = brand_button_color('add_to_cart_button_color');
                     $addToCartText = darken_for_white_text($addToCartColor); // the label must stay readable on the white button
                     $addToCartHoverBg = hex_shade($addToCartColor, 0.92);
@@ -573,8 +599,8 @@
                                 </button>
                                 <button type="submit" data-buy-now formaction="{{ route('checkout.buy-now') }}" :disabled="!selectedCombo"
                                     data-loader-message="Preparing your order&hellip;"
-                                    :class="!selectedCombo ? 'opacity-40 cursor-not-allowed' : 'hover:bg-indigo-700'"
-                                    class="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-semibold transition flex items-center justify-center space-x-2">
+                                    :class="!selectedCombo ? 'opacity-40 cursor-not-allowed' : 'hover:bg-orange-700'"
+                                    class="flex-1 bg-orange-600 text-white py-3 rounded-xl font-semibold transition flex items-center justify-center space-x-2">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                                     <span>{{ setting('buy_now_button_text', 'Buy Now') }}</span>
                                 </button>
@@ -605,7 +631,7 @@
                                 </button>
                                 <button type="submit" data-buy-now formaction="{{ route('checkout.buy-now') }}"
                                     data-loader-message="Preparing your order&hellip;"
-                                    class="flex-1 bg-indigo-600 text-white py-3 rounded-xl font-semibold hover:bg-indigo-700 transition flex items-center justify-center space-x-2">
+                                    class="flex-1 bg-orange-600 text-white py-3 rounded-xl font-semibold hover:bg-orange-700 transition flex items-center justify-center space-x-2">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                                     <span>{{ setting('buy_now_button_text', 'Buy Now') }}</span>
                                 </button>
@@ -631,14 +657,14 @@
                 <div class="border-t border-gray-100 pt-6 space-y-3 text-sm text-gray-500">
                     @if(setting('free_shipping_enabled', '0') == '1')
                     <div class="flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                        <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
                         <span>Free shipping on orders over {{ setting('currency_symbol', '৳') }}{{ number_format((float) setting('free_shipping_min', '999')) }}</span>
                     </div>
                     @endif
                     {{-- in stock, the trust strip above already says this --}}
                     @if((int) setting('return_days', '7') > 0 && $product->available_stock <= 0)
                     <div class="flex items-center space-x-2">
-                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                         <span>{{ setting('return_days', '7') }}-day return policy</span>
                     </div>
                     @endif
@@ -649,14 +675,14 @@
         <!-- Description + Reviews Tabs -->
         <div class="border-t border-gray-100 p-4 md:p-8" x-data="{ tab: 'description' }">
             <div class="flex space-x-6 border-b border-gray-200 mb-6">
-                <button @click="tab = 'description'" :class="tab === 'description' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-gray-500'" class="pb-3 font-medium text-sm">
+                <button @click="tab = 'description'" :class="tab === 'description' ? 'border-b-2 border-orange-600 text-orange-600' : 'text-gray-500'" class="pb-3 font-medium text-sm">
                     Description
                 </button>
-                <button @click="tab = 'reviews'" :class="tab === 'reviews' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-gray-500'" class="pb-3 font-medium text-sm">
+                <button @click="tab = 'reviews'" :class="tab === 'reviews' ? 'border-b-2 border-orange-600 text-orange-600' : 'text-gray-500'" class="pb-3 font-medium text-sm">
                     Reviews ({{ $product->reviews->count() }})
                 </button>
                 @if($product->faqs->count() > 0)
-                    <button @click="tab = 'faq'" :class="tab === 'faq' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-gray-500'" class="pb-3 font-medium text-sm">
+                    <button @click="tab = 'faq'" :class="tab === 'faq' ? 'border-b-2 border-orange-600 text-orange-600' : 'text-gray-500'" class="pb-3 font-medium text-sm">
                         FAQs ({{ $product->faqs->count() }})
                     </button>
                 @endif
@@ -673,8 +699,8 @@
                     <div class="border-b border-gray-100 pb-6 mb-6 last:border-0">
                         <div class="flex items-center justify-between mb-2">
                             <div class="flex items-center space-x-3">
-                                <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                                    <span class="text-indigo-600 font-semibold text-sm">{{ mb_strtoupper(mb_substr($review->author_name, 0, 1)) }}</span>
+                                <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                                    <span class="text-orange-600 font-semibold text-sm">{{ mb_strtoupper(mb_substr($review->author_name, 0, 1)) }}</span>
                                 </div>
                                 <div>
                                     <p class="font-semibold text-gray-800 text-sm">{{ $review->author_name }}
@@ -715,16 +741,16 @@
                             <div class="mb-4">
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Comment</label>
                                 <textarea name="comment" rows="3" placeholder="Share your experience..."
-                                    class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                                    class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
                             </div>
-                            <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition">
+                            <button type="submit" class="bg-orange-600 text-white px-6 py-2 rounded-xl text-sm font-medium hover:bg-orange-700 transition">
                                 Submit Review
                             </button>
                         </form>
                     </div>
                 @else
                     <div class="text-center py-8 text-gray-500 text-sm">
-                        <a href="{{ route('login') }}" class="text-indigo-600 hover:underline">Login</a> to write a review.
+                        <a href="{{ route('login') }}" class="text-orange-600 hover:underline">Login</a> to write a review.
                     </div>
                 @endauth
             </div>
