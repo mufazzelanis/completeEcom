@@ -813,6 +813,8 @@ if (!function_exists('store_facts')) {
 
         return strtr((string) $text, [
             '{delivery_days}' => trim((string) setting('delivery_days', '3-7')),
+            '{delivery_dhaka}' => trim((string) setting('delivery_days_dhaka', '')) ?: trim((string) setting('delivery_days', '3-7')),
+            '{delivery_outside}' => trim((string) setting('delivery_days_outside', '')) ?: trim((string) setting('delivery_days', '3-7')),
             '{return_days}' => (string) ($days > 0 ? $days : 7),
         ]);
     }

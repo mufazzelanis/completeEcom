@@ -123,6 +123,20 @@
             <input type="text" name="delivery_days" value="{{ setting('delivery_days', '3-7') }}"
                    class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500"
                    placeholder="3-7">
+            <p class="text-xs text-gray-400 mt-1">The overall range (fastest–slowest) — used for Google Shopping and wherever Dhaka / outside aren't set.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Inside Dhaka (days)</label>
+                <input type="text" name="delivery_days_dhaka" value="{{ setting('delivery_days_dhaka', '') }}"
+                       class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500" placeholder="1-3">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Outside Dhaka (days)</label>
+                <input type="text" name="delivery_days_outside" value="{{ setting('delivery_days_outside', '') }}"
+                       class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500" placeholder="2-5">
+            </div>
+            <p class="sm:col-span-2 text-xs text-gray-400 -mt-2">Both set → product pages show "Dhaka 1-3 · outside 2-5 days". In pages and FAQs write <code class="font-mono">{delivery_dhaka}</code>, <code class="font-mono">{delivery_outside}</code>, <code class="font-mono">{delivery_days}</code> or <code class="font-mono">{return_days}</code> and the numbers come from here.</p>
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Shipping Note (shown to customers at checkout)</label>

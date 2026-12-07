@@ -5,12 +5,16 @@
 @php
     $otCodActive = \App\Models\PaymentMethod::where('is_active', true)->whereIn('slug', ['cod', 'cash_on_delivery'])->exists();
     $otDays = trim((string) setting('delivery_days', '3-7'));
+    // Dhaka and outside Dhaka separately when both are set (Settings → Shipping)
+    $otDhaka = trim((string) setting('delivery_days_dhaka', ''));
+    $otOutside = trim((string) setting('delivery_days_outside', ''));
+    $otDaysText = $otDhaka !== '' && $otOutside !== '' ? 'Dhaka ' . $otDhaka . ' · outside ' . $otOutside . ' days' : $otDays . ' days, all over Bangladesh';
     $otReturn = (int) setting('return_days', '7');
     // "Order on WhatsApp" with the product / cart already written in the message — no number on the page
     $otWa = ($showChat ?? true) ? whatsapp_chat_url($waText ?? ('Hi ' . setting('site_name', '') . ', I need help with my order.')) : null;
     $otItems = array_values(array_filter([
         $otCodActive ? ['💵', 'Cash on Delivery', 'Pay when you receive'] : null,
-        $otDays !== '' ? ['🚚', 'Fast delivery', $otDays . ' days, all over Bangladesh'] : null,
+        $otDays !== '' ? ['🚚', 'Fast delivery', $otDaysText] : null,
         $otReturn > 0 ? ['↩️', $otReturn . '-day easy return', 'Wrong or damaged? We replace it'] : null,
         ['✅', '100% original', 'Sourced from trusted suppliers'],
     ]));
