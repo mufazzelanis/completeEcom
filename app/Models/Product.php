@@ -427,7 +427,15 @@ class Product extends Model
         return array_slice($words, 0, 8);
     }
 
-    /** SQL condition (with bindings) for one word matching the name, SKU or brand. */
+    /**
+     * SQL condition (with bindings) for one word matching the name, SKU, brand, or the
+     * product's own category/sub-category name. Without the category check, a search like
+     * "baby food" against a product named just "Enfamil Infant Formula 800g" (filed under a
+     * "Baby's Food" category, but with no literal "food" in its own name/SKU/brand) could
+     * never match that word at all — "food" only ever existed in the category name, nowhere
+     * the old condition looked. Loose mode then had nothing relevant to fall back to and
+     * surfaced whatever else merely contained "baby" (lotions, skincare) instead.
+     */
     private static function searchWordSql(string $word): array
     {
         $variants = [$word];
@@ -444,8 +452,9 @@ class Product extends Model
             $like = '%' . addcslashes($v, '%_\\') . '%';
             // name with apostrophes stripped, so "natures" matches "Nature’s"
             $sql[] = "REPLACE(REPLACE(products.name, '’', ''), '''', '') LIKE ? OR products.sku LIKE ?"
-                . ' OR EXISTS (SELECT 1 FROM brands WHERE brands.id = products.brand_id AND brands.name LIKE ?)';
-            array_push($bindings, $like, $like, $like);
+                . ' OR EXISTS (SELECT 1 FROM brands WHERE brands.id = products.brand_id AND brands.name LIKE ?)'
+                . ' OR EXISTS (SELECT 1 FROM categories WHERE categories.id IN (products.category_id, products.subcategory_id) AND categories.name LIKE ?)';
+            array_push($bindings, $like, $like, $like, $like);
         }
 
         return ['(' . implode(' OR ', $sql) . ')', $bindings];

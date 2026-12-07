@@ -103,9 +103,9 @@ class ShopController extends Controller
 
         $products   = $query->paginate(12)->withQueryString();
         abort_past_last_page($products);
-        [$categories, $brands, $tags] = $this->sidebarFilters();
+        [$categories, $brands, $tags, $priceMax] = $this->sidebarFilters();
 
-        return view('shop.index', compact('products', 'categories', 'brands', 'tags', 'searchMode'));
+        return view('shop.index', compact('products', 'categories', 'brands', 'tags', 'priceMax', 'searchMode'));
     }
 
     public function categories()
@@ -146,8 +146,12 @@ class ShopController extends Controller
         $brands = StorefrontCache::remember('shop_sidebar_brands', fn () => Brand::where('is_active', true)
             ->orderBy('name')->get(['id', 'name', 'slug']));
         $tags = StorefrontCache::remember('shop_sidebar_tags', fn () => Tag::orderBy('name')->get(['id', 'name', 'slug']));
+        // Bounds for the price-range slider — a fixed guess (e.g. 0–50,000) would either clip
+        // real products above it or waste most of the slider's travel on an empty range no
+        // product actually sits in; this reflects what's really in the catalog right now.
+        $priceMax = (int) ceil(StorefrontCache::remember('shop_sidebar_price_max', fn () => Product::active()->max('price') ?? 0) / 100) * 100;
 
-        return [$categories, $brands, $tags];
+        return [$categories, $brands, $tags, $priceMax];
     }
 
     public function category(Category $category)
@@ -203,8 +207,8 @@ class ShopController extends Controller
             ->paginate(12)
             ->withQueryString();
         abort_past_last_page($products);
-        [$categories, $brands, $tags] = $this->sidebarFilters();
+        [$categories, $brands, $tags, $priceMax] = $this->sidebarFilters();
 
-        return view('shop.index', compact('products', 'categories', 'brands', 'tags') + $context);
+        return view('shop.index', compact('products', 'categories', 'brands', 'tags', 'priceMax') + $context);
     }
 }

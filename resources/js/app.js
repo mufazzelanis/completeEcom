@@ -1,9 +1,12 @@
 import Alpine from 'alpinejs';
+import collapse from '@alpinejs/collapse';
 import * as Turbo from '@hotwired/turbo';
 import './datepicker';
 import './scroll-reveal';
 import smartSearch from './smart-search';
 import cartFx from './cart-fx';
+
+Alpine.plugin(collapse);
 
 window.Alpine = Alpine;
 window.Turbo = Turbo;

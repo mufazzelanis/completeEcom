@@ -162,9 +162,17 @@
         ])->filter()->count();
     @endphp
 
-    {{-- Mobile filter toggle --}}
-    <div class="lg:hidden mb-4" x-data="{ open: false }">
-        <button @click="open = !open" class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center justify-between shadow-sm">
+    {{-- Mobile filter trigger + slide-over sheet. A plain inline-collapse (the old design)
+         pushed the whole product grid down the page every time it opened on a small screen —
+         a fixed overlay sheet instead keeps the grid exactly where it was underneath, closes
+         with a backdrop tap/Escape, and locks background scroll while open, same pattern as a
+         native app's filter sheet. Chooses several filters, then one sticky "Apply" navigates
+         once — not auto-submit-per-tap, which would fight the sheet staying open to let
+         someone pick more than one thing before leaving. --}}
+    <div class="lg:hidden mb-4" x-data="{ open: false }"
+        @keydown.escape.window="open = false"
+        x-effect="document.documentElement.classList.toggle('overflow-hidden', open)">
+        <button @click="open = true" class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center justify-between shadow-sm">
             <span class="flex items-center gap-2 font-semibold text-gray-800 text-sm">
                 <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                 Filters
@@ -172,15 +180,41 @@
                     <span class="bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full">{{ $activeFilters }}</span>
                 @endif
             </span>
-            <svg class="w-5 h-5 text-gray-400 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </button>
-        <div x-show="open" x-collapse x-cloak class="mt-2">
-            @include('shop._filters', ['activeFilters' => $activeFilters])
+
+        {{-- Plain core-Alpine only (no @alpinejs/focus plugin in this project) — the
+             documentElement.overflow-hidden toggle above is the scroll-lock instead of a
+             focus-trap plugin's x-trap.noscroll. --}}
+        <div x-show="open" x-cloak style="display:none">
+            <div x-show="open" x-transition.opacity @click="open = false" class="fixed inset-0 bg-black/40 z-40"></div>
+            <div x-show="open"
+                x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
+                x-transition:leave="transition ease-in duration-200" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full"
+                class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-2xl shadow-2xl max-h-[85vh] flex flex-col">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
+                    <h3 class="font-bold text-gray-900">Filters</h3>
+                    <button @click="open = false" class="text-gray-400 hover:text-gray-600 p-1" aria-label="Close">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="px-5 py-4 overflow-y-auto flex-1">
+                    @include('shop._filters', ['activeFilters' => $activeFilters, 'drawer' => true])
+                </div>
+                <div class="px-5 py-3.5 border-t border-gray-100 flex-shrink-0 flex items-center gap-2 bg-white" style="padding-bottom: max(.875rem, env(safe-area-inset-bottom))">
+                    @if($activeFilters > 0)
+                        <a href="{{ route('shop.index') }}" class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-800">Clear ({{ $activeFilters }})</a>
+                    @endif
+                    <button type="submit" form="filter-form-drawer" class="flex-1 bg-orange-500 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-orange-600 transition">
+                        Show Results
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
     <div class="flex flex-col lg:flex-row gap-6 lg:gap-8">
-        {{-- Desktop sidebar --}}
+        {{-- Desktop sidebar — filters apply live (no "Apply" click needed), see shop/_filters --}}
         <aside class="hidden lg:block lg:w-64 flex-shrink-0">
             <div class="bg-white rounded-2xl shadow-sm p-5 lg:sticky lg:top-24">
                 <div class="flex items-center justify-between mb-4">
