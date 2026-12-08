@@ -11,6 +11,8 @@
     // data-backed freshness signal (real created_at, not a fabricated "trending" label)
     // rather than clutter competing with the price badge for the same spot.
     $isNew = !$isFlash && !$hasDiscount && $product->created_at->gt(now()->subDays(14));
+    // Real top-N by App\Support\Popularity (recent sales, carts, wishlists, views, searches)
+    $isHot = !$isFlash && !$hasDiscount && isset(\App\Support\Popularity::hotIds()[$product->id]);
 
     // "Buy Now"/"Select Options" pill color (Settings → General → Storefront Buttons) — inline
     // background-image/color rather than the Tailwind gradient classes they replace, so an
@@ -72,6 +74,10 @@
             @elseif($hasDiscount)
                 <span class="absolute top-2 left-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-sm">
                     -{{ $discountPct }}%
+                </span>
+            @elseif($isHot)
+                <span class="absolute top-2 left-2 bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-sm">
+                    🔥 TRENDING
                 </span>
             @elseif($isNew)
                 <span class="absolute top-2 left-2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-sm">

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\SearchQuery;
 use App\Models\Tag;
+use App\Support\Popularity;
 use App\Support\StorefrontCache;
 use Illuminate\Http\Request;
 
@@ -145,6 +146,12 @@ class ShopController extends Controller
      * landing on a category/brand page never loses that filtering just because $category or
      * $currentBrand came from a bound route model instead of the query string.
      */
+    /** Most-wanted first (Popularity score: sales, carts, wishlists, views, searches, ratings). */
+    private function trending($query)
+    {
+        return $query->orderByDesc('products.popularity_score')->orderByDesc('products.views')->latest('products.created_at');
+    }
+
     private function render(Request $request, ?Category $category, ?Brand $currentBrand, array $extra = [])
     {
         // 'reviews' is needed by every product-card partial for its star rating
@@ -222,17 +229,19 @@ class ShopController extends Controller
                 'price_low'  => $query->orderBy('price', 'asc'),
                 'price_high' => $query->orderBy('price', 'desc'),
                 'name'       => $query->orderBy('name', 'asc'),
-                'popular'    => $query->orderBy('views', 'desc'),
+                'popular', 'trending' => $this->trending($query),
                 default      => $query->latest(),
             };
         } elseif ($searchMode) {
             $query->orderByRelevance($request->search);
         } elseif ($category || $currentBrand) {
-            // admin-curated display order first (Admin → Categories/Brands), same as before
-            $query->orderBy('sort_order')->latest();
+            // admin-curated display order first (Admin → Categories/Brands), then what shoppers want
+            $query->orderBy('sort_order');
+            Popularity::defaultSort() === 'trending' ? $this->trending($query) : $query->latest();
         } else {
-            $query->latest();
+            Popularity::defaultSort() === 'trending' ? $this->trending($query) : $query->latest();
         }
+        Popularity::refreshIfStale();
 
         $products = $query->paginate(12)->withQueryString();
         abort_past_last_page($products);
