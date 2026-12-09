@@ -212,13 +212,10 @@ class SeoInsightsController extends Controller
 
     private function setupInfo(): array
     {
-        $email = null;
-        try {
-            $email = SearchConsole::connected() ? SearchConsole::credentials()['client_email'] : null;
-        } catch (\Throwable $e) {
-        }
-
-        return ['serviceEmail' => $email, 'siteUrl' => SearchConsole::siteUrl(), 'lastSync' => setting('gsc_last_sync')];
+        return ['serviceEmail' => SearchConsole::usesOauth() ? null : SearchConsole::identity(),
+            'oauthEmail' => SearchConsole::usesOauth() ? SearchConsole::identity() : null,
+            'oauthClientId' => SearchConsole::oauth()['client_id'] ?? '',
+            'oauthRedirect' => route('admin.seo-insights.oauth.callback'), 'siteUrl' => SearchConsole::siteUrl(), 'lastSync' => setting('gsc_last_sync')];
     }
 
     public function connect(Request $request)
@@ -234,6 +231,7 @@ class SeoInsightsController extends Controller
             }
             Storage::disk('private')->put(SearchConsole::KEY_FILE, json_encode($json));
             Cache::forget('gsc:token:' . md5($json['client_email']));
+            Storage::disk('private')->delete(SearchConsole::OAUTH_FILE); // an uploaded key replaces a Google sign-in
         } elseif (! SearchConsole::connected()) {
             return back()->with('error', 'Please choose the service-account JSON key file.');
         }
@@ -244,19 +242,64 @@ class SeoInsightsController extends Controller
 
     public function test()
     {
+        $home = redirect()->route('admin.seo-insights.index');
         try {
             $sites = SearchConsole::sites();
         } catch (\Throwable $e) {
-            return back()->with('error', $e->getMessage());
+            return $home->with('error', $e->getMessage());
         }
         $site = SearchConsole::siteUrl();
         if (! array_key_exists($site, $sites)) {
-            return back()->with('error', 'Connected to Google, but this account can\'t see “' . $site . '” yet. '
+            return $home->with('error', 'Connected to Google, but ' . SearchConsole::identity() . ' can\'t see “' . $site . '”. '
                 . ($sites ? 'It can see: ' . implode(', ', array_keys($sites)) . ' — use one of these as the property. ' : '')
-                . 'In Search Console → Settings → Users and permissions → Add user: ' . SearchConsole::credentials()['client_email'] . ' (Restricted is enough).');
+                . (SearchConsole::usesOauth()
+                    ? 'Sign in with the Google account that owns the property in Search Console.'
+                    : 'In Search Console → Settings → Users and permissions → Add user: ' . SearchConsole::identity() . ' (Restricted is enough).'));
         }
 
-        return back()->with('success', 'Connected to ' . $site . ' ✓ — now press “Load last 90 days”.');
+        return $home->with('success', 'Connected to ' . $site . ' ✓ — now press “Load last 90 days”.');
+    }
+
+    /** "Sign in with Google": save the OAuth client, then send the admin to Google's consent page. */
+    public function oauthStart(Request $request)
+    {
+        $request->validate([
+            'client_id' => 'required|string|max:255|ends_with:.apps.googleusercontent.com',
+            'client_secret' => 'nullable|string|max:255',
+            'site_url' => 'required|string|max:255',
+        ], ['client_id.ends_with' => 'The Client ID ends with .apps.googleusercontent.com — copy it from Google Cloud → Clients.']);
+
+        $old = SearchConsole::oauth();
+        $secret = trim((string) $request->client_secret) ?: ($old['client_secret'] ?? '');
+        if ($secret === '') {
+            return back()->with('error', 'Please paste the Client secret too.');
+        }
+        SearchConsole::saveOauth(['client_id' => trim($request->client_id), 'client_secret' => $secret]
+            + (($old['client_id'] ?? '') === trim($request->client_id) ? array_intersect_key($old, array_flip(['refresh_token', 'email'])) : []));
+        \App\Models\Setting::set('gsc_site_url', trim($request->site_url), 'seo');
+
+        $state = Str::random(40);
+        session(['gsc_oauth_state' => $state]);
+
+        return redirect()->away(SearchConsole::authUrl(trim($request->client_id), route('admin.seo-insights.oauth.callback'), $state));
+    }
+
+    public function oauthCallback(Request $request)
+    {
+        $home = redirect()->route('admin.seo-insights.index');
+        if (! $request->filled('state') || $request->state !== session()->pull('gsc_oauth_state')) {
+            return $home->with('error', 'The Google sign-in link expired — press "Sign in with Google" again.');
+        }
+        if ($request->filled('error')) {
+            return $home->with('error', 'Google sign-in was cancelled (' . $request->error . ').');
+        }
+        try {
+            SearchConsole::finishOauth((string) $request->code, route('admin.seo-insights.oauth.callback'));
+        } catch (\Throwable $e) {
+            return $home->with('error', $e->getMessage());
+        }
+
+        return $this->test();
     }
 
     public function sync(Request $request)
@@ -274,7 +317,8 @@ class SeoInsightsController extends Controller
 
     public function disconnect()
     {
-        Storage::disk('private')->delete(SearchConsole::KEY_FILE);
+        Storage::disk('private')->delete([SearchConsole::KEY_FILE, SearchConsole::OAUTH_FILE]);
+        Cache::forget('gsc:token:oauth');
 
         return back()->with('success', 'Search Console disconnected. Already-loaded data stays until you connect again.');
     }

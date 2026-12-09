@@ -27,12 +27,82 @@ use RuntimeException;
 class SearchConsole
 {
     public const KEY_FILE = 'search-console/credentials.json';
+    /** "Sign in with Google" instead of a service account: {client_id, client_secret, refresh_token, email} */
+    public const OAUTH_FILE = 'search-console/oauth.json';
+    private const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
+    private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
     private const SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
     private const API = 'https://www.googleapis.com/webmasters/v3';
 
     public static function connected(): bool
     {
-        return Storage::disk('private')->exists(self::KEY_FILE);
+        return self::usesOauth() || Storage::disk('private')->exists(self::KEY_FILE);
+    }
+
+    /** Connected by signing in with a Google account (takes priority over a service-account key). */
+    public static function usesOauth(): bool
+    {
+        return ! empty(self::oauth()['refresh_token']);
+    }
+
+    public static function oauth(): array
+    {
+        $json = json_decode((string) (Storage::disk('private')->exists(self::OAUTH_FILE) ? Storage::disk('private')->get(self::OAUTH_FILE) : ''), true);
+
+        return is_array($json) ? $json : [];
+    }
+
+    public static function saveOauth(array $data): void
+    {
+        Storage::disk('private')->put(self::OAUTH_FILE, json_encode($data));
+    }
+
+    /** Which Google identity reads the data — the signed-in account, or the service account's email. */
+    public static function identity(): ?string
+    {
+        if (self::usesOauth()) {
+            return self::oauth()['email'] ?? 'your Google account';
+        }
+        try {
+            return Storage::disk('private')->exists(self::KEY_FILE) ? self::credentials()['client_email'] : null;
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /** Google's consent page for the "Sign in with Google" connection. */
+    public static function authUrl(string $clientId, string $redirectUri, string $state): string
+    {
+        return self::AUTH_URL . '?' . http_build_query([
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUri,
+            'response_type' => 'code',
+            'scope' => self::SCOPE . ' openid email',
+            'access_type' => 'offline',   // a refresh token, so the daily sync keeps working
+            'prompt' => 'consent',        // …issued every time, also on a reconnect
+            'include_granted_scopes' => 'true',
+            'state' => $state,
+        ]);
+    }
+
+    /** Swap the code Google sent back for a refresh token and keep it. */
+    public static function finishOauth(string $code, string $redirectUri): void
+    {
+        $o = self::oauth();
+        $r = Http::asForm()->timeout(20)->post(self::TOKEN_URL, [
+            'code' => $code, 'client_id' => $o['client_id'] ?? '', 'client_secret' => $o['client_secret'] ?? '',
+            'redirect_uri' => $redirectUri, 'grant_type' => 'authorization_code',
+        ]);
+        if (! $r->ok() || ! $r->json('refresh_token')) {
+            throw new RuntimeException('Google did not give access: ' . ($r->json('error_description') ?: $r->json('error') ?: $r->body()));
+        }
+        $email = null;
+        if ($idToken = $r->json('id_token')) {
+            $payload = json_decode(base64_decode(strtr(explode('.', $idToken)[1] ?? '', '-_', '+/')), true);
+            $email = $payload['email'] ?? null;
+        }
+        self::saveOauth(array_merge($o, ['refresh_token' => $r->json('refresh_token'), 'email' => $email]));
+        Cache::forget('gsc:token:oauth');
     }
 
     public static function credentials(): array
@@ -52,6 +122,21 @@ class SearchConsole
 
     private static function token(): string
     {
+        if (self::usesOauth()) {
+            return Cache::remember('gsc:token:oauth', 3000, function () {
+                $o = self::oauth();
+                $r = Http::asForm()->timeout(20)->post(self::TOKEN_URL, [
+                    'client_id' => $o['client_id'] ?? '', 'client_secret' => $o['client_secret'] ?? '',
+                    'refresh_token' => $o['refresh_token'], 'grant_type' => 'refresh_token',
+                ]);
+                if (! $r->ok() || ! $r->json('access_token')) {
+                    throw new RuntimeException('Google sign-in expired or was removed — press "Sign in with Google" again. (' . ($r->json('error_description') ?: $r->json('error') ?: $r->body()) . ')');
+                }
+
+                return $r->json('access_token');
+            });
+        }
+
         return Cache::remember('gsc:token:' . md5(self::credentials()['client_email']), 3000, function () {
             $c = self::credentials();
             $b64 = fn ($v) => rtrim(strtr(base64_encode(is_string($v) ? $v : json_encode($v)), '+/', '-_'), '=');
@@ -83,7 +168,9 @@ class SearchConsole
         if (! $r->successful()) {
             $msg = $r->json('error.message') ?: $r->body();
             throw new RuntimeException($r->status() === 403
-                ? 'No access to ' . self::siteUrl() . ' — add ' . self::credentials()['client_email'] . ' as a user in Search Console (Settings → Users and permissions). Google said: ' . $msg
+                ? 'No access to ' . self::siteUrl() . ' — ' . (self::usesOauth()
+                    ? 'sign in with a Google account that owns this property in Search Console.'
+                    : 'add ' . self::identity() . ' as a user in Search Console (Settings → Users and permissions).') . ' Google said: ' . $msg
                 : 'Search Console API error (' . $r->status() . '): ' . $msg);
         }
 

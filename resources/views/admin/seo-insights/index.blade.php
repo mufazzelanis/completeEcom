@@ -92,6 +92,35 @@
         <span>{{ $connected ? '✅ Google Search Console connected' : '🔌 Connect Google Search Console (one-time, ~10 minutes)' }}</span>
         <span class="text-xs font-semibold text-gray-400">{{ $connected ? 'settings' : 'step by step' }}</span>
     </summary>
+    {{-- Option A: sign in with the Search Console owner's Google account (no service-account user to add) --}}
+    <div class="px-5 pb-5 grid lg:grid-cols-2 gap-6 border-b border-gray-100 dark:border-gray-800 mb-5">
+        <div class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
+            <p class="font-bold text-gray-800 dark:text-gray-100">Option A: Sign in with Google <span class="si-badge" style="color:#047857;background:#ecfdf5">easiest</span></p>
+            @if($oauthEmail)<p class="text-green-700">Signed in as <b>{{ $oauthEmail }}</b></p>@endif
+            <div class="si-step"><b class="n">1</b><p>In <b>console.cloud.google.com</b> (project “Mitavin SEO”, with <b>Google Search Console API</b> enabled) → <b>APIs &amp; Services → OAuth consent screen</b> (Google Auth Platform) → Get started → app name “Mitavin SEO”, your email → Audience <b>External</b> → Create.</p></div>
+            <div class="si-step"><b class="n">2</b><p><b>Audience → Publish app</b> (status “In production”). In “Testing” Google logs you out every 7 days.</p></div>
+            <div class="si-step"><b class="n">3</b><p><b>Clients → Create client</b> → type <b>Web application</b> → under <b>Authorized redirect URIs</b> add exactly:<br><b class="select-all break-all">{{ $oauthRedirect }}</b><br>→ Create. Copy the <b>Client ID</b> and <b>Client secret</b> to the right.</p></div>
+            <div class="si-step"><b class="n">4</b><p>Press <b>Sign in with Google</b> and choose the account that <b>owns</b> mitavin.com in Search Console. If Google says “app isn't verified” → <b>Advanced → Go to Mitavin SEO</b> (it's your own app) → Continue.</p></div>
+        </div>
+        <form method="POST" action="{{ route('admin.seo-insights.oauth.start') }}" class="space-y-3">
+            @csrf
+            <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Client ID</label>
+                <input type="text" name="client_id" value="{{ old('client_id', $oauthClientId) }}" class="si-in" placeholder="1234-abc.apps.googleusercontent.com" required>
+                @error('client_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Client secret</label>
+                <input type="password" name="client_secret" class="si-in" autocomplete="off" placeholder="{{ $oauthClientId ? 'saved — leave empty to keep' : 'GOCSPX-…' }}">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Search Console property</label>
+                <input type="text" name="site_url" value="{{ $siteUrl }}" class="si-in" placeholder="sc-domain:mitavin.com">
+            </div>
+            <button class="si-btn si-btn-main">🔐 {{ $oauthEmail ? 'Sign in again' : 'Sign in with Google' }}</button>
+        </form>
+    </div>
+    <p class="px-5 pb-3 font-bold text-sm text-gray-800 dark:text-gray-100">Option B: Service-account key</p>
     <div class="px-5 pb-5 grid lg:grid-cols-2 gap-6">
         <div class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
             <div class="si-step"><b class="n">1</b><p>Open <b>console.cloud.google.com</b> (same Google account as Search Console) → top bar <b>Select a project → New project</b> → name it “Mitavin SEO” → Create.</p></div>

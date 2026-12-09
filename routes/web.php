@@ -757,6 +757,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
         Route::post('test', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'test'])->name('test');
         Route::post('sync', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'sync'])->name('sync');
         Route::post('disconnect', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'disconnect'])->name('disconnect');
+        // "Sign in with Google" connection (when adding the service account's email isn't possible)
+        Route::post('oauth', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'oauthStart'])->name('oauth.start');
+        Route::get('oauth/callback', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'oauthCallback'])->name('oauth.callback');
     });
     // Reports & Analytics
     Route::prefix('reports')->name('reports.')->middleware('permission:reports.view')->group(function () {
