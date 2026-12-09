@@ -313,6 +313,9 @@
             @if(!empty($guide) && !request()->filled('search'))
                 @include('shop._guide')
             @endif
+            @isset($category)
+                @include('partials.seo-collection-links', ['categoryIds' => array_filter([$category->id, $category->parent_id])])
+            @endisset
         </div>
     </div>
 </div>

@@ -78,6 +78,11 @@ class SitemapController extends Controller
             }
         });
 
+        // keyword pages (Admin → Keyword Pages)
+        foreach (\App\Models\SeoCollection::active()->get(['slug', 'updated_at']) as $sc) {
+            $urls[] = ['loc' => route('collections.show', $sc->slug), 'lastmod' => $sc->updated_at->toAtomString(), 'changefreq' => 'weekly', 'priority' => '0.8'];
+        }
+
         BlogPost::published()->chunk(200, function ($posts) use (&$urls, $img) {
             foreach ($posts as $post) {
                 // every language version (Bangla / English) is its own page

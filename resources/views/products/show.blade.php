@@ -805,6 +805,8 @@
         </div>
     @endif
 
+    @include('partials.seo-collection-links', ['categoryIds' => [$product->category_id, $product->subcategory_id]])
+
     <!-- Related Products -->
     @if($related->isNotEmpty())
         <div class="mt-12">

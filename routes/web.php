@@ -159,6 +159,10 @@ Route::permanentRedirect('/privacy-policy', '/privacy');
 Route::permanentRedirect('/return-policy', '/pages/return-policy');
 Route::get('/pages/{page}', [PageController::class, 'show'])->name('pages.show');
 
+// Keyword pages (Admin → Keyword Pages) — see App\Models\SeoCollection
+Route::get('/collections', [\App\Http\Controllers\CollectionController::class, 'index'])->name('collections.index');
+Route::get('/collections/{collection:slug}', [\App\Http\Controllers\CollectionController::class, 'show'])->name('collections.show');
+
 // Newsletter (public)
 Route::post('/newsletter/subscribe', [NewsletterSubscriptionController::class, 'subscribe'])->middleware('throttle:5,1,post-newsletter-subscribe')->name('newsletter.subscribe');
 Route::get('/newsletter/unsubscribe/{token}', [NewsletterSubscriptionController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
@@ -878,6 +882,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     // CMS — Pages
     Route::resource('pages', AdminPageController::class)->except(['show']);
+
+    // SEO — Keyword pages (public /collections/{slug})
+    Route::post('seo-collections/preview', [\App\Http\Controllers\Admin\SeoCollectionController::class, 'preview'])->name('seo-collections.preview');
+    Route::resource('seo-collections', \App\Http\Controllers\Admin\SeoCollectionController::class)->except(['show'])->parameters(['seo-collections' => 'seoCollection']);
 
     // CMS — Landing Pages (bare top-level public URL: mitavin.com/{slug} — see the
     // catch-all route at the very end of this file)
