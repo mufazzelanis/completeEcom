@@ -102,7 +102,7 @@
             <div class="si-step"><b class="n">3</b><p><b>Clients → Create client</b> → type <b>Web application</b> → under <b>Authorized redirect URIs</b> add exactly:<br><b class="select-all break-all">{{ $oauthRedirect }}</b><br>→ Create. Copy the <b>Client ID</b> and <b>Client secret</b> to the right.</p></div>
             <div class="si-step"><b class="n">4</b><p>Press <b>Sign in with Google</b> and choose the account that <b>owns</b> mitavin.com in Search Console. If Google says “app isn't verified” → <b>Advanced → Go to Mitavin SEO</b> (it's your own app) → Continue.</p></div>
         </div>
-        <form method="POST" action="{{ route('admin.seo-insights.oauth.start') }}" class="space-y-3">
+        <form method="POST" action="{{ route('admin.seo-insights.oauth.start') }}" class="space-y-3" data-turbo="false">
             @csrf
             <div>
                 <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Client ID</label>
