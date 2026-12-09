@@ -75,7 +75,8 @@
 @section('content')
 {{-- The page's single H1 — visually the hero banner carries the message, so this stays
      screen-reader/crawler-only rather than adding a heading bar above the carousel. --}}
-<h1 class="sr-only">{{ $homeHeading }}</h1>
+{{-- the page heading is the title minus the "| Mitavin" brand suffix the browser tab needs --}}
+<h1 class="sr-only">{{ preg_replace('/\s*[|–—-]\s*' . preg_quote(setting('site_name', 'ShopVista'), '/') . '\s*$/iu', '', $homeHeading) ?: $homeHeading }}</h1>
 
 {{-- ═══════════ HERO BANNER CAROUSEL ═══════════ --}}
 {{-- aspect-[16/5] is load-bearing, not a style choice — admins are told to upload at
