@@ -66,9 +66,51 @@ class SeoCollection extends Model
         return route('collections.show', $this->slug);
     }
 
+    /** The search phrases (comma-separated), without the "-word" exclusions. */
     public function searchTerms(): array
     {
-        return collect(explode(',', (string) $this->rule_search))->map(fn ($t) => trim($t))->filter(fn ($t) => mb_strlen($t) >= 2)->unique()->values()->all();
+        return collect(explode(',', (string) $this->rule_search))->map(fn ($t) => trim($t))
+            ->filter(fn ($t) => mb_strlen($t) >= 2 && !str_starts_with($t, '-'))->unique()->values()->all();
+    }
+
+    /** "-wash, -shampoo" in the phrases: products whose name has one of these words are left out. */
+    public function excludedWords(): array
+    {
+        return collect(explode(',', (string) $this->rule_search))->map(fn ($t) => trim($t))
+            ->filter(fn ($t) => str_starts_with($t, '-') && mb_strlen($t) > 2)
+            ->flatMap(fn ($t) => preg_split('/\s+/', ltrim($t, '- ')))->filter()->unique()->values()->all();
+    }
+
+    /**
+     * Products whose NAME contains every word of a phrase as a whole word ("lip balm" finds
+     * "Nivea Lip Care Balm" but not "Lipid Body Wash"; plurals count). Name only — matching the
+     * description too pulled in unrelated products that merely mention the word.
+     */
+    public function termProductIds(): array
+    {
+        $words = fn (string $t) => array_values(array_filter(preg_split('/[\s\-\/]+/u', mb_strtolower($t)), fn ($w) => $w !== ''));
+        $wordRe = fn (string $w) => '/(?<![\p{L}\p{N}])' . preg_quote($w, '/') . '(s|es)?(?![\p{L}\p{N}])/iu';
+        $excluded = array_map($wordRe, array_map('mb_strtolower', $this->excludedWords()));
+        $ids = [];
+        foreach ($this->searchTerms() as $term) {
+            $ws = $words($term);
+            if (!$ws) {
+                continue;
+            }
+            $q = Product::query()->active()->select(['products.id', 'products.name']);
+            foreach ($ws as $w) {
+                $q->where('products.name', 'like', '%' . addcslashes($w, '%_\\') . '%'); // cheap pre-filter
+            }
+            foreach ($q->limit(2000)->get() as $p) {
+                $name = mb_strtolower($p->name);
+                if (collect($ws)->every(fn ($w) => preg_match($wordRe($w), $name))
+                    && !collect($excluded)->contains(fn ($re) => preg_match($re, $name))) {
+                    $ids[$p->id] = true;
+                }
+            }
+        }
+
+        return array_keys($ids);
     }
 
     /** Category ids including every sub-category of the chosen ones. */
@@ -111,8 +153,8 @@ class SeoCollection extends Model
             if ($brands) {
                 $w->orWhereIn('brand_id', $brands);
             }
-            foreach ($terms as $t) {
-                $w->orWhere(fn ($x) => $x->search($t));
+            if ($terms) {
+                $w->orWhereIn('products.id', $this->termProductIds() ?: [0]);
             }
         });
         // …and every filter must hold

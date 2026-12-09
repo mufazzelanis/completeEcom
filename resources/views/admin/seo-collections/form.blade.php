@@ -157,7 +157,7 @@ window.scForm = (init) => ({
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider mb-1">Search phrases</label>
                     <input type="text" name="rule_search" x-model="ruleSearch" @input.debounce.500ms="load()" class="{{ $input }}" placeholder="sunscreen, sun block, spf 50">
-                    <p class="text-xs text-gray-500 mt-1">Comma-separated. Works like the shop search.</p>
+                    <p class="text-xs text-gray-500 mt-1">Comma-separated. A product is listed when its <b>name</b> has every word of a phrase. Start a word with a minus to leave products out — e.g. <code>-wash, -shampoo</code>.</p>
                 </div>
 
                 <div class="grid md:grid-cols-2 gap-4">

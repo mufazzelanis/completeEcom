@@ -47,7 +47,7 @@ class KeywordPagesTest extends TestCase
             'is_active' => '1',
         ])->assertRedirect();
 
-        $c = SeoCollection::firstOrFail();
+        $c = SeoCollection::where('slug', 'best-sunscreen-for-oily-skin')->firstOrFail();
         $this->assertSame('best-sunscreen-for-oily-skin', $c->slug);
         $this->assertCount(1, $c->faqs);
         $this->assertStringNotContainsString('<script', $c->intro); // sanitized on write
