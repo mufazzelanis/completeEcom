@@ -174,7 +174,7 @@ document.addEventListener('turbo:load', observeHeaderHeight);
 // 6. Feedback the moment a link is tapped. Turbo's own progress bar only appears after 500ms,
 //    so on a slow connection a tap looked like it did nothing for half a second — shown after
 //    120ms now, and the tapped link itself dims until the next page is on screen.
-Turbo.setProgressBarDelay(120);
+Turbo.config.drive.progressBarDelay = 120;
 let pendingLink = null;
 const clearPendingLink = () => { pendingLink?.classList.remove('turbo-pending'); pendingLink = null; };
 document.addEventListener('turbo:click', (e) => {

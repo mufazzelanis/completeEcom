@@ -37,6 +37,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // a non-numeric {id} is a 404, not a TypeError (500) in an int-typed controller argument
+        \Illuminate\Support\Facades\Route::pattern('id', '[0-9]+');
+
         // app.js (Alpine + Turbo, ~40 KB): no high-priority <link rel=modulepreload> and a
         // low-priority <script>, so on a slow phone connection the stylesheet and the hero
         // banner (the LCP image) get the bandwidth first. A module script never blocks
