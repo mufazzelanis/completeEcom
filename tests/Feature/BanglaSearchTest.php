@@ -38,4 +38,12 @@ class BanglaSearchTest extends TestCase
 
         $this->getJson('/search/suggest?q=' . urlencode('অ্যাভিনো'))->assertOk()->assertSee('Aveeno Daily Moisturising Lotion');
     }
+    /** A search of only symbols / one-letter words used to build "ORDER BY 0" and crash the suggest box. */
+    public function test_symbol_only_searches_do_not_error(): void
+    {
+        foreach (['??????????', 'a?b', '!!', '%%'] as $q) {
+            $this->getJson('/search/suggest?q=' . rawurlencode($q))->assertOk();
+            $this->get('/shop?search=' . rawurlencode($q) . '&sort=relevance')->assertOk();
+        }
+    }
 }

@@ -504,11 +504,14 @@ class Product extends Model
     {
         $t = addcslashes(trim($term), '%_\\');
         $words = static::searchWords($term);
-        [$score, $bindings] = $words ? static::searchScoreSql($words) : ['0', []];
+        $query->orderByRaw('CASE WHEN products.name LIKE ? THEN 0 WHEN products.name LIKE ? THEN 1 ELSE 2 END', ["{$t}%", "%{$t}%"]);
+        // only when there are words to score — a bare "ORDER BY 0" (search of just symbols /
+        // one-letter words, e.g. "??" or "a?b") is read by MySQL as column #0 and fails
+        if ($words) {
+            [$score, $bindings] = static::searchScoreSql($words);
+            $query->orderByRaw("{$score} DESC", $bindings);
+        }
 
-        return $query
-            ->orderByRaw('CASE WHEN products.name LIKE ? THEN 0 WHEN products.name LIKE ? THEN 1 ELSE 2 END', ["{$t}%", "%{$t}%"])
-            ->orderByRaw("{$score} DESC", $bindings)
-            ->orderByDesc('products.views');
+        return $query->orderByDesc('products.views');
     }
 }
