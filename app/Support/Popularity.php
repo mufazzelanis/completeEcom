@@ -52,17 +52,20 @@ class Popularity
             ->whereNotIn('orders.status', ['cancelled', 'refunded'])
             ->whereBetween('orders.created_at', [$from, $to])
             ->groupBy('order_items.product_id')
-            ->pluck(DB::raw('SUM(order_items.quantity)'), 'order_items.product_id');
+            // aliased: pluck() can't read a raw "SUM(order_items.quantity)" column back (it looks
+            // for a property named after the part after the dot → "Undefined property $quantity")
+            ->selectRaw('order_items.product_id AS pid, SUM(order_items.quantity) AS n')
+            ->pluck('n', 'pid');
         $add($sold($now->copy()->subDays(30), $now), 'sold_30');
         $add($sold($now->copy()->subDays(90), $now->copy()->subDays(30)), 'sold_90');
 
         $add(DB::table('carts')->where('created_at', '>=', $now->copy()->subDays(14))
-            ->groupBy('product_id')->pluck(DB::raw('COUNT(*)'), 'product_id'), 'carts');
+            ->groupBy('product_id')->selectRaw('product_id AS pid, COUNT(*) AS n')->pluck('n', 'pid'), 'carts');
         $add(DB::table('wishlists')->where('created_at', '>=', $now->copy()->subDays(30))
-            ->groupBy('product_id')->pluck(DB::raw('COUNT(*)'), 'product_id'), 'wish_30');
-        $add(DB::table('wishlists')->groupBy('product_id')->pluck(DB::raw('COUNT(*)'), 'product_id'), 'wish_all');
+            ->groupBy('product_id')->selectRaw('product_id AS pid, COUNT(*) AS n')->pluck('n', 'pid'), 'wish_30');
+        $add(DB::table('wishlists')->groupBy('product_id')->selectRaw('product_id AS pid, COUNT(*) AS n')->pluck('n', 'pid'), 'wish_all');
         $add(DB::table('product_views')->where('viewed_at', '>=', $now->copy()->subDays(14))
-            ->groupBy('product_id')->pluck(DB::raw('COUNT(*)'), 'product_id'), 'viewers');
+            ->groupBy('product_id')->selectRaw('product_id AS pid, COUNT(*) AS n')->pluck('n', 'pid'), 'viewers');
 
         // What people search for: the 60 most-searched terms of the month, each crediting the
         // products its results page would show first.
@@ -78,7 +81,7 @@ class Popularity
         }
 
         $add(DB::table('reviews')->where('is_approved', true)->groupBy('product_id')
-            ->havingRaw('AVG(rating) >= 4')->pluck(DB::raw('COUNT(*)'), 'product_id'), 'reviews');
+            ->havingRaw('AVG(rating) >= 4')->selectRaw('product_id AS pid, COUNT(*) AS n')->pluck('n', 'pid'), 'reviews');
 
         return $s;
     }
