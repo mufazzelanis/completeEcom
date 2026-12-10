@@ -155,6 +155,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('personalization:prune')->dailyAt('02:00');
         // shop "Trending" order — see App\Support\Popularity
         $schedule->command('products:popularity')->hourly()->withoutOverlapping();
+        $schedule->call(fn () => \App\Models\WebVital::where('created_at', '<', now()->subDays(30))->delete())
+            ->name('web-vitals:prune')->dailyAt('03:20');
         // Search Console → Admin → SEO Insights (no-op until connected there)
         $schedule->command('seo:search-console-sync')->dailyAt('07:30')->timezone('Asia/Dhaka')->withoutOverlapping();
 

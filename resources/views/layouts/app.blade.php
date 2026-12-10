@@ -188,6 +188,8 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @include('partials.after-paint')
+    @include('partials.tracking.vitals')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $pageDescription }}">
@@ -519,19 +521,12 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
     (function (w, d) {
         if (w.__mvGtagQueued) return;
         w.__mvGtagQueued = true;
-        var done = false, evs = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
-        var load = function () {
-            if (done) return; done = true;
-            evs.forEach(function (e) { w.removeEventListener(e, load); });
+        // one at a time with the other trackers, in idle time (partials/after-paint: mvLoadLater)
+        w.mvLoadLater(function () {
             var s = d.createElement('script'); s.async = true;
             s.src = 'https://www.googletagmanager.com/gtag/js?id={{ $gaId ?: $adsConversionId }}';
             d.head.appendChild(s);
-        };
-        evs.forEach(function (e) { w.addEventListener(e, load, { passive: true }); });
-        // otherwise 6 s after the page has loaded — almost every visitor touches or scrolls long
-        // before that, and it keeps gtag's ~190 ms of script work out of the page's start-up
-        var idle = function () { setTimeout(load, 6000); };
-        if (d.readyState === 'complete') idle(); else w.addEventListener('load', idle);
+        });
     })(window, document);
     </script>
     <script>
@@ -595,10 +590,14 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
                     return o;
                 });
             }
-            if (typeof gtag === 'function') gtag('event', event, data);
-            window.dataLayer = window.dataLayer || [];
-            window.dataLayer.push({ ecommerce: null }); // GTM: clear the previous ecommerce object
-            window.dataLayer.push({ event: event, ecommerce: data });
+            // sent after the screen has answered the tap: gtag and a GTM dataLayer push run every
+            // matching tag synchronously, which used to sit between a tap and the next frame (INP)
+            window.mvAfterPaint(function () {
+                if (typeof gtag === 'function') gtag('event', event, data);
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ ecommerce: null }); // GTM: clear the previous ecommerce object
+                window.dataLayer.push({ event: event, ecommerce: data });
+            });
         };
         // GA4 item for a product card (its data-track-item JSON), tagged with the list it sits in
         window.mvCardItem = function (el) {
@@ -645,10 +644,7 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
              (init, PageView, AddToCart, Purchase…) — fbevents.js replays the queue when it
              arrives, so no event is dropped, they're just sent a moment later. --}}
         !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
-            var evs=['scroll','pointerdown','keydown','touchstart'];
-            var load=function(){if(t)return;evs.forEach(function(ev){f.removeEventListener(ev,load)});t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)};
-            evs.forEach(function(ev){f.addEventListener(ev,load,{passive:true})});
-            if(b.readyState==='complete'){setTimeout(load,4000)}else{f.addEventListener('load',function(){setTimeout(load,4000)})}
+            f.mvLoadLater(function(){if(t)return;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)});
         }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
         {{-- The pixel fires its own PageView (with its own id) whenever the URL changes through the
              History API — i.e. on every Turbo navigation — so the page's PageView went out twice /
@@ -1733,7 +1729,7 @@ function trackAddToCart(item) {
     var currency = {!! Js::from(setting('currency_code', 'BDT')) !!};
     var qty = item.quantity || 1;
     var value = (item.price || 0) * qty;
-    if (typeof fbq === 'function') {
+    if (typeof fbq === 'function') window.mvAfterPaint(function () {
         // eventID (when present) matches the server-side Conversions API call
         // CartController@add already fired for this same add — lets Meta dedupe the
         // pixel+CAPI pair into one event instead of double-counting.
@@ -1741,7 +1737,7 @@ function trackAddToCart(item) {
             content_ids: [String(item.id)], content_type: 'product',
             content_name: item.name, value: value, currency: currency,
         }, item.fb_event_id ? { eventID: item.fb_event_id } : undefined);
-    }
+    });
     if (item.ga && item.ga.item_list_name) window.mvRememberList(String(item.id), item.ga.item_list_name);
     window.mvTrack('add_to_cart', {
         value: value,

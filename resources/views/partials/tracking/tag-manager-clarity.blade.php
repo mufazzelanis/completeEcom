@@ -19,18 +19,9 @@
 (function (w, d) {
     if (w.__mvTagsQueued) return; // once per real page load (Turbo re-runs head scripts it hasn't seen)
     w.__mvTagsQueued = true;
-    // run fn once: on the visitor's first scroll/tap/key, or `idle` ms after the page has loaded
-    var whenReady = function (fn, idle) {
-        var done = false, evs = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
-        var go = function () {
-            if (done) return;
-            done = true;
-            evs.forEach(function (ev) { w.removeEventListener(ev, go); });
-            fn();
-        };
-        evs.forEach(function (ev) { w.addEventListener(ev, go, { passive: true }); });
-        if (d.readyState === 'complete') { setTimeout(go, idle); } else { w.addEventListener('load', function () { setTimeout(go, idle); }); }
-    };
+    // one at a time with the other trackers, in idle time, never right after a tap
+    // (partials/after-paint: mvLoadLater) — Clarity is queued last, being the heaviest
+    var whenReady = function (fn) { w.mvLoadLater(fn); };
     @if($gtmId)
     whenReady(function () {
         w.dataLayer = w.dataLayer || [];

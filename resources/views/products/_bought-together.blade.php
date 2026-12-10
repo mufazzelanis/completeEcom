@@ -55,7 +55,7 @@
                     });
                     const value = d.items.reduce((s, i) => s + i.price, 0);
                     window.mvTrack && window.mvTrack('add_to_cart', { value: value, items: d.items });
-                    if (typeof fbq === 'function') fbq('track', 'AddToCart', { content_ids: d.items.map(i => i.item_id), content_type: 'product', value: value, currency: @js(setting('currency_code', 'BDT')) });
+                    if (typeof fbq === 'function') window.mvAfterPaint(() => fbq('track', 'AddToCart', { content_ids: d.items.map(i => i.item_id), content_type: 'product', value: value, currency: @js(setting('currency_code', 'BDT')) }));
                 } catch (e) { window.showToast ? showToast('Something went wrong. Please try again.', 'error') : alert('Something went wrong.'); }
                 finally { this.busy = false; }
             },

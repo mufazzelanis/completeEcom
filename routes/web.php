@@ -255,6 +255,8 @@ Route::post('/pv', fn (\Illuminate\Http\Request $request) => response()->noConte
 // Posted with sendBeacon, which can't carry a CSRF header; it only ever writes analytics rows. A high per-IP limit:
 // mobile operators put many phones behind one address (CGNAT), and each reader pings ~4x a minute.
 Route::post('/blog-track', \App\Http\Controllers\BlogTrackController::class)->middleware('throttle:600,1,post-blog-track')->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)->name('blog.track');
+// Real visitors' tap/typing responsiveness (INP) — same sendBeacon pattern, see partials/tracking/vitals.
+Route::post('/vitals', \App\Http\Controllers\WebVitalsController::class)->middleware('throttle:30,1,post-vitals')->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)->name('vitals.store');
 // Landing-page behavior tracker (scroll depth, active time, CTA clicks, order-form engagement)
 // — same beacon pattern as blog-track above: sendBeacon can't carry a CSRF header, and it only
 // ever writes analytics rows. See App\Http\Controllers\LandingPageTrackController.
@@ -750,6 +752,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
             Route::delete('tags/{tag}', [CrmDashboardController::class, 'deleteTag'])->name('tags.destroy');
         });
     });
+    // Page Speed — real visitors' INP (partials/tracking/vitals → WebVitalsController)
+    Route::get('page-speed', [\App\Http\Controllers\Admin\PageSpeedController::class, 'index'])->middleware('permission:reports.view')->name('page-speed.index');
     // SEO Insights — Google Search Console keywords/positions per product, with a to-do list
     Route::prefix('seo-insights')->name('seo-insights.')->middleware('permission:reports.view')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'index'])->name('index');

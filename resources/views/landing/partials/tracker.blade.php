@@ -80,12 +80,13 @@
         if (!field) return;
         formStarted = true;
         send({ e: 'form' }, true);
-        if (typeof fbq === 'function') {
+        // after the keystroke has been painted — a Pixel call inside an input handler is typing lag (INP)
+        if (typeof fbq === 'function') (window.mvAfterPaint || function (f) { f(); })(function () {
             var product = @json($trackProduct ?? null);
             fbq('track', 'AddToCart', product ? {
                 content_ids: [product.id], content_type: 'product', value: product.value, currency: @js($trackCurrency ?? 'BDT'),
             } : {}, { eventID: 'form_start_' + rk });
-        }
+        });
     }
 
     function onVisibility() { if (document.visibilityState === 'hidden') flush(true); else { last = lastInput = Date.now(); } }

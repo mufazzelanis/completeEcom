@@ -68,6 +68,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @include('partials.after-paint')
+    @include('partials.tracking.vitals')
     <title>{{ $landingPage->meta_title ?: $landingPage->title }}</title>
     {{-- Admin's meta description when it's a real sentence, else the hero subheading or the
          page's own copy — ad landing pages were going out with no description at all. --}}
@@ -121,19 +123,12 @@
          it was competing with the page's first image. gtag() below just queues until then. --}}
     <script>
     (function (w, d) {
-        var done = false, evs = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
-        var load = function () {
-            if (done) return; done = true;
-            evs.forEach(function (e) { w.removeEventListener(e, load); });
+        // one at a time with the other trackers, in idle time (partials/after-paint: mvLoadLater)
+        w.mvLoadLater(function () {
             var s = d.createElement('script'); s.async = true;
             s.src = 'https://www.googletagmanager.com/gtag/js?id={{ $gaId ?: $adsConversionId }}';
             d.head.appendChild(s);
-        };
-        evs.forEach(function (e) { w.addEventListener(e, load, { passive: true }); });
-        // otherwise 6 s after the page has loaded — almost every visitor touches or scrolls long
-        // before that, and it keeps gtag's ~190 ms of script work out of the page's start-up
-        var idle = function () { setTimeout(load, 6000); };
-        if (d.readyState === 'complete') idle(); else w.addEventListener('load', idle);
+        });
     })(window, document);
     </script>
     <script>
