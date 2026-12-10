@@ -24,8 +24,10 @@
 @php
     $orgSameAs = array_values(array_filter([
         setting('facebook_url'), setting('instagram_url'), setting('youtube_url'),
-        setting('linkedin_url'), setting('twitter_url'),
-    ]));
+        setting('linkedin_url'), setting('twitter_url'), setting('tiktok_url'),
+    ], fn ($u) => is_string($u) && preg_match('~^https?://([a-z0-9-]+\.)*(facebook|fb|instagram|youtube|linkedin|twitter|x|tiktok)\.com/~i', $u)));
+    // ↑ only real profile links: a stray link pasted into a social field (e.g. a Google search URL)
+    //   would tell Google this store "is" that page.
     // Bangladesh-qualified description + @id — this is what actually helps Google tell
     // THIS "Mitavin" (an e-commerce store in Bangladesh) apart from an unrelated foreign
     // brand that happens to share the plain word "mitavin" (e.g. an Indian supplement
@@ -37,38 +39,68 @@
     // Mitavin from any other business with the same name, so "Bangladesh" is appended
     // explicitly — that's the actual disambiguating token Google's AI Overview needs.
     $orgDescription = trim((setting('site_tagline') ?: 'Online shopping store') . ' — ' . setting('site_name', 'Mitavin') . ' is an e-commerce store based in Bangladesh.');
+    // The SEO description says what the store actually sells (brands, categories), which is far
+    // more distinctive for the brand query than the generic tagline.
+    if (setting('seo_meta_description')) {
+        $orgDescription = setting('site_name', 'Mitavin') . ' is an online store in Bangladesh. ' . setting('seo_meta_description');
+    }
+    // Other names people type for the store, so Google ties "mitavin bd", "mitavin.com" and the
+    // Bangla spelling to this site and shows the right site name in results.
+    $brandName = setting('site_name', 'ShopVista');
+    $homeUrl = rtrim(route('home'), '/') . '/';
+    $altNames = array_values(array_unique(array_filter([
+        $brandName . ' BD', $brandName . ' Bangladesh', parse_url($homeUrl, PHP_URL_HOST), setting('site_name_bn'),
+    ])));
+    $orgEmail = setting('contact_email') ?: setting('company_email');
+    $orgPhone = setting('contact_phone') ?: setting('company_phone');
 @endphp
 <script type="application/ld+json">
 {!! json_encode(array_filter([
     '@@context' => 'https://schema.org',
-    '@type' => 'Organization',
+    '@type' => 'OnlineStore',
     '@id' => $orgId,
-    'name' => setting('site_name', 'ShopVista'),
+    'name' => $brandName,
+    'alternateName' => $altNames ?: null,
+    'legalName' => setting('company_name') && setting('company_name') !== $brandName ? setting('company_name') : null,
     'description' => $orgDescription,
-    'url' => route('home'),
+    'url' => $homeUrl,
     'logo' => setting_file_url('site_logo'),
+    'image' => setting_file_url('site_logo'),
+    'email' => $orgEmail ?: null,
+    'areaServed' => ['@type' => 'Country', 'name' => 'Bangladesh'],
+    'contactPoint' => $orgPhone ? array_filter([
+        '@type' => 'ContactPoint',
+        'telephone' => $orgPhone,
+        'email' => $orgEmail ?: null,
+        'contactType' => 'customer service',
+        'areaServed' => 'BD',
+        'availableLanguage' => ['en', 'bn'],
+    ]) : null,
     'sameAs' => $orgSameAs ?: null,
     'address' => setting('company_address') ? [
         '@type' => 'PostalAddress',
         'streetAddress' => setting('company_address'),
         'addressCountry' => 'BD',
     ] : null,
-    'telephone' => setting('contact_phone') ?: setting('company_phone') ?: null,
+    'telephone' => $orgPhone ?: null,
 ], fn ($v) => $v !== null && $v !== ''), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
 <script type="application/ld+json">
-{!! json_encode([
+{!! json_encode(array_filter([
     '@@context' => 'https://schema.org',
     '@type' => 'WebSite',
-    'name' => setting('site_name', 'ShopVista'),
-    'url' => route('home'),
+    '@id' => $homeUrl . '#website',
+    'name' => $brandName,
+    'alternateName' => $altNames ?: null,
+    'url' => $homeUrl,
+    'inLanguage' => 'en-BD',
     'publisher' => ['@id' => $orgId],
     'potentialAction' => [
         '@type' => 'SearchAction',
         'target' => route('shop.index') . '?search={search_term_string}',
         'query-input' => 'required name=search_term_string',
     ],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
 @endpush
 

@@ -28,8 +28,16 @@
     $schemaPrice = $schemaFlash ? $schemaFlash->sale_price : ($product->sale_price ?? $product->price);
     $schemaValidUntil = collect([$schemaFlash?->flashSale?->ends_at, $product->price_valid_until])->filter()->min()?->format('Y-m-d');
     $returnDays = (int) setting('return_days', '7');
+    // a short blurb alone wastes half the snippet — add price, store name and COD while they fit
+    $padDesc = fn (string $d) => mb_strlen($d) >= 110 ? $d : $firstFitting([
+        rtrim($d, '. ') . ". Price {$priceText} in Bangladesh at {$siteName}. 100% original, cash on delivery.",
+        rtrim($d, '. ') . ". Price {$priceText} at {$siteName}. Cash on delivery.",
+        rtrim($d, '. ') . ". Price {$priceText}, cash on delivery.",
+        $d,
+    ], 160);
     $seoDesc = match (true) {
-        $customDesc !== null => $customDesc,
+        $customDesc !== null => $padDesc($customDesc),
+        $shortDesc !== null && mb_strlen($shortDesc) < 110 => $padDesc($shortDesc),
         $shortDesc !== null => Str::limit($shortDesc, 155, '…'),
         default => $firstFitting([
             "Buy original {$product->name} at {$priceText} in Bangladesh from {$siteName}. Cash on delivery & fast delivery" . ($returnDays > 0 ? ", {$returnDays}-day return." : '.'),
