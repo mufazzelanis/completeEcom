@@ -4,8 +4,9 @@
     // Meta text that only repeats the page title ("Privacy Policy") is ignored — see meaningful_seo().
     $pageSeoTitle = meaningful_seo($page->meta_title, [$page->title]) ?? $page->title . ' | ' . setting('site_name', 'ShopVista');
     // "Privacy Policy | Mitavin" (24 chars) is too thin for a search result — short titles get
-    // the shop's line added, unless that would push them past ~60 characters
-    if (mb_strlen($pageSeoTitle) < 30 && mb_strlen($pageSeoTitle . ' – Online Shopping in Bangladesh') <= 62) {
+    // the shop's line added, unless that would push them past ~60 characters. Only for the automatic
+    // title: a Meta Title the admin typed goes out exactly as typed (as the admin's search preview shows).
+    if (trim((string) $page->meta_title) === '' && mb_strlen($pageSeoTitle) < 30 && mb_strlen($pageSeoTitle . ' – Online Shopping in Bangladesh') <= 62) {
         $pageSeoTitle .= ' – Online Shopping in Bangladesh';
     }
     $pageSeoDesc  = meaningful_seo($page->meta_description, [$page->title], 50)
