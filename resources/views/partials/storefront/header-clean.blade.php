@@ -172,7 +172,17 @@
             this.open = slug;
             if (url && this.html[slug] === undefined) { this.html[slug] = ''; try { const res = await fetch(url); this.html[slug] = res.ok ? await res.text() : null; } catch (e) { this.html[slug] = null; } }
         },
-     }" @mouseleave="leave()" @mouseenter="stay()">
+     }" @mouseleave="leave()" @mouseenter="stay()"
+     {{-- top/left above are getBoundingClientRect() coordinates taken once, at the moment of
+          hover — correct for a `position:fixed` panel as long as the page doesn't move after
+          that. A real page scroll doesn't (and shouldn't) make that panel glide along with the
+          cursor; since nothing recomputed it, it just stayed frozen at its old screen spot while
+          the content scrolled past underneath — a tall panel ends up stranded over whatever
+          section scrolled into that spot, and the cursor is often still resting inside its (now
+          stale) rectangle, so @mouseenter="stay()" above kept it pinned open indefinitely. Any
+          real scroll of the page itself (not the category strip's own horizontal @scroll above)
+          closes it outright instead — the same thing nearly every hover mega-menu does. --}}
+     @scroll.window.passive="if (open) { open = null; unmark(); }">
     <div class="chx-in chx-cats-in">
         <button type="button" class="chx-arrow chx-arrow--l" @click="go(-1)" x-show="at === 'mid' || at === 'end'" x-cloak aria-label="Scroll categories left">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
