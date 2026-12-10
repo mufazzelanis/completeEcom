@@ -36,7 +36,8 @@
         $d,
     ], 160);
     $seoDesc = match (true) {
-        $customDesc !== null => $padDesc($customDesc),
+        // a Meta Description the admin typed goes out exactly as typed (as the admin's search preview shows)
+        $customDesc !== null => $customDesc,
         $shortDesc !== null && mb_strlen($shortDesc) < 110 => $padDesc($shortDesc),
         $shortDesc !== null => Str::limit($shortDesc, 155, '…'),
         default => $firstFitting([
