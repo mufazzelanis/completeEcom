@@ -12,6 +12,48 @@
 @endphp
 
 @if($part === 'top')
+<style>
+    @media (max-width: 767px) {
+        /* flat white bar instead of the floating capsule */
+        header.chx-header { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 0 #eef2f6; }
+        .dark header.chx-header { background: #111827; box-shadow: 0 1px 0 #1f2937; }
+    }
+    .chm-top { display: flex; align-items: center; gap: .5rem; height: 3.6rem; padding: 0 .75rem; }
+    @media (min-width: 768px) { .chm-top, .chm-rows { display: none !important; } }
+    .chm-top .chx-two small { display: block; }
+    .chm-top .chx-area { min-width: 0; }
+    .chm-top .chx-area-btn { padding: .3rem .4rem; gap: .3rem; }
+    .chm-top .chx-area-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .chm-top .chx-two small { font-size: .62rem; }
+    .chm-top .chx-two b { font-size: .76rem; overflow: hidden; text-overflow: ellipsis; }
+    .chx-area--m .chx-menu { position: fixed; left: .75rem; right: .75rem; top: 3.5rem; min-width: 0; }
+    .chm-acts { margin-left: auto; display: flex; align-items: center; gap: .3rem; flex-shrink: 0; }
+    @media (max-width: 359px) { .chm-theme { display: none; } }
+    .chm-btn { width: 2.4rem; height: 2.4rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #334155; }
+    .chm-btn:active { transform: scale(.92); }
+    .dark .chm-btn { color: #e5e7eb; }
+    .chm-menu { color: #fff; background: #0f172a; }
+    .dark .chm-menu { color: #0f172a; background: #fff; }
+
+    .chm-rows { background: #fff; border-bottom: 1px solid #eef2f6; }
+    .dark .chm-rows { background: #111827; border-color: #1f2937; }
+    .chm-search { padding: .5rem .75rem .35rem; }
+    .chm-scroll { display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 .4rem; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+    .chm-scroll::-webkit-scrollbar { display: none; }
+    .chm-scroll a { position: relative; flex-shrink: 0; white-space: nowrap; transition: color .15s; }
+    .chm-scroll a::after { content: ''; position: absolute; left: .55rem; right: .55rem; bottom: 0; height: 2.5px; border-radius: 3px 3px 0 0; background: rgb(var(--brand-600)); transform: scaleX(0); transition: transform .25s ease; }
+    .chm-scroll a.is-on::after { transform: scaleX(1); }
+    .chm-quick { border-bottom: 1px solid #f1f5f9; }
+    .dark .chm-quick { border-color: #1f2937; }
+    .chm-quick a { display: inline-flex; align-items: center; gap: .35rem; padding: .6rem .55rem .65rem; font-size: .8rem; font-weight: 700; color: #475569; }
+    .chm-quick a svg { color: #94a3b8; transition: color .15s; }
+    .chm-quick a.is-on, .chm-quick a.is-on svg { color: rgb(var(--brand-700)); }
+    .chm-cats a { padding: .65rem .55rem; font-size: .8rem; font-weight: 600; color: #334155; }
+    .chm-cats a.is-on { color: rgb(var(--brand-700)); font-weight: 800; }
+    .chm-cats .chm-all { color: rgb(var(--brand-700)); font-weight: 800; }
+    .dark .chm-quick a, .dark .chm-cats a { color: #cbd5e1; }
+    .dark .chm-quick a.is-on, .dark .chm-quick a.is-on svg, .dark .chm-cats a.is-on { color: rgb(var(--brand-300)); }
+</style>
 <div class="md:hidden chm-top">
     @include('partials.storefront.header-logo')
     @include('partials.storefront.header-area', ['compact' => true])
@@ -61,48 +103,6 @@
     @endif
 </div>
 @endunless
-<style>
-    @media (max-width: 767px) {
-        /* flat white bar instead of the floating capsule */
-        header.chx-header { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 0 #eef2f6; }
-        .dark header.chx-header { background: #111827; box-shadow: 0 1px 0 #1f2937; }
-    }
-    .chm-top { display: flex; align-items: center; gap: .5rem; height: 3.6rem; padding: 0 .75rem; }
-    @media (min-width: 768px) { .chm-top, .chm-rows { display: none !important; } }
-    .chm-top .chx-two small { display: block; }
-    .chm-top .chx-area { min-width: 0; }
-    .chm-top .chx-area-btn { padding: .3rem .4rem; gap: .3rem; }
-    .chm-top .chx-area-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
-    .chm-top .chx-two small { font-size: .62rem; }
-    .chm-top .chx-two b { font-size: .76rem; overflow: hidden; text-overflow: ellipsis; }
-    .chx-area--m .chx-menu { position: fixed; left: .75rem; right: .75rem; top: 3.5rem; min-width: 0; }
-    .chm-acts { margin-left: auto; display: flex; align-items: center; gap: .3rem; flex-shrink: 0; }
-    @media (max-width: 359px) { .chm-theme { display: none; } }
-    .chm-btn { width: 2.4rem; height: 2.4rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #334155; }
-    .chm-btn:active { transform: scale(.92); }
-    .dark .chm-btn { color: #e5e7eb; }
-    .chm-menu { color: #fff; background: #0f172a; }
-    .dark .chm-menu { color: #0f172a; background: #fff; }
-
-    .chm-rows { background: #fff; border-bottom: 1px solid #eef2f6; }
-    .dark .chm-rows { background: #111827; border-color: #1f2937; }
-    .chm-search { padding: .5rem .75rem .35rem; }
-    .chm-scroll { display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 .4rem; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
-    .chm-scroll::-webkit-scrollbar { display: none; }
-    .chm-scroll a { position: relative; flex-shrink: 0; white-space: nowrap; transition: color .15s; }
-    .chm-scroll a::after { content: ''; position: absolute; left: .55rem; right: .55rem; bottom: 0; height: 2.5px; border-radius: 3px 3px 0 0; background: rgb(var(--brand-600)); transform: scaleX(0); transition: transform .25s ease; }
-    .chm-scroll a.is-on::after { transform: scaleX(1); }
-    .chm-quick { border-bottom: 1px solid #f1f5f9; }
-    .dark .chm-quick { border-color: #1f2937; }
-    .chm-quick a { display: inline-flex; align-items: center; gap: .35rem; padding: .6rem .55rem .65rem; font-size: .8rem; font-weight: 700; color: #475569; }
-    .chm-quick a svg { color: #94a3b8; transition: color .15s; }
-    .chm-quick a.is-on, .chm-quick a.is-on svg { color: rgb(var(--brand-700)); }
-    .chm-cats a { padding: .65rem .55rem; font-size: .8rem; font-weight: 600; color: #334155; }
-    .chm-cats a.is-on { color: rgb(var(--brand-700)); font-weight: 800; }
-    .chm-cats .chm-all { color: rgb(var(--brand-700)); font-weight: 800; }
-    .dark .chm-quick a, .dark .chm-cats a { color: #cbd5e1; }
-    .dark .chm-quick a.is-on, .dark .chm-quick a.is-on svg, .dark .chm-cats a.is-on { color: rgb(var(--brand-300)); }
-</style>
 <script>
     // the current tab scrolled into view (a category far down the list would otherwise be off screen)
     document.querySelectorAll('.chm-scroll').forEach(function (row) {

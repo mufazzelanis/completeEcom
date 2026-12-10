@@ -142,7 +142,8 @@
 </div>
 
 @if($cpStyle === 'showcase' && $categories->isNotEmpty())
-<style>
+@push('head-styles')
+<style data-turbo-track="dynamic">
     .cp-hero { position: relative; overflow: hidden; border-radius: 1.5rem; padding: 1.6rem 1.25rem 1.4rem; margin-bottom: 1rem; color: #fff;
         background: linear-gradient(135deg, rgb(var(--brand-600)), rgb(var(--brand-800, var(--brand-700))) 60%, rgb(var(--secondary-500) / .9)); }
     @media (min-width: 768px) { .cp-hero { padding: 2.4rem 2.4rem 2rem; } }
@@ -219,6 +220,7 @@
         .cp-hero-glow, .cp-card, .cp-card *, .cp-card:target { animation: none !important; transition: none !important; }
     }
 </style>
+@endpush
 <script>
 (function () {
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

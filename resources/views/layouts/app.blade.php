@@ -188,6 +188,11 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- don't paint until the header, the page content and the phone tab bar have arrived: the server
+         streams the page, and a page painted piece by piece (header, then a blank body, then the content)
+         flickered on every reload. Meanwhile the browser keeps showing the previous page. The footer and
+         the scripts after the marker don't hold the paint. --}}
+    <link rel="expect" href="#mv-page-end" blocking="render">
     @include('partials.after-paint')
     @include('partials.tracking.vitals')
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -366,6 +371,13 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
          comment there, and the matching note in layouts/admin.blade.php. --}}
     <style>
         [x-cloak]{display:none!important}
+        /* the scrollbar's space is reserved from the first paint, so the page doesn't jump sideways
+           when a streamed page grows past one screen (or a menu locks the scroll) */
+        html{scrollbar-gutter:stable}
+        /* full page loads between our own pages (the blog opens without Turbo, for its ads) cross-fade
+           instead of cutting hard from one page to the next; browsers without it just navigate */
+        @media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}
+        ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
         .scrollbar-hide::-webkit-scrollbar{display:none}
         .scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none}
         .carousel-container{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
@@ -513,6 +525,9 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
          HTML-entity-escape every quote (font-family: 'Georgia' → &#039;Georgia&#039;), which
          a <style> tag never decodes back — silently corrupting any real-world CSS that uses
          quotes at all (which is most of it: quoted font names, content:"", url("...")). --}}
+    {{-- page/section CSS pushed from the views (@push('head-styles')): in <head>, so a streamed page
+         never paints those parts unstyled first; data-turbo-track=dynamic lets Turbo drop it on the next page --}}
+    @stack('head-styles')
     @if($customCss)<style>{!! $customCss !!}</style>@endif
     {{-- Turbo Drive (resources/js/app.js) swaps <body> on navigation instead of doing a
          real browser load, so these external tracking scripts only ever execute once —
@@ -737,6 +752,37 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
      wiggling gift, the text gliding by when it's longer than the screen, and the coupon code as a
      perforated "ticket" chip: tap → copied (with a little confetti), and the cart / checkout
      coupon box fills it in by itself (partials/coupon-box). Dismissed = gone for this visit. --}}
+<style>
+    .ann { position: relative; overflow: hidden; display: flex; align-items: center; gap: .55rem; min-height: 2.6rem; padding: .35rem .5rem .35rem .75rem; color: var(--ann-fg);
+        background: linear-gradient(110deg, var(--ann-bg), color-mix(in srgb, var(--ann-bg) 70%, #000) 55%, var(--ann-bg)); font-size: .82rem; font-weight: 700; }
+    .ann-sweep { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .22) 45%, transparent 60%); transform: translateX(-100%); animation: annSweep 3.8s ease-in-out infinite; }
+    @keyframes annSweep { 0%, 35% { transform: translateX(-100%); } 75%, 100% { transform: translateX(100%); } }
+    .ann-gift { position: relative; font-size: 1.15rem; line-height: 1; flex-shrink: 0; transform-origin: 50% 90%; animation: annWiggle 2.6s ease-in-out infinite; }
+    @keyframes annWiggle { 0%, 60%, 100% { transform: rotate(0) scale(1); } 66% { transform: rotate(-14deg) scale(1.12); } 72% { transform: rotate(12deg) scale(1.12); } 78% { transform: rotate(-8deg); } 84% { transform: rotate(5deg); } }
+    .ann-box { position: relative; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+    .ann-box:has(.is-ticker) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent); }
+    .ann-track { display: inline-block; }
+    .ann-track.is-ticker { animation: annTick var(--ann-dur, 14s) linear infinite; }
+    .ann:hover .ann-track.is-ticker, .ann:focus-within .ann-track.is-ticker { animation-play-state: paused; }
+    .ann-gap { display: inline-block; padding: 0 1.2rem; opacity: .7; }
+    @keyframes annTick { to { transform: translateX(-50%); } }
+    /* the coupon "ticket": perforated edge, notches, a light glint running over it */
+    .ann-code { position: relative; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; padding: .32rem .7rem .28rem; border-radius: .55rem;
+        background: #fff; color: var(--ann-bg); border: 1.5px dashed color-mix(in srgb, var(--ann-bg) 55%, #fff); box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .35); overflow: visible;
+        animation: annPulse 2.6s ease-in-out infinite; }
+    .ann-code::before, .ann-code::after { content: ''; position: absolute; top: 50%; width: .6rem; height: .6rem; border-radius: 999px; background: var(--ann-bg); transform: translateY(-50%); }
+    .ann-code::before { left: -.36rem; } .ann-code::after { right: -.36rem; }
+    @keyframes annPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .ann-code:active { transform: scale(.94); }
+    .ann-code-val { font-size: .86rem; font-weight: 900; letter-spacing: .06em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ann-code-tip { font-size: .55rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; opacity: .75; margin-top: .14rem; }
+    .ann-bit { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 2px; pointer-events: none; animation: annBit .85s cubic-bezier(.2, .7, .3, 1) forwards; }
+    @keyframes annBit { 0% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.6) rotate(220deg); opacity: 0; } }
+    .ann-x { position: relative; flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--ann-fg); opacity: .75; }
+    .ann-x:hover { opacity: 1; background: rgba(255, 255, 255, .15); }
+    @media (min-width: 768px) { .ann { justify-content: center; } .ann-box { flex: 0 1 auto; } }
+    @media (prefers-reduced-motion: reduce) { .ann-sweep, .ann-gift, .ann-code, .ann-track.is-ticker { animation: none; } }
+</style>
 <div class="ann" style="--ann-bg: {{ $announcementBg }}; --ann-fg: {{ $announcementColor }};" role="region" aria-label="Offer"
      x-data="{
         show: true, copied: false, ticker: false,
@@ -789,37 +835,6 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
         <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
 </div>
-<style>
-    .ann { position: relative; overflow: hidden; display: flex; align-items: center; gap: .55rem; min-height: 2.6rem; padding: .35rem .5rem .35rem .75rem; color: var(--ann-fg);
-        background: linear-gradient(110deg, var(--ann-bg), color-mix(in srgb, var(--ann-bg) 70%, #000) 55%, var(--ann-bg)); font-size: .82rem; font-weight: 700; }
-    .ann-sweep { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .22) 45%, transparent 60%); transform: translateX(-100%); animation: annSweep 3.8s ease-in-out infinite; }
-    @keyframes annSweep { 0%, 35% { transform: translateX(-100%); } 75%, 100% { transform: translateX(100%); } }
-    .ann-gift { position: relative; font-size: 1.15rem; line-height: 1; flex-shrink: 0; transform-origin: 50% 90%; animation: annWiggle 2.6s ease-in-out infinite; }
-    @keyframes annWiggle { 0%, 60%, 100% { transform: rotate(0) scale(1); } 66% { transform: rotate(-14deg) scale(1.12); } 72% { transform: rotate(12deg) scale(1.12); } 78% { transform: rotate(-8deg); } 84% { transform: rotate(5deg); } }
-    .ann-box { position: relative; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
-    .ann-box:has(.is-ticker) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent); }
-    .ann-track { display: inline-block; }
-    .ann-track.is-ticker { animation: annTick var(--ann-dur, 14s) linear infinite; }
-    .ann:hover .ann-track.is-ticker, .ann:focus-within .ann-track.is-ticker { animation-play-state: paused; }
-    .ann-gap { display: inline-block; padding: 0 1.2rem; opacity: .7; }
-    @keyframes annTick { to { transform: translateX(-50%); } }
-    /* the coupon "ticket": perforated edge, notches, a light glint running over it */
-    .ann-code { position: relative; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; padding: .32rem .7rem .28rem; border-radius: .55rem;
-        background: #fff; color: var(--ann-bg); border: 1.5px dashed color-mix(in srgb, var(--ann-bg) 55%, #fff); box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .35); overflow: visible;
-        animation: annPulse 2.6s ease-in-out infinite; }
-    .ann-code::before, .ann-code::after { content: ''; position: absolute; top: 50%; width: .6rem; height: .6rem; border-radius: 999px; background: var(--ann-bg); transform: translateY(-50%); }
-    .ann-code::before { left: -.36rem; } .ann-code::after { right: -.36rem; }
-    @keyframes annPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-    .ann-code:active { transform: scale(.94); }
-    .ann-code-val { font-size: .86rem; font-weight: 900; letter-spacing: .06em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .ann-code-tip { font-size: .55rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; opacity: .75; margin-top: .14rem; }
-    .ann-bit { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 2px; pointer-events: none; animation: annBit .85s cubic-bezier(.2, .7, .3, 1) forwards; }
-    @keyframes annBit { 0% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.6) rotate(220deg); opacity: 0; } }
-    .ann-x { position: relative; flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--ann-fg); opacity: .75; }
-    .ann-x:hover { opacity: 1; background: rgba(255, 255, 255, .15); }
-    @media (min-width: 768px) { .ann { justify-content: center; } .ann-box { flex: 0 1 auto; } }
-    @media (prefers-reduced-motion: reduce) { .ann-sweep, .ann-gift, .ann-code, .ann-track.is-ticker { animation: none; } }
-</style>
 @endif
 
 {{-- Main Header --}}
@@ -1374,6 +1389,9 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
 <main>
     @yield('content')
 </main>
+{{-- the phone tab bar is position:fixed, so it sits here (before the footer) only to be inside the held first paint --}}
+@include('partials.storefront.bottom-nav')
+<span id="mv-page-end" hidden></span>{{-- <link rel="expect"> in <head> holds the first paint until here --}}
 
 {{-- Footer --}}
 <footer class="cv-auto relative overflow-hidden bg-gradient-to-b from-gray-900 via-gray-900 to-black text-gray-300 mt-0">
@@ -1614,7 +1632,6 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
     </div>
 </footer>
 
-@include('partials.storefront.bottom-nav')
 @include('partials.storefront.promo-popup')
 
 {{-- Back to Top — mirrors the "Chat with us" FAB on the opposite corner (both float at

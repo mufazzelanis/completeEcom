@@ -33,7 +33,8 @@
         </div>
     </div>
 </section>
-<style>
+@push('head-styles')
+<style data-turbo-track="dynamic">
     .hc-wrap { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
     @media (min-width: 768px) { .hc-wrap { border-radius: 0; box-shadow: none; } }
     .dark .hc-wrap { background: #111827; }
@@ -52,3 +53,4 @@
     .dark .hc-card { background: color-mix(in srgb, var(--c) 12%, #111827); }
     .dark .hc-ico { background: #1f2937; } .dark .hc-txt b { color: #f3f4f6; } .dark .hc-txt small, .dark .hc-bn { color: #9ca3af; }
 </style>
+@endpush

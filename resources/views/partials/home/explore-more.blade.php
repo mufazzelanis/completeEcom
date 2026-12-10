@@ -17,7 +17,8 @@
         </div>
     </div>
 </section>
-<style>
+@push('head-styles')
+<style data-turbo-track="dynamic">
     .xm-wrap { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
     @media (min-width: 768px) { .xm-wrap { border-radius: 0; box-shadow: none; } }
     .dark .xm-wrap { background: #111827; }
@@ -30,4 +31,5 @@
     .dark .xm-chip { color: rgb(var(--brand-200)); background: rgb(var(--brand-950)); box-shadow: inset 0 0 0 1px rgb(var(--brand-800)); }
     .dark .xm-chip small { background: rgb(var(--brand-900)); color: rgb(var(--brand-200)); }
 </style>
+@endpush
 @endif

@@ -200,7 +200,8 @@
     @endif
 </div>
 
-<style>
+@push('head-styles')
+<style data-turbo-track="dynamic">
     .ct-chip { font-size: .75rem; font-weight: 700; color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); border: 1px solid rgb(var(--brand-200)); padding: .2rem .6rem; border-radius: 999px; white-space: nowrap; }
     .ct-trust { display: flex; flex-wrap: wrap; gap: .35rem .9rem; font-size: .72rem; font-weight: 600; color: #475569; }
     .ct-img { flex-shrink: 0; width: 5.25rem; height: 5.25rem; border-radius: .9rem; background: #f8fafc; border: 1px solid #eef2f7; padding: .35rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -227,6 +228,7 @@
     .dark .ct-qty input { background: #0b1222; color: #f8fafc; border-color: #1f2937; } .dark .ct-qty button { color: #e2e8f0; }
     .dark .ct-bar-in { background: rgba(17, 24, 39, .95); border-color: rgba(255, 255, 255, .08); }
 </style>
+@endpush
 @if($cartItems->isNotEmpty())
 <script>
 (function () {

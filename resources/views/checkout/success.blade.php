@@ -31,7 +31,8 @@
     $addressLine = collect([$order->shipping_address, $order->shipping_city, $order->shipping_state])->map(fn ($p) => trim((string) $p, " ,"))->filter()->unique()->implode(', ');
 @endphp
 
-<style>
+@push('head-styles')
+<style data-turbo-track="dynamic">
     .ty-wrap { --ty-brand: {{ $brand }}; --ty-ok: #10b981; --ty-card: #ffffff; --ty-soft: #f6f7fb; --ty-line: #eceef3; --ty-text: #111827; --ty-muted: #6b7280; max-width: 64rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
     .dark .ty-wrap { --ty-card: #111827; --ty-soft: #1a2233; --ty-line: #263044; --ty-text: #f3f4f6; --ty-muted: #9ca3af; }
     .ty-card { background: var(--ty-card); border: 1px solid var(--ty-line); border-radius: 1.25rem; box-shadow: 0 10px 30px -18px rgba(15, 23, 42, .35); }
@@ -91,6 +92,7 @@
     .ty-acct > :last-child { margin-bottom: 0 !important; }
     @media (prefers-reduced-motion: reduce) { .ty-check::after, .ty-step.is-now .ty-dot { animation: none; } .ty-check path { animation: none; stroke-dashoffset: 0; } }
 </style>
+@endpush
 
 <div class="ty-wrap">
     <div id="thankyou-card" class="dl-reveal">
@@ -384,7 +386,8 @@
     </div>
 </div>
 
-<style>
+@push('head-styles')
+<style data-turbo-track="dynamic">
     /* Real content is always in the DOM and visible-by-default (no-JS safety) — the overlay
        from partials/delivery-loader.blade.php sits on top of it the whole time regardless,
        so there's nothing to actually hide here. This just adds a nice fade+rise the instant
@@ -418,6 +421,7 @@
         100% { transform: translateX(12px); }
     }
 </style>
+@endpush
 <script>
     // Reuses the exact same overlay every Add to Cart / Buy Now / Place Order click already
     // showed on the way here — so the whole journey (cart -> checkout -> this page) reads as

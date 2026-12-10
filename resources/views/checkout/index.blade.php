@@ -149,7 +149,8 @@
     {{-- Checkout fields that read as fields on a phone (live: white boxes with a hairline border on
          a white card, small grey labels — shoppers couldn't tell where to type). Page-local, so no
          other form changes. Error states (border-red-400) keep their red. --}}
-    <style>
+    @push('head-styles')
+    <style data-turbo-track="dynamic">
         #checkout-form { counter-reset: co-step; }
         /* numbered steps: 1 Contact · 2 Delivery address · 3 Payment */
         #checkout-form .co-card > h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.05rem; font-weight: 800; color: #0f172a; }
@@ -185,6 +186,7 @@
         .dark #checkout-form .co-card :is(input[type="text"], input[type="tel"], input[type="email"]):required:valid:not(:placeholder-shown):not(:focus):not(.border-red-400) { background-color: #052e16; border-color: #16a34a; }
         .dark #checkout-form .co-hint { background: rgb(var(--brand-950)); border-color: rgb(var(--brand-800)); color: rgb(var(--brand-300)); }
     </style>
+    @endpush
     <form id="checkout-form" action="{{ route('checkout.store') }}" method="POST"
         data-show-loader data-loader-message="Placing your order&hellip;"
         x-init="window.mvCheckoutMemory && mvCheckoutMemory.init($data, {{ $errors->any() || session()->hasOldInput() ? 'true' : 'false' }}); $watch('zone', z => autoCity(z)); autoCity(zone)"

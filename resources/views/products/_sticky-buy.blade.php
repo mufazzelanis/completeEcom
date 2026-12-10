@@ -35,7 +35,8 @@
         </button>
     </div>
 </div>
-<style>
+@push('head-styles')
+<style data-turbo-track="dynamic">
     .pd-sb { position: fixed; left: 0; right: 0; bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 0 .75rem; transform: translateY(140%); opacity: 0; transition: transform .28s ease, opacity .28s ease; pointer-events: none; }
     .pd-sb.is-on { transform: none; opacity: 1; pointer-events: auto; }
     @media (min-width: 1024px) { .pd-sb { display: none !important; } }
@@ -81,6 +82,7 @@
         .pd-sb { bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); }
     }
 </style>
+@endpush
 <script>
 (function () {
     var bar = document.getElementById('pd-sticky-buy');

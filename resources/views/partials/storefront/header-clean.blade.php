@@ -41,6 +41,134 @@
     ];
 @endphp
 
+<style>
+    /* desktop: solid (no blur filter — cheaper to paint) and the thin strip scrolls away: the sticky
+       header stops 2.5rem above the top, so only the logo/search row and the categories stay */
+    @media (min-width: 768px) {
+        header.chx-header { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 6px 20px -14px rgba(15, 23, 42, .25); }
+        header.chx-header.sticky { top: -2.5rem; }
+        .dark header.chx-header { background: #111827; }
+    }
+    .chx-in { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+    /* 1 strip */
+    .chx-strip { height: 2.5rem; border-bottom: 1px solid #eef2f6; background: linear-gradient(90deg, rgb(var(--brand-50) / .7), #fff 40%, #fff 60%, rgb(var(--secondary-50) / .6)); }
+    .dark .chx-strip { background: #0b1220; border-color: #1f2937; }
+    .chx-strip-in { height: 100%; display: flex; align-items: center; gap: 1rem; font-size: .8rem; }
+    .chx-flash { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; color: #0f172a; white-space: nowrap; }
+    .chx-flash em { font-style: normal; font-weight: 600; color: rgb(var(--accent-600)); }
+    .chx-flash:hover { color: rgb(var(--brand-700)); }
+    .dark .chx-flash { color: #f3f4f6; }
+    .chx-bolt { display: inline-block; animation: chx-zap 2.4s ease-in-out infinite; }
+    @keyframes chx-zap { 0%, 70%, 100% { transform: none; } 75% { transform: scale(1.35) rotate(-12deg); } 85% { transform: scale(1.1) rotate(8deg); } }
+    .chx-muted { color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 18rem; }
+    .chx-tabs { flex: 1; display: flex; justify-content: center; gap: .2rem; min-width: 0; overflow: hidden; }
+    .chx-tabs a { position: relative; padding: .5rem .7rem; font-weight: 600; color: #475569; white-space: nowrap; transition: color .15s; }
+    .chx-tabs a::after { content: ''; position: absolute; left: .7rem; right: .7rem; bottom: 0; height: 2px; border-radius: 2px; background: rgb(var(--brand-600)); transform: scaleX(0); transition: transform .25s ease; }
+    .chx-tabs a:hover, .chx-tabs a.is-on { color: rgb(var(--brand-700)); }
+    .chx-tabs a:hover::after, .chx-tabs a.is-on::after { transform: scaleX(1); }
+    .dark .chx-tabs a { color: #cbd5e1; } .dark .chx-tabs a:hover, .dark .chx-tabs a.is-on { color: rgb(var(--brand-300)); }
+    .chx-strip-end { display: flex; align-items: center; gap: .2rem; }
+    .chx-link { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .55rem; border-radius: .5rem; font-weight: 600; color: #475569; white-space: nowrap; }
+    .chx-link:hover { color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); }
+    .dark .chx-link { color: #cbd5e1; } .dark .chx-link:hover { background: rgb(var(--brand-600) / .15); color: #fff; }
+    /* the ring is a pseudo-element scaled + faded (compositor only) — animating box-shadow repainted every frame */
+    .chx-live { position: relative; width: .45rem; height: .45rem; border-radius: 50%; background: rgb(var(--accent-500)); }
+    .chx-live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgb(var(--accent-500) / .55); animation: chx-ping 1.8s ease-out infinite; will-change: transform, opacity; }
+    @keyframes chx-ping { to { transform: scale(2.6); opacity: 0; } }
+
+    /* dropdowns */
+    .chx-drop { position: relative; }
+    .chx-menu { position: absolute; top: calc(100% + .4rem); left: 0; z-index: 60; min-width: 15rem; padding: .4rem; border-radius: 1rem; background: #fff; box-shadow: 0 24px 48px -16px rgba(15, 23, 42, .28), 0 0 0 1px rgba(15, 23, 42, .06); }
+    .chx-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -.5rem; height: .5rem; } /* hover bridge */
+    .chx-menu--right { left: auto; right: 0; }
+    .dark .chx-menu { background: #111827; box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08); }
+    .chx-menu a, .chx-menu button { width: 100%; display: flex; align-items: center; gap: .65rem; padding: .55rem .6rem; border-radius: .7rem; text-align: left; color: #0f172a; transition: background .15s; }
+    .chx-menu a:hover, .chx-menu button:hover { background: rgb(var(--brand-50)); }
+    .dark .chx-menu a, .dark .chx-menu button { color: #f3f4f6; } .dark .chx-menu a:hover, .dark .chx-menu button:hover { background: rgb(var(--brand-600) / .15); }
+    .chx-menu b { display: block; font-size: .84rem; font-weight: 700; }
+    .chx-menu small { display: block; font-size: .72rem; color: #64748b; }
+    .chx-mi { width: 2.1rem; height: 2.1rem; flex-shrink: 0; border-radius: .65rem; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; background: color-mix(in srgb, var(--c, rgb(var(--brand-500))) 12%, #fff); }
+    .dark .chx-mi { background: #1f2937; }
+    .chx-menu-h { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #64748b; padding: .35rem .6rem .25rem; }
+    .chx-menu-f { font-size: .72rem; color: #475569; padding: .5rem .6rem .3rem; margin-top: .25rem; border-top: 1px dashed #e2e8f0; }
+    .dark .chx-menu-f { color: #9ca3af; border-color: #374151; }
+    .chx-tick { margin-left: auto; width: 1.3rem; height: 1.3rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .7rem; color: #fff; background: rgb(var(--brand-600)); opacity: 0; transform: scale(.5); transition: all .2s; }
+    .chx-menu .is-on { background: rgb(var(--brand-50)); } .dark .chx-menu .is-on { background: rgb(var(--brand-600) / .15); }
+    .chx-menu .is-on .chx-tick { opacity: 1; transform: none; }
+    .chx-out { color: rgb(var(--accent-600)) !important; }
+
+    /* 2 main row */
+    .chx-main { background: #fff; }
+    .dark .chx-main { background: #111827; }
+    .chx-main-in { height: 4.5rem; display: flex; align-items: center; gap: 1.1rem; }
+    .chx-two { display: flex; flex-direction: column; line-height: 1.15; text-align: left; min-width: 0; }
+    .chx-two small { font-size: .7rem; color: #64748b; font-weight: 500; }
+    .chx-two b { font-size: .86rem; font-weight: 700; color: #0f172a; white-space: nowrap; }
+    .chx-two b i { font-style: normal; font-size: .65rem; color: #94a3b8; }
+    .dark .chx-two b { color: #f3f4f6; } .dark .chx-two small { color: #9ca3af; }
+    .chx-area-btn { display: flex; align-items: center; gap: .45rem; padding: .35rem .6rem .35rem .4rem; border-radius: .8rem; color: rgb(var(--brand-700)); transition: background .15s; }
+    .chx-area-btn:hover { background: rgb(var(--brand-50)); }
+    .dark .chx-area-btn { color: rgb(var(--brand-300)); } .dark .chx-area-btn:hover { background: rgb(var(--brand-600) / .15); }
+    .chx-area-menu { min-width: 18rem; }
+    .chx-acts { display: flex; align-items: center; gap: .15rem; margin-left: auto; }
+    .chx-act { display: flex; align-items: center; gap: .45rem; padding: .4rem .6rem; border-radius: .8rem; color: #334155; transition: background .15s, color .15s; }
+    .chx-act:hover { background: #f1f5f9; color: rgb(var(--brand-700)); }
+    .dark .chx-act { color: #d1d5db; } .dark .chx-act:hover { background: #1f2937; color: #fff; }
+    .chx-act--icon { padding: .55rem; }
+    .chx-act--icon:hover { color: rgb(var(--accent-500)); }
+    .chx-avatar { width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, rgb(var(--brand-500)), rgb(var(--secondary-500))); }
+    .chx-name { max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; }
+    .chx-cart { margin-left: .2rem; padding: .45rem .85rem .45rem .7rem; color: #fff !important; background: rgb(var(--brand-700)); box-shadow: 0 8px 18px -10px rgb(var(--brand-600)); }
+    .chx-cart:hover { background: rgb(var(--brand-800)) !important; transform: translateY(-1px); }
+    .chx-cart b { font-size: .86rem; font-weight: 800; }
+    .chx-badge { position: absolute; top: -.45rem; right: -.55rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+        font-size: .62rem; font-weight: 800; color: #fff; background: rgb(var(--secondary-500)); box-shadow: 0 0 0 2px rgb(var(--brand-600)); }
+    .chx-badge.hidden { display: none; }
+
+    /* 3 categories */
+    .chx-cats { background: #fff; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #e8edf3; }
+    .dark .chx-cats { background: #111827; border-color: #1f2937; }
+    .chx-cats-in { position: relative; display: flex; align-items: center; }
+    .chx-track { position: relative; flex: 1; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+    .chx-track::-webkit-scrollbar { display: none; }
+    .chx-cat { flex-shrink: 0; display: inline-flex; align-items: center; gap: .25rem; padding: .85rem .75rem; font-size: .88rem; font-weight: 600; color: #334155; white-space: nowrap; transition: color .15s; }
+    .chx-cat svg { opacity: .5; transition: transform .2s; }
+    .chx-cat:hover, .chx-cat.is-on { color: rgb(var(--brand-700)); }
+    .chx-cat:hover svg { transform: rotate(180deg); opacity: 1; }
+    .dark .chx-cat { color: #d1d5db; } .dark .chx-cat:hover, .dark .chx-cat.is-on { color: rgb(var(--brand-300)); }
+    .chx-cat--all { font-weight: 800; color: rgb(var(--brand-700)); }
+    .chx-cat.is-on { position: relative; }
+    .chx-cats:not(.chx-ready) .chx-cat.is-on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, rgb(var(--brand-500)), rgb(var(--brand-700))); }
+    .chx-uline { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, rgb(var(--brand-500)), rgb(var(--brand-700))); pointer-events: none;
+        transition: transform .32s cubic-bezier(.3, .9, .3, 1.05), width .32s cubic-bezier(.3, .9, .3, 1.05), opacity .2s; }
+    .chx-arrow { position: absolute; top: 50%; z-index: 2; width: 2.1rem; height: 2.1rem; margin-top: -1.05rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #334155; background: #fff;
+        box-shadow: 0 4px 12px -4px rgba(15, 23, 42, .3), 0 0 0 1px rgba(15, 23, 42, .06); transition: transform .15s; }
+    .chx-arrow:hover { transform: scale(1.08); color: rgb(var(--brand-700)); }
+    .chx-arrow--l { left: .25rem; } .chx-arrow--r { right: .25rem; }
+    .dark .chx-arrow { background: #1f2937; color: #e5e7eb; }
+    .chx-panel { position: fixed; z-index: 150; width: 17rem; margin-top: -1px; border-radius: 0 0 1rem 1rem; overflow: hidden; background: #fff; color: #374151; box-shadow: 0 28px 50px -20px rgba(15, 23, 42, .35), 0 0 0 1px rgba(15, 23, 42, .06); }
+    .dark .chx-panel { background: #111827; color: #d1d5db; }
+    .chx-panel-in { animation: chx-drop .18s cubic-bezier(.2, .9, .3, 1); }
+    @keyframes chx-drop { from { opacity: 0; transform: translateY(-6px); } }
+    /* nested category flyouts (.chx-submenu / .nav-submenu) live in resources/css/app.css,
+       not here — this partial's hover panel is rendered by BOTH header layouts (Clean and
+       the classic one in layouts/app.blade.php — see NavPanelController's doc comment), so
+       the shared CSS needs to load regardless of which one is active. */
+    @media (max-width: 1100px) { .chx-tabs a:nth-child(n+5) { display: none; } .chx-muted { display: none; } }
+    /* tablets: icons without their labels, fewer quick tabs */
+    @media (max-width: 1023px) {
+        .chx-main-in { gap: .6rem; }
+        .chx-act .chx-two, .chx-area .chx-two small { display: none; }
+        .chx-act { padding: .55rem; }
+        .chx-tabs a:nth-child(n+4), .chx-strip-end .chx-link:nth-child(2) { display: none; }
+        .chx-cat { padding: .8rem .6rem; font-size: .84rem; }
+    }
+    @media (max-width: 899px) {
+        .chx-cart b, .chx-main .chx-area .chx-two { display: none; }
+        .chx-cart { padding: .55rem .7rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .chx-bolt, .chx-live { animation: none; } .chx-uline { transition: none; } }
+</style>
 {{-- 1 ── thin strip (scrolls away) --}}
 <div class="chx-strip">
     <div class="chx-in chx-strip-in">
@@ -218,131 +346,3 @@
     </template>
 </div>
 
-<style>
-    /* desktop: solid (no blur filter — cheaper to paint) and the thin strip scrolls away: the sticky
-       header stops 2.5rem above the top, so only the logo/search row and the categories stay */
-    @media (min-width: 768px) {
-        header.chx-header { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 6px 20px -14px rgba(15, 23, 42, .25); }
-        header.chx-header.sticky { top: -2.5rem; }
-        .dark header.chx-header { background: #111827; }
-    }
-    .chx-in { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
-    /* 1 strip */
-    .chx-strip { height: 2.5rem; border-bottom: 1px solid #eef2f6; background: linear-gradient(90deg, rgb(var(--brand-50) / .7), #fff 40%, #fff 60%, rgb(var(--secondary-50) / .6)); }
-    .dark .chx-strip { background: #0b1220; border-color: #1f2937; }
-    .chx-strip-in { height: 100%; display: flex; align-items: center; gap: 1rem; font-size: .8rem; }
-    .chx-flash { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; color: #0f172a; white-space: nowrap; }
-    .chx-flash em { font-style: normal; font-weight: 600; color: rgb(var(--accent-600)); }
-    .chx-flash:hover { color: rgb(var(--brand-700)); }
-    .dark .chx-flash { color: #f3f4f6; }
-    .chx-bolt { display: inline-block; animation: chx-zap 2.4s ease-in-out infinite; }
-    @keyframes chx-zap { 0%, 70%, 100% { transform: none; } 75% { transform: scale(1.35) rotate(-12deg); } 85% { transform: scale(1.1) rotate(8deg); } }
-    .chx-muted { color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 18rem; }
-    .chx-tabs { flex: 1; display: flex; justify-content: center; gap: .2rem; min-width: 0; overflow: hidden; }
-    .chx-tabs a { position: relative; padding: .5rem .7rem; font-weight: 600; color: #475569; white-space: nowrap; transition: color .15s; }
-    .chx-tabs a::after { content: ''; position: absolute; left: .7rem; right: .7rem; bottom: 0; height: 2px; border-radius: 2px; background: rgb(var(--brand-600)); transform: scaleX(0); transition: transform .25s ease; }
-    .chx-tabs a:hover, .chx-tabs a.is-on { color: rgb(var(--brand-700)); }
-    .chx-tabs a:hover::after, .chx-tabs a.is-on::after { transform: scaleX(1); }
-    .dark .chx-tabs a { color: #cbd5e1; } .dark .chx-tabs a:hover, .dark .chx-tabs a.is-on { color: rgb(var(--brand-300)); }
-    .chx-strip-end { display: flex; align-items: center; gap: .2rem; }
-    .chx-link { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .55rem; border-radius: .5rem; font-weight: 600; color: #475569; white-space: nowrap; }
-    .chx-link:hover { color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); }
-    .dark .chx-link { color: #cbd5e1; } .dark .chx-link:hover { background: rgb(var(--brand-600) / .15); color: #fff; }
-    /* the ring is a pseudo-element scaled + faded (compositor only) — animating box-shadow repainted every frame */
-    .chx-live { position: relative; width: .45rem; height: .45rem; border-radius: 50%; background: rgb(var(--accent-500)); }
-    .chx-live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgb(var(--accent-500) / .55); animation: chx-ping 1.8s ease-out infinite; will-change: transform, opacity; }
-    @keyframes chx-ping { to { transform: scale(2.6); opacity: 0; } }
-
-    /* dropdowns */
-    .chx-drop { position: relative; }
-    .chx-menu { position: absolute; top: calc(100% + .4rem); left: 0; z-index: 60; min-width: 15rem; padding: .4rem; border-radius: 1rem; background: #fff; box-shadow: 0 24px 48px -16px rgba(15, 23, 42, .28), 0 0 0 1px rgba(15, 23, 42, .06); }
-    .chx-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -.5rem; height: .5rem; } /* hover bridge */
-    .chx-menu--right { left: auto; right: 0; }
-    .dark .chx-menu { background: #111827; box-shadow: 0 24px 48px -16px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08); }
-    .chx-menu a, .chx-menu button { width: 100%; display: flex; align-items: center; gap: .65rem; padding: .55rem .6rem; border-radius: .7rem; text-align: left; color: #0f172a; transition: background .15s; }
-    .chx-menu a:hover, .chx-menu button:hover { background: rgb(var(--brand-50)); }
-    .dark .chx-menu a, .dark .chx-menu button { color: #f3f4f6; } .dark .chx-menu a:hover, .dark .chx-menu button:hover { background: rgb(var(--brand-600) / .15); }
-    .chx-menu b { display: block; font-size: .84rem; font-weight: 700; }
-    .chx-menu small { display: block; font-size: .72rem; color: #64748b; }
-    .chx-mi { width: 2.1rem; height: 2.1rem; flex-shrink: 0; border-radius: .65rem; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; background: color-mix(in srgb, var(--c, rgb(var(--brand-500))) 12%, #fff); }
-    .dark .chx-mi { background: #1f2937; }
-    .chx-menu-h { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #64748b; padding: .35rem .6rem .25rem; }
-    .chx-menu-f { font-size: .72rem; color: #475569; padding: .5rem .6rem .3rem; margin-top: .25rem; border-top: 1px dashed #e2e8f0; }
-    .dark .chx-menu-f { color: #9ca3af; border-color: #374151; }
-    .chx-tick { margin-left: auto; width: 1.3rem; height: 1.3rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .7rem; color: #fff; background: rgb(var(--brand-600)); opacity: 0; transform: scale(.5); transition: all .2s; }
-    .chx-menu .is-on { background: rgb(var(--brand-50)); } .dark .chx-menu .is-on { background: rgb(var(--brand-600) / .15); }
-    .chx-menu .is-on .chx-tick { opacity: 1; transform: none; }
-    .chx-out { color: rgb(var(--accent-600)) !important; }
-
-    /* 2 main row */
-    .chx-main { background: #fff; }
-    .dark .chx-main { background: #111827; }
-    .chx-main-in { height: 4.5rem; display: flex; align-items: center; gap: 1.1rem; }
-    .chx-two { display: flex; flex-direction: column; line-height: 1.15; text-align: left; min-width: 0; }
-    .chx-two small { font-size: .7rem; color: #64748b; font-weight: 500; }
-    .chx-two b { font-size: .86rem; font-weight: 700; color: #0f172a; white-space: nowrap; }
-    .chx-two b i { font-style: normal; font-size: .65rem; color: #94a3b8; }
-    .dark .chx-two b { color: #f3f4f6; } .dark .chx-two small { color: #9ca3af; }
-    .chx-area-btn { display: flex; align-items: center; gap: .45rem; padding: .35rem .6rem .35rem .4rem; border-radius: .8rem; color: rgb(var(--brand-700)); transition: background .15s; }
-    .chx-area-btn:hover { background: rgb(var(--brand-50)); }
-    .dark .chx-area-btn { color: rgb(var(--brand-300)); } .dark .chx-area-btn:hover { background: rgb(var(--brand-600) / .15); }
-    .chx-area-menu { min-width: 18rem; }
-    .chx-acts { display: flex; align-items: center; gap: .15rem; margin-left: auto; }
-    .chx-act { display: flex; align-items: center; gap: .45rem; padding: .4rem .6rem; border-radius: .8rem; color: #334155; transition: background .15s, color .15s; }
-    .chx-act:hover { background: #f1f5f9; color: rgb(var(--brand-700)); }
-    .dark .chx-act { color: #d1d5db; } .dark .chx-act:hover { background: #1f2937; color: #fff; }
-    .chx-act--icon { padding: .55rem; }
-    .chx-act--icon:hover { color: rgb(var(--accent-500)); }
-    .chx-avatar { width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, rgb(var(--brand-500)), rgb(var(--secondary-500))); }
-    .chx-name { max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; }
-    .chx-cart { margin-left: .2rem; padding: .45rem .85rem .45rem .7rem; color: #fff !important; background: rgb(var(--brand-700)); box-shadow: 0 8px 18px -10px rgb(var(--brand-600)); }
-    .chx-cart:hover { background: rgb(var(--brand-800)) !important; transform: translateY(-1px); }
-    .chx-cart b { font-size: .86rem; font-weight: 800; }
-    .chx-badge { position: absolute; top: -.45rem; right: -.55rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; border-radius: 999px; display: flex; align-items: center; justify-content: center;
-        font-size: .62rem; font-weight: 800; color: #fff; background: rgb(var(--secondary-500)); box-shadow: 0 0 0 2px rgb(var(--brand-600)); }
-    .chx-badge.hidden { display: none; }
-
-    /* 3 categories */
-    .chx-cats { background: #fff; border-top: 1px solid #f1f5f9; border-bottom: 1px solid #e8edf3; }
-    .dark .chx-cats { background: #111827; border-color: #1f2937; }
-    .chx-cats-in { position: relative; display: flex; align-items: center; }
-    .chx-track { position: relative; flex: 1; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
-    .chx-track::-webkit-scrollbar { display: none; }
-    .chx-cat { flex-shrink: 0; display: inline-flex; align-items: center; gap: .25rem; padding: .85rem .75rem; font-size: .88rem; font-weight: 600; color: #334155; white-space: nowrap; transition: color .15s; }
-    .chx-cat svg { opacity: .5; transition: transform .2s; }
-    .chx-cat:hover, .chx-cat.is-on { color: rgb(var(--brand-700)); }
-    .chx-cat:hover svg { transform: rotate(180deg); opacity: 1; }
-    .dark .chx-cat { color: #d1d5db; } .dark .chx-cat:hover, .dark .chx-cat.is-on { color: rgb(var(--brand-300)); }
-    .chx-cat--all { font-weight: 800; color: rgb(var(--brand-700)); }
-    .chx-cat.is-on { position: relative; }
-    .chx-cats:not(.chx-ready) .chx-cat.is-on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, rgb(var(--brand-500)), rgb(var(--brand-700))); }
-    .chx-uline { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, rgb(var(--brand-500)), rgb(var(--brand-700))); pointer-events: none;
-        transition: transform .32s cubic-bezier(.3, .9, .3, 1.05), width .32s cubic-bezier(.3, .9, .3, 1.05), opacity .2s; }
-    .chx-arrow { position: absolute; top: 50%; z-index: 2; width: 2.1rem; height: 2.1rem; margin-top: -1.05rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #334155; background: #fff;
-        box-shadow: 0 4px 12px -4px rgba(15, 23, 42, .3), 0 0 0 1px rgba(15, 23, 42, .06); transition: transform .15s; }
-    .chx-arrow:hover { transform: scale(1.08); color: rgb(var(--brand-700)); }
-    .chx-arrow--l { left: .25rem; } .chx-arrow--r { right: .25rem; }
-    .dark .chx-arrow { background: #1f2937; color: #e5e7eb; }
-    .chx-panel { position: fixed; z-index: 150; width: 17rem; margin-top: -1px; border-radius: 0 0 1rem 1rem; overflow: hidden; background: #fff; color: #374151; box-shadow: 0 28px 50px -20px rgba(15, 23, 42, .35), 0 0 0 1px rgba(15, 23, 42, .06); }
-    .dark .chx-panel { background: #111827; color: #d1d5db; }
-    .chx-panel-in { animation: chx-drop .18s cubic-bezier(.2, .9, .3, 1); }
-    @keyframes chx-drop { from { opacity: 0; transform: translateY(-6px); } }
-    /* nested category flyouts (.chx-submenu / .nav-submenu) live in resources/css/app.css,
-       not here — this partial's hover panel is rendered by BOTH header layouts (Clean and
-       the classic one in layouts/app.blade.php — see NavPanelController's doc comment), so
-       the shared CSS needs to load regardless of which one is active. */
-    @media (max-width: 1100px) { .chx-tabs a:nth-child(n+5) { display: none; } .chx-muted { display: none; } }
-    /* tablets: icons without their labels, fewer quick tabs */
-    @media (max-width: 1023px) {
-        .chx-main-in { gap: .6rem; }
-        .chx-act .chx-two, .chx-area .chx-two small { display: none; }
-        .chx-act { padding: .55rem; }
-        .chx-tabs a:nth-child(n+4), .chx-strip-end .chx-link:nth-child(2) { display: none; }
-        .chx-cat { padding: .8rem .6rem; font-size: .84rem; }
-    }
-    @media (max-width: 899px) {
-        .chx-cart b, .chx-main .chx-area .chx-two { display: none; }
-        .chx-cart { padding: .55rem .7rem; }
-    }
-    @media (prefers-reduced-motion: reduce) { .chx-bolt, .chx-live { animation: none; } .chx-uline { transition: none; } }
-</style>

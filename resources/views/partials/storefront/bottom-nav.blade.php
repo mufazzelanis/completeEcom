@@ -81,6 +81,49 @@
     $bnActive = array_search(true, $bnSlots, true);
     $bnActive = $bnActive === false ? -1 : $bnActive;
 @endphp
+<style>
+    .bn-dock { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; height: 3.85rem; border-radius: 1.4rem;
+        background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+        box-shadow: 0 12px 32px -12px rgba(15, 23, 42, .35), 0 2px 8px -2px rgba(15, 23, 42, .08), inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 0 1px rgba(15, 23, 42, .06); }
+    .dark .bn-dock { background: rgba(17, 24, 39, .82); box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+    /* the sliding highlight: one fifth wide, moved by --bn-active (and instantly on tap) */
+    .bn-pill { position: absolute; top: .4rem; bottom: .4rem; left: calc(var(--bn-active) * 20% + 1.5%); width: 17%; border-radius: 1rem;
+        background: linear-gradient(180deg, rgb(var(--brand-500, 249 115 22) / .16), rgb(var(--brand-500, 249 115 22) / .07)); box-shadow: inset 0 0 0 1px rgb(var(--brand-500, 249 115 22) / .18);
+        transition: left .38s cubic-bezier(.34, 1.4, .64, 1), opacity .2s; }
+    .bn-pill.is-off { opacity: 0; }
+    .bn-tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; height: 100%; color: #6b7280; -webkit-tap-highlight-color: transparent; }
+    .dark .bn-tab { color: #9ca3af; }
+    .bn-tab:active .bn-ico { transform: scale(.82); }
+    .bn-ico { position: relative; width: 1.45rem; height: 1.45rem; display: flex; align-items: center; justify-content: center; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+    .bn-ico svg { width: 100%; height: 100%; }
+    .bn-tab.is-on { color: rgb(var(--brand-600, 234 88 12)); }
+    .dark .bn-tab.is-on { color: rgb(var(--brand-400, 251 146 60)); }
+    .bn-tab.is-on .bn-ico { transform: translateY(-1px) scale(1.06); }
+    .bn-label { font-size: .64rem; font-weight: 600; line-height: 1; letter-spacing: .01em; }
+    .bn-tab.is-on .bn-label { font-weight: 800; }
+    .bn-badge { position: absolute; top: -.35rem; right: -.55rem; min-width: 1rem; height: 1rem; padding: 0 .2rem; border-radius: 999px; background: #ef4444; color: #fff; font-size: .56rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff; }
+    .dark .bn-badge { box-shadow: 0 0 0 2px #111827; }
+    .bn-avatar { width: 1.35rem; height: 1.35rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: .6rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, rgb(var(--brand-400)), rgb(var(--brand-600))); }
+    /* the cart orb */
+    .bn-cart { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .25rem; margin-top: -1.65rem; padding-bottom: .5rem; -webkit-tap-highlight-color: transparent; }
+    .bn-cart .bn-label { color: #4b5563; font-weight: 700; } .dark .bn-cart .bn-label { color: #d1d5db; }
+    .bn-cart .bn-label.is-on { color: rgb(var(--brand-600, 234 88 12)); }
+    .bn-orb { position: relative; width: 3.55rem; height: 3.55rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; background-image: var(--bn-cart);
+        box-shadow: 0 10px 22px -6px rgba(15, 23, 42, .45), 0 0 0 4px rgba(255, 255, 255, .95); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+    .dark .bn-orb { box-shadow: 0 10px 22px -6px rgba(0, 0, 0, .8), 0 0 0 4px rgba(17, 24, 39, .95); }
+    .bn-cart:active .bn-orb { transform: scale(.88); }
+    .bn-orb-icon { position: relative; z-index: 1; width: 1.5rem; height: 1.5rem; }
+    /* a spinning conic glow round the orb while there's something in the cart */
+    .bn-orb-ring { position: absolute; inset: -6px; border-radius: 999px; opacity: 0; transition: opacity .4s;
+        background: conic-gradient(from 0deg, transparent 0 55%, rgb(var(--brand-300) / .95) 70%, rgb(var(--brand-500) / .9) 85%, transparent 100%);
+        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); }
+    .bn-orb.has-items .bn-orb-ring { opacity: 1; animation: bnSpin 3.2s linear infinite; }
+    @keyframes bnSpin { to { transform: rotate(360deg); } }
+    .bn-count { position: absolute; z-index: 2; top: -.25rem; right: -.3rem; min-width: 1.3rem; height: 1.3rem; padding: 0 .25rem; border-radius: 999px; background: #fff; color: #dc2626; font-size: .68rem; font-weight: 900;
+        display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #ef4444, 0 4px 10px -2px rgba(239, 68, 68, .6); }
+    .bn-count.hidden { display: none; }
+    @media (prefers-reduced-motion: reduce) { .bn-orb.has-items .bn-orb-ring { animation: none; } .bn-pill { transition: none; } }
+</style>
 {{-- 2026-11 redesign: a floating glass "dock" a few px off the screen edges — the active tab
      gets a soft brand-coloured pill that slides to whichever tab is tapped (moved instantly on
      tap, so it never waits for the next page), and the centre cart is a glowing orb whose ring
@@ -133,49 +176,6 @@
         @endforeach
     </div>
 </nav>
-<style>
-    .bn-dock { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; height: 3.85rem; border-radius: 1.4rem;
-        background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
-        box-shadow: 0 12px 32px -12px rgba(15, 23, 42, .35), 0 2px 8px -2px rgba(15, 23, 42, .08), inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 0 1px rgba(15, 23, 42, .06); }
-    .dark .bn-dock { background: rgba(17, 24, 39, .82); box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .06); }
-    /* the sliding highlight: one fifth wide, moved by --bn-active (and instantly on tap) */
-    .bn-pill { position: absolute; top: .4rem; bottom: .4rem; left: calc(var(--bn-active) * 20% + 1.5%); width: 17%; border-radius: 1rem;
-        background: linear-gradient(180deg, rgb(var(--brand-500, 249 115 22) / .16), rgb(var(--brand-500, 249 115 22) / .07)); box-shadow: inset 0 0 0 1px rgb(var(--brand-500, 249 115 22) / .18);
-        transition: left .38s cubic-bezier(.34, 1.4, .64, 1), opacity .2s; }
-    .bn-pill.is-off { opacity: 0; }
-    .bn-tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; height: 100%; color: #6b7280; -webkit-tap-highlight-color: transparent; }
-    .dark .bn-tab { color: #9ca3af; }
-    .bn-tab:active .bn-ico { transform: scale(.82); }
-    .bn-ico { position: relative; width: 1.45rem; height: 1.45rem; display: flex; align-items: center; justify-content: center; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
-    .bn-ico svg { width: 100%; height: 100%; }
-    .bn-tab.is-on { color: rgb(var(--brand-600, 234 88 12)); }
-    .dark .bn-tab.is-on { color: rgb(var(--brand-400, 251 146 60)); }
-    .bn-tab.is-on .bn-ico { transform: translateY(-1px) scale(1.06); }
-    .bn-label { font-size: .64rem; font-weight: 600; line-height: 1; letter-spacing: .01em; }
-    .bn-tab.is-on .bn-label { font-weight: 800; }
-    .bn-badge { position: absolute; top: -.35rem; right: -.55rem; min-width: 1rem; height: 1rem; padding: 0 .2rem; border-radius: 999px; background: #ef4444; color: #fff; font-size: .56rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff; }
-    .dark .bn-badge { box-shadow: 0 0 0 2px #111827; }
-    .bn-avatar { width: 1.35rem; height: 1.35rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: .6rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, rgb(var(--brand-400)), rgb(var(--brand-600))); }
-    /* the cart orb */
-    .bn-cart { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .25rem; margin-top: -1.65rem; padding-bottom: .5rem; -webkit-tap-highlight-color: transparent; }
-    .bn-cart .bn-label { color: #4b5563; font-weight: 700; } .dark .bn-cart .bn-label { color: #d1d5db; }
-    .bn-cart .bn-label.is-on { color: rgb(var(--brand-600, 234 88 12)); }
-    .bn-orb { position: relative; width: 3.55rem; height: 3.55rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; background-image: var(--bn-cart);
-        box-shadow: 0 10px 22px -6px rgba(15, 23, 42, .45), 0 0 0 4px rgba(255, 255, 255, .95); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
-    .dark .bn-orb { box-shadow: 0 10px 22px -6px rgba(0, 0, 0, .8), 0 0 0 4px rgba(17, 24, 39, .95); }
-    .bn-cart:active .bn-orb { transform: scale(.88); }
-    .bn-orb-icon { position: relative; z-index: 1; width: 1.5rem; height: 1.5rem; }
-    /* a spinning conic glow round the orb while there's something in the cart */
-    .bn-orb-ring { position: absolute; inset: -6px; border-radius: 999px; opacity: 0; transition: opacity .4s;
-        background: conic-gradient(from 0deg, transparent 0 55%, rgb(var(--brand-300) / .95) 70%, rgb(var(--brand-500) / .9) 85%, transparent 100%);
-        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); }
-    .bn-orb.has-items .bn-orb-ring { opacity: 1; animation: bnSpin 3.2s linear infinite; }
-    @keyframes bnSpin { to { transform: rotate(360deg); } }
-    .bn-count { position: absolute; z-index: 2; top: -.25rem; right: -.3rem; min-width: 1.3rem; height: 1.3rem; padding: 0 .25rem; border-radius: 999px; background: #fff; color: #dc2626; font-size: .68rem; font-weight: 900;
-        display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #ef4444, 0 4px 10px -2px rgba(239, 68, 68, .6); }
-    .bn-count.hidden { display: none; }
-    @media (prefers-reduced-motion: reduce) { .bn-orb.has-items .bn-orb-ring { animation: none; } .bn-pill { transition: none; } }
-</style>
 <script>
     // move the highlight the moment a tab is tapped — the next page renders it in the same place
     (function () {

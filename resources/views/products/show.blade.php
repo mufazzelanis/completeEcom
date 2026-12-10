@@ -348,7 +348,8 @@
                         <li>🔒 <b>Sealed & in date</b> — leaves sealed, expiry date checked before shipping</li>
                     </ul>
                 </div>
-                <style>
+                @push('head-styles')
+                <style data-turbo-track="dynamic">
                     .pd-vo { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .55rem .3rem .4rem; border-radius: 999px; font-size: .78rem; font-weight: 800;
                         color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-200)); }
                     .pd-vo > svg:first-child { width: 1.1rem; height: 1.1rem; padding: .12rem; border-radius: 999px; color: #fff; background: rgb(var(--brand-600)); }
@@ -358,6 +359,7 @@
                     .dark .pd-vo { color: rgb(var(--brand-200)); background: rgb(var(--brand-950)); box-shadow: inset 0 0 0 1px rgb(var(--brand-800)); }
                     .dark .pd-vo-list { color: #cbd5e1; background: #0b1222; box-shadow: inset 0 0 0 1px #1e293b; }
                 </style>
+                @endpush
 
                 <!-- Rating -->
                 <div class="flex items-center space-x-2 mb-4">

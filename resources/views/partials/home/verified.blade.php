@@ -32,7 +32,8 @@
         </div>
     </div>
 </section>
-<style>
+@push('head-styles')
+<style data-turbo-track="dynamic">
     .vo-wrap { border-radius: 1rem; background: linear-gradient(135deg, rgb(var(--brand-50)), #fff 55%, rgb(var(--secondary-50, 255 241 242))); box-shadow: inset 0 0 0 1px rgb(var(--brand-100)); }
     @media (min-width: 768px) { .vo-wrap { border-radius: 0; } }
     .dark .vo-wrap { background: linear-gradient(135deg, rgb(var(--brand-950)), #111827 60%); box-shadow: inset 0 0 0 1px rgb(var(--brand-900)); }
@@ -54,3 +55,4 @@
     .dark .vo-title, .dark .vo-step h3 { color: #f3f4f6; } .dark .vo-step { background: rgba(17, 24, 39, .7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
     .dark .vo-bn, .dark .vo-step-bn { color: rgb(var(--brand-300)); } .dark .vo-step-en { color: #9ca3af; } .dark .vo-num { background: rgb(var(--brand-900)); color: rgb(var(--brand-200)); }
 </style>
+@endpush
