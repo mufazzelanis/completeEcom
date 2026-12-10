@@ -33,17 +33,17 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Parent Category</label>
+                    {{-- $parents already excludes this category and all of its own descendants
+                         (CategoryController::parentOptions) — picking one of those would wire
+                         the tree into a loop, so they're simply not offered. Everything else in
+                         the catalog is fair game, at any depth. --}}
                     <select name="parent_id" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <option value="">None (Top Level Category)</option>
                         @foreach($parents as $parent)
-                            <option value="{{ $parent->id }}" {{ old('parent_id', $category->parent_id) == $parent->id ? 'selected' : '' }}>{{ $parent->name }}</option>
+                            <option value="{{ $parent->id }}" {{ (int) old('parent_id', $category->parent_id) === $parent->id ? 'selected' : '' }}>{{ str_repeat('— ', $parent->depth) }}{{ $parent->name }}</option>
                         @endforeach
                     </select>
-                    @if($category->children_count ?? $category->children()->count())
-                    <p class="text-xs text-amber-600 mt-1">This category has its own subcategories — it can't be moved under another category until they're reassigned or removed (subcategories can't nest further).</p>
-                    @else
-                    <p class="text-xs text-gray-400 mt-1">Change this to move the category — e.g. turn it into a subcategory, or promote a subcategory back to top-level by selecting "None".</p>
-                    @endif
+                    <p class="text-xs text-gray-400 mt-1">Change this to move the category anywhere in the tree — e.g. turn it into a subcategory, nest it deeper, or promote it back to top-level by selecting "None".</p>
                     @error('parent_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 

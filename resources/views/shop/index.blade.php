@@ -82,8 +82,11 @@
     $crumbs = [['Home', route('home')]];
     if (isset($category)) {
         $crumbs[] = ['Shop', route('shop.index')];
-        if ($category->parent) $crumbs[] = [$category->parent->name, route('shop.category', $category->parent->slug)];
-        $crumbs[] = [$category->name, route('shop.category', $category->slug)];
+        // every ancestor, not just the immediate parent — categories can nest any number
+        // of levels deep now, and a 4th-level page's trail should show the whole branch
+        foreach ($category->ancestorsAndSelf() as $node) {
+            $crumbs[] = [$node->name, route('shop.category', $node->slug)];
+        }
     } else {
         $crumbs[] = ['Brands', route('brands.index')];
         $crumbs[] = [$currentBrand->name, route('shop.brand', $currentBrand)];
@@ -119,8 +122,14 @@
         <span>/</span>
         @if(isset($category))
             <a href="{{ route('shop.index') }}" class="hover:text-orange-700">Shop</a>
-            <span>/</span>
-            <span class="text-gray-900 font-medium">{{ $category->name }}</span>
+            @foreach($category->ancestorsAndSelf() as $node)
+                <span>/</span>
+                @if($node->id === $category->id)
+                    <span class="text-gray-900 font-medium">{{ $node->name }}</span>
+                @else
+                    <a href="{{ route('shop.category', $node->slug) }}" class="hover:text-orange-700">{{ $node->name }}</a>
+                @endif
+            @endforeach
         @elseif(isset($currentBrand))
             <a href="{{ route('brands.index') }}" class="hover:text-orange-700">Brands</a>
             <span>/</span>

@@ -33,10 +33,12 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Parent Category</label>
+                    {{-- Every existing category, indented to show its own depth — nest as many
+                         levels as you like (category → subcategory → sub-subcategory → ...). --}}
                     <select name="parent_id" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <option value="">None (Top Level)</option>
                         @foreach($parents as $parent)
-                            <option value="{{ $parent->id }}" {{ old('parent_id') == $parent->id ? 'selected' : '' }}>{{ $parent->name }}</option>
+                            <option value="{{ $parent->id }}" {{ (int) old('parent_id', $selectedParentId) === $parent->id ? 'selected' : '' }}>{{ str_repeat('— ', $parent->depth) }}{{ $parent->name }}</option>
                         @endforeach
                     </select>
                 </div>

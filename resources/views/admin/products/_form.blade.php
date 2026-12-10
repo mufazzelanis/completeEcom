@@ -627,24 +627,28 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-                    <select name="category_id" x-model="categoryId" @change="onCategoryChange()"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 @error('category_id') border-red-400 @enderror">
-                        <option value="">Select Category</option>
-                        @foreach($categoryTree as $cat)
-                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                        @endforeach
-                    </select>
+                    {{-- One select per depth, rendered as deep as the tree actually goes for the
+                         path chosen so far — pick "Baby Store", a "Baby's Food" level appears,
+                         pick that and a next level appears if it has its own children, and so
+                         on. Only the root and the deepest pick submit (category_id / subcategory_id
+                         below) — same two columns the rest of the app already reads everywhere
+                         else (search, feeds, sitemap, CSV import...), so nothing downstream had
+                         to change for a deeper tree to work. --}}
+                    <template x-for="level in categoryLevels" :key="level.depth">
+                        <div class="mb-2">
+                            <select :value="level.value" @change="setCategoryLevel(level.depth, $event.target.value)"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                :class="level.depth === 0 && !level.value ? 'border-red-400' : ''">
+                                <option value="" x-text="level.depth === 0 ? 'Select Category' : 'None — stop here'"></option>
+                                <template x-for="opt in level.options" :key="opt.id">
+                                    <option :value="opt.id" x-text="opt.name" :selected="opt.id === level.value"></option>
+                                </template>
+                            </select>
+                        </div>
+                    </template>
+                    <input type="hidden" name="category_id" :value="categoryId">
+                    <input type="hidden" name="subcategory_id" :value="subcategoryId">
                     <p id="error-category_id" class="text-red-500 text-xs mt-1 {{ $errors->has('category_id') ? '' : 'hidden' }}">{{ $errors->first('category_id') }}</p>
-                </div>
-                <div x-show="subcategories.length > 0" x-cloak>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Subcategory</label>
-                    <select name="subcategory_id" x-model="subcategoryId"
-                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="">None</option>
-                        <template x-for="s in subcategories" :key="s.id">
-                            <option :value="s.id" x-text="s.name"></option>
-                        </template>
-                    </select>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Sort Order</label>

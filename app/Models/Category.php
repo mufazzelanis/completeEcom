@@ -53,6 +53,51 @@ class Category extends Model
     }
 
     /**
+     * Root-to-self chain (inclusive) — unlimited depth, one query per level. Used for
+     * breadcrumbs and for building an indented "choose a parent" option list in admin.
+     */
+    public function ancestorsAndSelf(): \Illuminate\Support\Collection
+    {
+        $chain = collect([$this]);
+        $node = $this;
+        while ($node->parent) {
+            $node = $node->parent;
+            $chain->prepend($node);
+        }
+
+        return $chain;
+    }
+
+    /**
+     * This category's id plus every descendant's, at any depth, regardless of is_active —
+     * admin-only use (e.g. a parent picker must exclude a category's own descendants, active
+     * or not, or choosing one would wire the tree into a loop). Storefront browsing uses its
+     * own active-only version (ShopController::categoryAndDescendantIds()) instead.
+     */
+    public function allDescendantIds(): array
+    {
+        $ids = collect([$this->id]);
+        $frontier = $ids;
+        while ($frontier->isNotEmpty()) {
+            $frontier = static::whereIn('parent_id', $frontier)->whereNotIn('id', $ids)->pluck('id');
+            $ids = $ids->merge($frontier);
+        }
+
+        return $ids->all();
+    }
+
+    /** Walks parent_id to the top — the category this one is ultimately filed under. */
+    public function rootAncestor(): self
+    {
+        $node = $this;
+        while ($node->parent) {
+            $node = $node->parent;
+        }
+
+        return $node;
+    }
+
+    /**
      * Same dual-gate shape as Product::scopeActive() — is_active is the
      * admin show/hide toggle, approval_status is the separate vendor-proposal
      * gate, so an admin hiding an already-approved category can't be confused

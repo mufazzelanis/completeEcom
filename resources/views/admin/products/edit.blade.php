@@ -160,11 +160,34 @@
                 reader.readAsDataURL(file);
             },
             clearImage() { this.preview = null; $refs.mainImageInput.value = ''; },
+            {{-- Category picker: a chain of plain selects, one per depth, each showing the
+                 previous level's children — grows for as long as the chosen node has children,
+                 so it works whether the tree is 1 level deep or 5. allSubs is already a full
+                 parent_id → children map for EVERY category regardless of depth (not just
+                 top-level's own), so nothing server-side had to change for this to generalize. --}}
             allSubs: {{ Js::from($allSubcategories) }},
-            categoryId: '{{ old('category_id', $product->category_id) }}',
-            subcategoryId: '{{ old('subcategory_id', $product->subcategory_id) }}',
-            get subcategories() { return this.allSubs[this.categoryId] || [] },
-            onCategoryChange() { if (!this.subcategories.find(s => s.id == this.subcategoryId)) this.subcategoryId = ''; },
+            categoryTree: {{ Js::from($categoryTree->map(fn($c) => ['id' => $c->id, 'name' => $c->name])->values()) }},
+            categoryPath: {{ Js::from($categoryPath) }},
+            get categoryLevels() {
+                const levels = []; let options = this.categoryTree; let depth = 0;
+                while (options && options.length) {
+                    levels.push({ depth, options, value: this.categoryPath[depth] ?? '' });
+                    const chosen = this.categoryPath[depth];
+                    if (!chosen) break;
+                    options = this.allSubs[chosen] || [];
+                    depth++;
+                }
+                return levels;
+            },
+            setCategoryLevel(depth, value) {
+                this.categoryPath = this.categoryPath.slice(0, depth);
+                if (value) this.categoryPath.push(Number(value));
+            },
+            // category_id is always the chosen path's root; subcategory_id is however deep it
+            // goes (or empty for a top-level-only pick) — same two columns as before, just no
+            // longer assumed to be exactly 1 level apart.
+            get categoryId() { return this.categoryPath[0] ?? '' },
+            get subcategoryId() { return this.categoryPath.length > 1 ? this.categoryPath[this.categoryPath.length - 1] : '' },
             brandId: '{{ old('brand_id', $product->brand_id) }}',
             allBrands: {{ Js::from($brands) }},
             get brandName() { return this.allBrands.find(b => b.id == this.brandId)?.name || ''; },

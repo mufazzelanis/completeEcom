@@ -13,43 +13,82 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        // Paginated by TOP-LEVEL category (not raw row count) so a parent and all its
-        // children always land on the same page together, and both levels genuinely
-        // respect sort_order — the previous COALESCE(parent_id, id) grouping ordered
+        // One query for the whole tree (a few dozen rows in practice — a catalog's
+        // category list, not its products) rather than a fixed number of eager-loaded
+        // `with('children')` levels, which could only ever show as many levels deep as
+        // someone remembered to chain — unlimited nesting needs a walk, not a fixed shape.
+        $all = Category::withCount('products')->with('vendor:id,business_name')
+            ->orderBy('sort_order')->orderBy('name')->get();
+
+        // Paginated by TOP-LEVEL category (not raw row count) so a parent and its whole
+        // subtree always land on the same page together, and top-level ordering genuinely
+        // respects sort_order — the previous COALESCE(parent_id, id) grouping ordered
         // top-level rows by their own id underneath the hood (always unique, so
         // sort_order never got a chance to reorder them), which is why move up/down
         // visibly did nothing for any category that had subcategories.
-        $topLevel = Category::whereNull('parent_id')
-            ->withCount(['products', 'children'])
-            ->with([
-                'vendor:id,business_name',
-                'children' => fn ($q) => $q->withCount('products')->with('vendor:id,business_name')->orderBy('sort_order')->orderBy('name'),
-            ])
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->paginate(50);
+        $topLevel = $all->where('parent_id', null)->values();
+        $page = (int) request()->integer('page', 1);
+        $perPage = 50;
 
-        // Categories in this app only nest one level deep (no sub-subcategories), so
-        // every flattened child row simply gets children_count = 0 — no lazy-load risk.
-        // Each child's `parent` relation is set from the already-loaded $parent instead
-        // of letting the view's `$category->parent` access trigger a lazy query per row.
-        $categories = $topLevel->getCollection()->flatMap(function ($parent) {
-            $parent->children->each(function ($child) use ($parent) {
-                $child->children_count = 0;
-                $child->setRelation('parent', $parent);
-            });
-            return collect([$parent])->merge($parent->children);
-        });
+        $categories = $this->flattenTree($all, $topLevel->forPage($page, $perPage)->all());
 
-        $topLevel->setCollection($categories);
-
-        return view('admin.categories.index', ['categories' => $topLevel]);
+        return view('admin.categories.index', [
+            'categories' => new \Illuminate\Pagination\LengthAwarePaginator(
+                $categories, $topLevel->count(), $perPage, $page,
+                ['path' => request()->url(), 'query' => request()->query()]
+            ),
+        ]);
     }
 
-    public function create()
+    /**
+     * Depth-first flatten of $roots and all their descendants (any depth), each annotated
+     * with ->depth (for indentation) and a real ->children_count — vs. the old fixed
+     * 2-level version, which simply hardcoded every child's children_count to 0 since a
+     * subcategory could never itself have children back when nesting stopped at one level.
+     */
+    private function flattenTree(\Illuminate\Support\Collection $all, array $roots, int $depth = 0): \Illuminate\Support\Collection
     {
-        $parents = Category::whereNull('parent_id')->get();
-        return view('admin.categories.create', compact('parents'));
+        $byParent = $all->groupBy('parent_id');
+        $rows = collect();
+        $walk = function ($nodes, $depth, $parent) use (&$walk, $byParent, &$rows) {
+            foreach ($nodes as $node) {
+                $node->depth = $depth;
+                $node->children_count = ($byParent->get($node->id) ?? collect())->count();
+                if ($parent) {
+                    $node->setRelation('parent', $parent);
+                }
+                $rows->push($node);
+                $walk(($byParent->get($node->id) ?? collect())->sortBy([['sort_order', 'asc'], ['name', 'asc']]), $depth + 1, $node);
+            }
+        };
+        $walk(collect($roots), $depth, null);
+
+        return $rows;
+    }
+
+    /**
+     * Indented, depth-ordered option list for a "choose a parent" <select> — every category
+     * in the tree (inactive ones too — an admin building out structure ahead of launch can
+     * still file things under a category it hasn't flipped on yet), each prefixed to show
+     * how deep it already sits. $exclude (when editing) drops that category and all of its
+     * own descendants: picking one of those as the new parent would wire the tree into a loop.
+     */
+    private function parentOptions(?Category $exclude = null): \Illuminate\Support\Collection
+    {
+        $all = Category::orderBy('sort_order')->orderBy('name')->get();
+        if ($exclude) {
+            $excludeIds = $exclude->allDescendantIds();
+            $all = $all->reject(fn ($c) => in_array($c->id, $excludeIds, true))->values();
+        }
+
+        return $this->flattenTree($all, $all->where('parent_id', null)->values()->all());
+    }
+
+    public function create(Request $request)
+    {
+        $parents = $this->parentOptions();
+        $selectedParentId = $request->integer('parent_id') ?: null;
+        return view('admin.categories.create', compact('parents', 'selectedParentId'));
     }
 
     public function store(Request $request)
@@ -87,26 +126,22 @@ class CategoryController extends Controller
 
     public function edit(Category $category)
     {
-        $parents = Category::whereNull('parent_id')->where('id', '!=', $category->id)->get();
+        $parents = $this->parentOptions($category);
         return view('admin.categories.edit', compact('category', 'parents'));
     }
 
     public function update(Request $request, Category $category)
     {
+        // Picking the category itself or any of its own descendants as its new parent
+        // would wire the tree into a loop — unlimited depth means that's no longer only
+        // "itself" to rule out, but the whole branch underneath it too.
         $request->validate([
             'name'  => 'required|string|max:255|unique:categories,name,' . $category->id,
             'slug'  => 'nullable|string|unique:categories,slug,' . $category->id,
             'image' => 'nullable|image|max:2048',
             'og_image' => 'nullable|image|max:2048',
-            'parent_id' => ['nullable', 'exists:categories,id', Rule::notIn([$category->id])],
+            'parent_id' => ['nullable', 'exists:categories,id', Rule::notIn($category->allDescendantIds())],
         ]);
-
-        // Categories only nest one level deep — a category that already has its own
-        // subcategories can't itself become someone else's subcategory (that would
-        // silently turn its children into orphaned sub-subcategories).
-        if ($request->filled('parent_id') && $category->children()->exists()) {
-            return back()->withInput()->with('error', 'This category has its own subcategories — reassign or remove them first before moving it under another category.');
-        }
 
         $data = $request->only([
             'name', 'slug', 'description', 'parent_id', 'sort_order',

@@ -43,12 +43,6 @@ class SubcategoryController extends Controller
             'image'     => 'nullable|image|max:2048',
         ]);
 
-        // Ensure parent is actually a top-level category
-        $parent = Category::findOrFail($request->parent_id);
-        if ($parent->parent_id !== null) {
-            return back()->withErrors(['parent_id' => 'Cannot nest subcategories more than one level.'])->withInput();
-        }
-
         $slug = Str::slug($request->name);
         // Make slug unique
         $count = 0;

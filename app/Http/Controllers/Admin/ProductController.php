@@ -223,6 +223,7 @@ class ProductController extends Controller
     {
         $categoryTree     = $this->categoryTree();
         $allSubcategories = $this->allSubcategoriesJson();
+        $categoryPath     = $this->categoryPathIds(old('subcategory_id') ?: null, old('category_id') ?: null);
         $brands           = Brand::where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $allTags          = Tag::orderBy('name')->get(['id', 'name']);
         $attributeNames   = Attribute::where('is_active', true)->orderBy('sort_order')->orderBy('name')->pluck('name');
@@ -231,7 +232,7 @@ class ProductController extends Controller
         // column is supposed to mirror — there's no "which color/size" UI here.
 
         return view('admin.products.create', compact(
-            'categoryTree', 'allSubcategories', 'brands', 'allTags', 'attributeNames'
+            'categoryTree', 'allSubcategories', 'categoryPath', 'brands', 'allTags', 'attributeNames'
         ));
     }
 
@@ -350,6 +351,7 @@ class ProductController extends Controller
     {
         $categoryTree     = $this->categoryTree();
         $allSubcategories = $this->allSubcategoriesJson();
+        $categoryPath     = $this->categoryPathIds(old('subcategory_id', $product->subcategory_id) ?: null, old('category_id', $product->category_id) ?: null);
         $brands           = Brand::where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $allTags          = Tag::orderBy('name')->get(['id', 'name']);
         $attributeNames   = Attribute::where('is_active', true)->orderBy('sort_order')->orderBy('name')->pluck('name');
@@ -358,7 +360,7 @@ class ProductController extends Controller
         $variantMatrix = $this->variantMatrixJsData($product);
 
         return view('admin.products.edit', compact(
-            'product', 'categoryTree', 'allSubcategories', 'brands',
+            'product', 'categoryTree', 'allSubcategories', 'categoryPath', 'brands',
             'allTags', 'attributeNames', 'variantMatrix'
         ));
     }
@@ -632,7 +634,11 @@ class ProductController extends Controller
         }
         if (array_key_exists('subcategory_id', $v) && $v['subcategory_id']) {
             $parent = $v['category_id'] ?? $product->category_id;
-            if ((int) Category::whereKey($v['subcategory_id'])->value('parent_id') !== (int) $parent) {
+            // subcategory_id can now be several levels below category_id (unlimited nesting),
+            // not just its direct child — what must hold is that walking all the way up from
+            // the chosen sub-category lands back on the chosen top-level category.
+            $sub = Category::find($v['subcategory_id']);
+            if (!$sub || $sub->rootAncestor()->id !== (int) $parent) {
                 throw ValidationException::withMessages(['subcategory_id' => 'That sub-category belongs to a different category.']);
             }
         }
@@ -681,8 +687,11 @@ class ProductController extends Controller
         // A sub-category picked here files the product under its parent + that sub-category.
         if ($validated['bulk_action'] === 'set_category') {
             $cat = Category::find($validated['category_id']);
+            // Whatever depth was picked, products.category_id always holds the top of that
+            // branch and subcategory_id the specific node chosen (null when it's top-level
+            // itself) — same root-ancestor convention the product form's own chain uses.
             $fields = $cat->parent_id
-                ? ['category_id' => $cat->parent_id, 'subcategory_id' => $cat->id]
+                ? ['category_id' => $cat->rootAncestor()->id, 'subcategory_id' => $cat->id]
                 : ['category_id' => $cat->id, 'subcategory_id' => null];
             $query->get()->each(fn ($p) => $p->forceFill($fields)->save());
             $label = $cat->name;
@@ -824,6 +833,29 @@ class ProductController extends Controller
             ->groupBy('parent_id')
             ->map(fn($g) => $g->values()->toArray())
             ->toArray();
+    }
+
+    /**
+     * The form's category picker is a chain of dropdowns, one per depth, that keeps growing
+     * as long as the previous choice has children (see admin/products/_form.blade.php) — it
+     * needs the CURRENT full root-to-leaf chain to pre-select on page load (editing a product,
+     * or redisplaying after a validation error), not just the two stored ids. $leafId is
+     * whichever end of the chosen path products.subcategory_id holds (any depth); $rootId is
+     * category_id, used only when there's no subcategory_id at all (a top-level-only pick).
+     */
+    private function categoryPathIds(?int $leafId, ?int $rootId): array
+    {
+        if ($leafId) {
+            $chain = [];
+            $node = Category::find($leafId);
+            while ($node) {
+                array_unshift($chain, $node->id);
+                $node = $node->parent;
+            }
+            return $chain;
+        }
+
+        return $rootId ? [$rootId] : [];
     }
 
     private function uniqueSlug(string $slug, ?int $exceptId = null): string
