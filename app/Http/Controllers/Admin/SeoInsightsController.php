@@ -107,7 +107,7 @@ class SeoInsightsController extends Controller
         $desc = mb_strtolower(strip_tags((string) $p->description . ' ' . $p->short_description));
         $words = count(preg_split('/\s+/u', trim(strip_tags((string) $p->description)), -1, PREG_SPLIT_NO_EMPTY));
         $has = function (string $haystack, string $q) {
-            $need = array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($q)), fn ($w) => mb_strlen($w) > 2 && ! in_array($w, self::WEAK, true));
+            $need = array_filter(preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($q)), fn ($w) => mb_strlen($w) > 2 && ! in_array($w, self::WEAK, true));
             return $need && collect($need)->every(fn ($w) => str_contains($haystack, $w));
         };
 

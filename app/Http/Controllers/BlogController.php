@@ -88,7 +88,7 @@ class BlogController extends Controller
 
         // title words worth matching on (no filler words, no short ones)
         $stop = ['best', 'guide', 'how', 'what', 'why', 'which', 'with', 'your', 'for', 'and', 'the', 'price', 'bangladesh', 'top', 'review', 'reviews', 'tips', 'benefits', 'use', 'uses', 'buy', 'online', 'original', 'from', 'that', 'this', 'into', 'about'];
-        $words = collect(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($post->title)))
+        $words = collect(preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($post->title)))
             ->filter(fn ($w) => mb_strlen($w) >= 4 && !in_array($w, $stop, true))->unique()->take(6)->values();
         if ($words->isEmpty()) {
             return $linked;

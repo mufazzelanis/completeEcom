@@ -416,7 +416,7 @@ class Product extends Model
     public static function searchWords(string $term): array
     {
         $term = str_replace(['’', "'", '`', '‘'], '', mb_strtolower(normalize_digits($term)));
-        $words = preg_split('/[^\p{L}\p{N}.]+/u', $term, -1, PREG_SPLIT_NO_EMPTY);
+        $words = preg_split('/[^\p{L}\p{M}\p{N}.]+/u', $term, -1, PREG_SPLIT_NO_EMPTY);
         $words = array_values(array_unique(array_filter($words, fn ($w) => mb_strlen(trim($w, '.')) >= 2 || ctype_digit($w))));
 
         // Capped — scopeSearch()/scopeOrderByRelevance() build one LIKE + one correlated
@@ -446,6 +446,8 @@ class Product extends Model
                 $variants[] = str_replace($us, $uk, $word);
             }
         }
+        // a Bangla word also matches its English name ("সানস্ক্রিন" → sunscreen) — see BanglaSearch
+        array_push($variants, ...\App\Support\BanglaSearch::english($word));
         $sql = [];
         $bindings = [];
         foreach (array_unique($variants) as $v) {

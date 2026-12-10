@@ -147,4 +147,19 @@ class LandingThemeTest extends TestCase
         $this->assertSame('#ffffff', LandingThemes::readableOn('#0e7490'));
         $this->assertSame('#14110a', LandingThemes::readableOn('#facc15'));
     }
+    /** An outside thank-you page can only be reached by a real form post — Turbo's fetch would leave the buyer stuck. */
+    public function test_an_outside_thank_you_page_turns_turbo_off_on_the_order_form(): void
+    {
+        foreach (['classic', '' . collect(\App\Support\LandingThemes::keys())->first(fn ($k) => $k !== 'classic')] as $theme) {
+            LandingPage::query()->delete();
+            Product::query()->delete();
+            Category::query()->delete();
+            $this->page($theme);
+            $this->get('/biotin-offer')->assertOk()->assertDontSee('data-turbo="false" class', false);
+
+            LandingPage::query()->update(['thank_you_redirect_url' => 'https://example.org/thanks']);
+            $html = $this->get('/biotin-offer')->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('~<form action="[^"]*/biotin-offer"[^>]*data-turbo="false"~', $html, $theme);
+        }
+    }
 }

@@ -726,7 +726,7 @@
             {{-- sending: one tap only — the button locks and shows progress the moment the order is
                  sent, so a slow mobile connection can't turn an impatient second tap into a
                  duplicate order (the server also de-duplicates, see LandingPageController). --}}
-            <form action="{{ route('landing.order', $landingPage) }}" method="POST" class="space-y-4"
+            <form action="{{ route('landing.order', $landingPage) }}" method="POST" @if($landingPage->thank_you_redirect_url) data-turbo="false" @endif class="space-y-4"
                 x-data="{ sending: false }" @pageshow.window="sending = false" @submit="if (sending) { $event.preventDefault(); return; } sending = true">
                 @csrf
                 {{-- Ties the eventual order back to its full funnel (scroll depth, which CTA

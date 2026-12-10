@@ -98,7 +98,7 @@
                 <script>document.addEventListener('DOMContentLoaded', () => document.getElementById('order-form')?.scrollIntoView({ block: 'start' }));</script>
                 @endif
 
-                <form action="{{ route('landing.order', $lp) }}" method="POST"
+                <form action="{{ route('landing.order', $lp) }}" method="POST" @if($lp->thank_you_redirect_url) data-turbo="false" @endif
                     x-data="{ sending: false }" @pageshow.window="sending = false" @submit="if (sending) { $event.preventDefault(); return; } sending = true">
                     @csrf
                     <input type="hidden" name="_visit_key" value="{{ $visitKey ?? '' }}">
