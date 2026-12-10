@@ -12,7 +12,7 @@
    class="fs-card group relative flex flex-col bg-white rounded-2xl ring-1 ring-gray-100 dark:ring-gray-800 overflow-hidden {{ ($wide ?? false) ? 'w-full' : 'w-[9.5rem] sm:w-44 flex-shrink-0' }}">
     <div class="relative bg-gray-50 aspect-square overflow-hidden">
         @if($product->image)
-            <img src="{{ image_thumb($product->image, 400) }}" width="400" height="400" alt="{{ $product->name }}" loading="lazy" decoding="async"
+            <img src="{{ image_thumb($product->image, 300) }}" srcset="{{ image_thumb($product->image, 200) }} 200w, {{ image_thumb($product->image, 300) }} 300w, {{ image_thumb($product->image, 400) }} 400w" sizes="{{ ($wide ?? false) ? '(min-width: 1024px) 220px, 45vw' : '(min-width: 640px) 176px, 152px' }}" width="400" height="400" alt="{{ $product->name }}" loading="lazy" decoding="async"
                  class="absolute inset-0 w-full h-full p-3 object-contain text-[0px] transition-transform duration-500 group-hover:scale-105 {{ $soldOut ? 'grayscale opacity-60' : '' }}">
         @else
             <div class="w-full h-full flex items-center justify-center">

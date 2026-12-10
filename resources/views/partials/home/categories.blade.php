@@ -24,7 +24,7 @@
                 <h2 id="hk-title" class="text-lg md:text-2xl font-extrabold text-gray-900 dark:text-gray-100">{{ $hkTitle }}</h2>
                 @if($hkSub)<p class="hk-bn">{{ $hkSub }}</p>@endif
             </div>
-            <a href="{{ route('categories.index') }}" class="hk-all-link">
+            <a href="{{ route('categories.index') }}" class="hk-all-link" aria-label="View all categories">
                 View all
                 <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
             </a>
@@ -36,7 +36,7 @@
                     <a href="{{ route('shop.category', $c['slug']) }}" class="hk-item hk-card" style="--c: {{ $c['color'] }}; --i: {{ $i }}">
                         <span class="hk-media">
                             <span class="hk-emoji" aria-hidden="true">{{ $c['icon'] }}</span>
-                            @if($c['image'])<img src="{{ image_thumb($c['image'], 400) }}" alt="" width="400" height="320" loading="lazy" decoding="async" onerror="this.remove()">@endif
+                            @if($c['image'])<img src="{{ image_thumb($c['image'], 400) }}" srcset="{{ image_thumb($c['image'], 300) }} 300w, {{ image_thumb($c['image'], 400) }} 400w" sizes="(min-width: 1024px) 220px, 45vw" alt="" width="400" height="320" loading="lazy" decoding="async" onerror="this.remove()">@endif
                             <span class="hk-go" aria-hidden="true"><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg></span>
                         </span>
                         <span class="hk-body">
@@ -66,7 +66,7 @@
                 @foreach($hkList as $i => $c)
                     <a href="{{ route('shop.category', $c['slug']) }}" class="hk-item hb-tile {{ $i === 0 ? 'hb-tile--hero' : '' }}" style="--c: {{ $c['color'] }}; --i: {{ $i }}">
                         <span class="hb-emoji" aria-hidden="true">{{ $c['icon'] }}</span>
-                        @if($c['image'])<img src="{{ image_thumb($c['image'], $i === 0 ? 800 : 400) }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">@endif
+                        @if($c['image'])<img src="{{ image_thumb($c['image'], $i === 0 ? 800 : 400) }}" srcset="{{ image_thumb($c['image'], 300) }} 300w, {{ image_thumb($c['image'], 400) }} 400w, {{ image_thumb($c['image'], 800) }} 800w" sizes="{{ $i === 0 ? '(min-width: 1024px) 480px, (min-width: 640px) 50vw, 100vw' : '(min-width: 1024px) 240px, 50vw' }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">@endif
                         <span class="hb-shade" aria-hidden="true"></span>
                         <span class="hb-text">
                             @if($hkCount && $c['total'] > 0)<small class="hb-count">{{ $hkItems($c['total']) }}</small>@endif
@@ -128,7 +128,7 @@
     .hk-bn { font-size: .8rem; color: #6b7280; margin-top: .15rem; }
     .dark .hk-bn { color: #9ca3af; }
     .hk-all-link { flex-shrink: 0; display: inline-flex; align-items: center; gap: .25rem; padding: .4rem .8rem; border-radius: 999px; font-size: .78rem; font-weight: 700;
-        color: rgb(var(--brand-600)); background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-200)); transition: background .15s, gap .15s; }
+        color: rgb(var(--brand-800)); background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-200)); transition: background .15s, gap .15s; }
     .hk-all-link:hover { background: rgb(var(--brand-100)); gap: .45rem; }
     .dark .hk-all-link { color: rgb(var(--brand-300)); background: rgb(var(--brand-600) / .15); box-shadow: inset 0 0 0 1px rgb(var(--brand-400) / .3); }
     .hk a:focus-visible { outline: 2px solid rgb(var(--brand-600)); outline-offset: 2px; }
@@ -269,9 +269,15 @@
     // already on screen when the page opens is left as it is (no hide-then-show flicker)
     var sec = document.currentScript && document.currentScript.previousElementSibling && document.currentScript.previousElementSibling.previousElementSibling;
     if (!sec || !sec.hasAttribute('data-hk-anim') || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var r = sec.getBoundingClientRect();
-    if (r.top < innerHeight && r.bottom > 0) return;
-    sec.classList.add('hk-anim');
+    // "is it on screen already?" is asked through an observer rather than getBoundingClientRect(),
+    // which would force the browser to lay out the half-parsed page right here (a forced reflow).
+    // Hiding the cards only once that answer is "no" means nothing visible ever flickers.
+    var check = new IntersectionObserver(function (e) {
+        check.disconnect();
+        if (e[0].isIntersecting) return;
+        sec.classList.add('hk-anim');
+        io.observe(sec);
+    });
     var io = new IntersectionObserver(function (e) {
         if (!e[0].isIntersecting) return;
         sec.classList.add('hk-in');
@@ -279,6 +285,6 @@
         // after the entrance, hover effects respond at once (no leftover per-card delay)
         setTimeout(function () { sec.classList.add('hk-done'); }, 1400);
     }, { rootMargin: '0px 0px -12% 0px' });
-    io.observe(sec);
+    check.observe(sec);
 })();
 </script>

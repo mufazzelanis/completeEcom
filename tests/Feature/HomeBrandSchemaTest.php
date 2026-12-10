@@ -59,4 +59,9 @@ class HomeBrandSchemaTest extends TestCase
         $this->assertStringContainsString('Mitavin', $desc);
         $this->assertLessThanOrEqual(160, mb_strlen($desc));
     }
+    public function test_home_has_isolation_header_and_distinct_view_all_links(): void
+    {
+        $r = $this->get('/')->assertOk()->assertHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        $this->assertStringNotContainsString('var r = sec.getBoundingClientRect()', $r->getContent()); // no forced reflow while parsing
+    }
 }

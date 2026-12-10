@@ -428,7 +428,7 @@
                         <span class="text-[11px] font-semibold hidden sm:block">{{ $fsUpcoming ? 'Starts in' : 'Ends in' }}</span>
                         @include('partials.flash-countdown', ['target' => $fsUpcoming ? $flashSale->starts_at : $flashSale->ends_at, 'size' => 'sm'])
                     </div>
-                    <a href="{{ $flashSale->url }}" class="group hidden sm:inline-flex items-center gap-1 rounded-full bg-white text-gray-900 px-3.5 py-1.5 text-xs font-bold shadow-sm hover:shadow transition">
+                    <a href="{{ $flashSale->url }}" aria-label="View all flash sale deals" class="group hidden sm:inline-flex items-center gap-1 rounded-full bg-white text-gray-900 px-3.5 py-1.5 text-xs font-bold shadow-sm hover:shadow transition">
                         View all
                         <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                     </a>

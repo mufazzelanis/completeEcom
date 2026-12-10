@@ -272,8 +272,8 @@
     .chx-act--icon:hover { color: rgb(var(--accent-500)); }
     .chx-avatar { width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, rgb(var(--brand-500)), rgb(var(--secondary-500))); }
     .chx-name { max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; }
-    .chx-cart { margin-left: .2rem; padding: .45rem .85rem .45rem .7rem; color: #fff !important; background: rgb(var(--brand-600)); box-shadow: 0 8px 18px -10px rgb(var(--brand-600)); }
-    .chx-cart:hover { background: rgb(var(--brand-700)) !important; transform: translateY(-1px); }
+    .chx-cart { margin-left: .2rem; padding: .45rem .85rem .45rem .7rem; color: #fff !important; background: rgb(var(--brand-700)); box-shadow: 0 8px 18px -10px rgb(var(--brand-600)); }
+    .chx-cart:hover { background: rgb(var(--brand-800)) !important; transform: translateY(-1px); }
     .chx-cart b { font-size: .86rem; font-weight: 800; }
     .chx-badge { position: absolute; top: -.45rem; right: -.55rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; border-radius: 999px; display: flex; align-items: center; justify-content: center;
         font-size: .62rem; font-weight: 800; color: #fff; background: rgb(var(--secondary-500)); box-shadow: 0 0 0 2px rgb(var(--brand-600)); }

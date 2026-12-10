@@ -48,7 +48,7 @@
     .hc-ico { width: 2.4rem; height: 2.4rem; flex-shrink: 0; border-radius: .75rem; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; background: #fff; box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--c) 45%, transparent); }
     .hc-txt { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
     .hc-txt b { font-size: .84rem; font-weight: 800; color: #0f172a; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .hc-txt small { font-size: .74rem; color: #64748b; margin-top: .1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hc-txt small { font-size: .74rem; color: #475569; margin-top: .1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dark .hc-card { background: color-mix(in srgb, var(--c) 12%, #111827); }
     .dark .hc-ico { background: #1f2937; } .dark .hc-txt b { color: #f3f4f6; } .dark .hc-txt small, .dark .hc-bn { color: #9ca3af; }
 </style>

@@ -107,8 +107,19 @@ class SecurityHeaders
             "frame-ancestors 'self'",
         ]));
 
-        if (setting('force_https', '0') === '1' && !app()->environment('local', 'testing')) {
-            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        // Keeps this tab's window separate from pages it opens/was opened by (blocks tab-nabbing),
+        // while popups we open ourselves (Facebook/Google sign-in, share windows) still work.
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+
+        // HSTS: browsers stop trying plain http. Sent whenever the site is already being served
+        // over HTTPS (it always is behind Cloudflare), not only when "Force HTTPS" is ticked —
+        // subdomains are only included when the admin has opted in with that setting.
+        if (! app()->environment('local', 'testing')) {
+            if (setting('force_https', '0') === '1') {
+                $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            } elseif ($request->isSecure()) {
+                $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
+            }
         }
 
         return $response;

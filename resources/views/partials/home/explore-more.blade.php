@@ -23,9 +23,9 @@
     .dark .xm-wrap { background: #111827; }
     .xm-list { display: flex; flex-wrap: wrap; gap: .5rem; }
     .xm-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem .6rem .55rem .9rem; border-radius: 999px; font-size: .85rem; font-weight: 700; text-decoration: none;
-        color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-200)); transition: background .15s, transform .15s; }
+        color: rgb(var(--brand-800)); background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-200)); transition: background .15s, transform .15s; }
     .xm-chip:hover { background: rgb(var(--brand-100)); transform: translateY(-1px); }
-    .xm-chip small { font-size: .7rem; font-weight: 700; color: rgb(var(--brand-600)); background: #fff; padding: 0 .4rem; border-radius: 999px; }
+    .xm-chip small { font-size: .7rem; font-weight: 700; color: rgb(var(--brand-800)); background: #fff; padding: 0 .4rem; border-radius: 999px; }
     .xm-chip svg { width: 1rem; height: 1rem; opacity: .7; }
     .dark .xm-chip { color: rgb(var(--brand-200)); background: rgb(var(--brand-950)); box-shadow: inset 0 0 0 1px rgb(var(--brand-800)); }
     .dark .xm-chip small { background: rgb(var(--brand-900)); color: rgb(var(--brand-200)); }
