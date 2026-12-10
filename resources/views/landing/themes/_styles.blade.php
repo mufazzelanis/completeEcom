@@ -251,10 +251,10 @@ select.lt-input{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns=%27htt
 .lt-social svg{width:18px;height:18px}
 
 /* scroll reveal (resources/js/scroll-reveal.js adds .is-visible) */
-.lt .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
-.lt .reveal.is-visible{opacity:1;transform:none}
-.lt .reveal-group>*{opacity:0;transform:translateY(18px);transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
-.lt .reveal-group.is-visible>*{opacity:1;transform:none}
+.lt .reveal{transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+html.sr-on .lt .reveal:not(.is-visible){opacity:0;transform:translateY(22px);transition:none}
+.lt .reveal-group>*{transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+html.sr-on .lt .reveal-group:not(.is-visible)>*{opacity:0;transform:translateY(18px);transition:none}
 .lt .reveal-group.is-visible>*:nth-child(2){transition-delay:.06s}.lt .reveal-group.is-visible>*:nth-child(3){transition-delay:.12s}.lt .reveal-group.is-visible>*:nth-child(4){transition-delay:.18s}
 .lt .reveal-group.is-visible>*:nth-child(5){transition-delay:.24s}.lt .reveal-group.is-visible>*:nth-child(n+6){transition-delay:.3s}
 .lt-enter{animation:lt-in .8s cubic-bezier(.22,1,.36,1) both}

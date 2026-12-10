@@ -149,10 +149,12 @@
 
 {{-- 3 ── categories --}}
 <div class="chx-cats" x-data="{
-        at: 'start', open: null, top: 0, left: 0, html: {}, ux: 0, uw: 0, ushow: false, home: null, t: null,
+        at: 'start', open: null, top: 0, left: 0, html: {}, ux: 0, uw: 0, ushow: false, home: null, t: null, ready: false,
         leave() { clearTimeout(this.t); this.t = setTimeout(() => { this.open = null; this.unmark(); }, 140); },
         stay() { clearTimeout(this.t); },
-        init() { this.$nextTick(() => { this.edges(); const on = this.$refs.track.querySelector('.is-on'); if (on) this.mark(on, true); }); },
+        // the first underline placement lands without sliding in, exactly where the server-drawn
+        // .is-on::after underline already is, which it then replaces (.chx-ready)
+        init() { this.$nextTick(() => { const u = this.$refs.uline; u.style.transition = 'none'; this.edges(); const on = this.$refs.track.querySelector('.is-on'); if (on) this.mark(on, true); requestAnimationFrame(() => requestAnimationFrame(() => { u.style.transition = ''; this.ready = true; })); }); },
         edges() { const t = this.$refs.track; if (!t) return; this.at = t.scrollLeft < 4 ? 'start' : (t.scrollLeft + t.clientWidth >= t.scrollWidth - 4 ? 'end' : 'mid'); if (t.scrollWidth <= t.clientWidth + 4) this.at = 'none'; },
         go(d) { this.$refs.track.scrollBy({ left: d * this.$refs.track.clientWidth * .7, behavior: 'smooth' }); },
         // A mostly-vertical wheel gesture (an ordinary mouse wheel — trackpads send real deltaX
@@ -172,7 +174,7 @@
             this.open = slug;
             if (url && this.html[slug] === undefined) { this.html[slug] = ''; try { const res = await fetch(url); this.html[slug] = res.ok ? await res.text() : null; } catch (e) { this.html[slug] = null; } }
         },
-     }" @mouseleave="leave()" @mouseenter="stay()"
+     }" :class="ready && 'chx-ready'" @mouseleave="leave()" @mouseenter="stay()"
      {{-- top/left above are getBoundingClientRect() coordinates taken once, at the moment of
           hover — correct for a `position:fixed` panel as long as the page doesn't move after
           that. A real page scroll doesn't (and shouldn't) make that panel glide along with the
@@ -188,7 +190,7 @@
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <nav class="chx-track" x-ref="track" @scroll.passive="edges(); open = null" @wheel="wheel($event)" aria-label="Categories">
-            <span class="chx-uline" aria-hidden="true" :style="`transform: translateX(${ux}px); width: ${uw}px; opacity: ${ushow ? 1 : 0}`"></span>
+            <span class="chx-uline" x-ref="uline" aria-hidden="true" :style="`transform: translateX(${ux}px); width: ${uw}px; opacity: ${ushow ? 1 : 0}`"></span>
             @foreach($navCategories as $navCat)
                 @php $on = request()->is('shop/category/' . $navCat->slug); @endphp
                 <a href="{{ route('shop.category', $navCat->slug) }}" @class(['chx-cat', 'is-on' => $on])
@@ -199,7 +201,9 @@
             @endforeach
             <a href="{{ route('shop.index') }}" class="chx-cat chx-cat--all" @mouseenter="enter($el, 'all', null)">{{ t('header.all_products', 'All Products', [], 'header') }} →</a>
         </nav>
-        <button type="button" class="chx-arrow chx-arrow--r" @click="go(1)" x-show="at === 'start' || at === 'mid'" x-cloak aria-label="Scroll categories right">
+        {{-- no x-cloak: at starts as 'start', so the arrow is on screen from the first paint
+             instead of popping in once Alpine boots (it hides then only if nothing overflows) --}}
+        <button type="button" class="chx-arrow chx-arrow--r" @click="go(1)" x-show="at === 'start' || at === 'mid'" aria-label="Scroll categories right">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
         </button>
     </div>
@@ -310,6 +314,8 @@
     .chx-cat:hover svg { transform: rotate(180deg); opacity: 1; }
     .dark .chx-cat { color: #d1d5db; } .dark .chx-cat:hover, .dark .chx-cat.is-on { color: rgb(var(--brand-300)); }
     .chx-cat--all { font-weight: 800; color: rgb(var(--brand-700)); }
+    .chx-cat.is-on { position: relative; }
+    .chx-cats:not(.chx-ready) .chx-cat.is-on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, rgb(var(--brand-500)), rgb(var(--brand-700))); }
     .chx-uline { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, rgb(var(--brand-500)), rgb(var(--brand-700))); pointer-events: none;
         transition: transform .32s cubic-bezier(.3, .9, .3, 1.05), width .32s cubic-bezier(.3, .9, .3, 1.05), opacity .2s; }
     .chx-arrow { position: absolute; top: 50%; z-index: 2; width: 2.1rem; height: 2.1rem; margin-top: -1.05rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #334155; background: #fff;

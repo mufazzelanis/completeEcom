@@ -106,9 +106,17 @@
         .pos { max-width: none; border-radius: 1.4rem 1.4rem 0 0; max-height: 94vh; }
     }
 </style>
+@php
+    // the same numbers the x-data getters below compute, so the first paint already shows them
+    $poQ = (int) old('quantity', 1);
+    $poZone = old('zone') ?: \App\Services\ShippingCalculator::estimateZone();
+    $poRate = $poZones ? ($poRates[$poZone] ?? 0) : $poRates['flat'];
+    $poDelivery = $poFree !== null && $poPrice * $poQ >= $poFree ? 0 : $poRate;
+    $poLater = max(0, $poPrice * $poQ + $poDelivery - $poRate);
+@endphp
 <div class="mb-4 rounded-2xl overflow-hidden" style="border: 1px solid rgba(124,58,237,.3);"
      x-data="{
-        q: {{ (int) old('quantity', 1) }}, zone: @js(old('zone') ?: \App\Services\ShippingCalculator::estimateZone()), zones: {{ $poZones ? 'true' : 'false' }},
+        q: {{ $poQ }}, zone: @js($poZone), zones: {{ $poZones ? 'true' : 'false' }},
         rates: @js($poRates), price: {{ $poPrice }}, freeMin: @js($poFree),
         pay: @js($poPay), method: @js(old('payment_method', $poPay[0]['slug'] ?? null)),
         sheet: {{ $poReopen ? 'true' : 'false' }}, step: {{ $poPayErrors ? 2 : 1 }}, sending: false,
@@ -195,11 +203,11 @@
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1.5">Delivery area</p>
                 <div class="flex gap-2">
-                    <button type="button" class="po-zone" :class="zone === 'dhaka' && 'is-on'" @click="zone = 'dhaka'">
+                    <button type="button" @class(['po-zone', 'is-on' => $poZone === 'dhaka']) :class="{ 'is-on': zone === 'dhaka' }" @click="zone = 'dhaka'">
                         <span class="block text-xs text-gray-500 dark:text-gray-400">Inside Dhaka</span>
                         <span class="block font-extrabold text-gray-900 dark:text-white">৳{{ number_format($poRates['dhaka']) }}</span>
                     </button>
-                    <button type="button" class="po-zone" :class="zone === 'outside_dhaka' && 'is-on'" @click="zone = 'outside_dhaka'">
+                    <button type="button" @class(['po-zone', 'is-on' => $poZone === 'outside_dhaka']) :class="{ 'is-on': zone === 'outside_dhaka' }" @click="zone = 'outside_dhaka'">
                         <span class="block text-xs text-gray-500 dark:text-gray-400">Outside Dhaka</span>
                         <span class="block font-extrabold text-gray-900 dark:text-white">৳{{ number_format($poRates['outside_dhaka']) }}</span>
                     </button>
@@ -211,13 +219,13 @@
         <div class="grid grid-cols-2 gap-2 text-center">
             <div class="rounded-xl p-3" style="background: rgba(124,58,237,.08);">
                 <p class="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">Pay now</p>
-                <p class="text-xl font-extrabold" style="color:#7c3aed;" x-text="money(rate)">৳{{ number_format($poZones ? $poRates['outside_dhaka'] : $poRates['flat']) }}</p>
+                <p class="text-xl font-extrabold" style="color:#7c3aed;" x-text="money(rate)">৳{{ number_format($poRate) }}</p>
                 <p class="text-[11px] text-gray-500 dark:text-gray-400">delivery charge · {{ $poMethods }}</p>
             </div>
             <div class="rounded-xl p-3 bg-gray-50 dark:bg-gray-800">
                 <p class="text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400">On delivery</p>
-                <p class="text-xl font-extrabold text-gray-900 dark:text-white" x-text="money(later)">৳{{ number_format($poPrice) }}</p>
-                <p class="text-[11px] text-gray-500 dark:text-gray-400" x-text="q + ' × ' + money(price) + (delivery === 0 ? ' · free delivery' : '')"></p>
+                <p class="text-xl font-extrabold text-gray-900 dark:text-white" x-text="money(later)">৳{{ number_format($poLater) }}</p>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400" x-text="q + ' × ' + money(price) + (delivery === 0 ? ' · free delivery' : '')">{{ $poQ }} × ৳{{ number_format($poPrice) }}{{ $poDelivery === 0 ? ' · free delivery' : '' }}</p>
             </div>
         </div>
 
@@ -305,8 +313,8 @@
                         <div>
                             <span class="pos-l">Delivery area</span>
                             <div class="flex gap-2">
-                                <button type="button" class="po-zone" :class="zone === 'dhaka' && 'is-on'" @click="zone = 'dhaka'"><span class="block text-xs text-gray-500">Inside Dhaka</span><span class="block font-extrabold">৳{{ number_format($poRates['dhaka']) }}</span></button>
-                                <button type="button" class="po-zone" :class="zone === 'outside_dhaka' && 'is-on'" @click="zone = 'outside_dhaka'"><span class="block text-xs text-gray-500">Outside Dhaka</span><span class="block font-extrabold">৳{{ number_format($poRates['outside_dhaka']) }}</span></button>
+                                <button type="button" @class(['po-zone', 'is-on' => $poZone === 'dhaka']) :class="{ 'is-on': zone === 'dhaka' }" @click="zone = 'dhaka'"><span class="block text-xs text-gray-500">Inside Dhaka</span><span class="block font-extrabold">৳{{ number_format($poRates['dhaka']) }}</span></button>
+                                <button type="button" @class(['po-zone', 'is-on' => $poZone === 'outside_dhaka']) :class="{ 'is-on': zone === 'outside_dhaka' }" @click="zone = 'outside_dhaka'"><span class="block text-xs text-gray-500">Outside Dhaka</span><span class="block font-extrabold">৳{{ number_format($poRates['outside_dhaka']) }}</span></button>
                             </div>
                         </div>
                         @endif

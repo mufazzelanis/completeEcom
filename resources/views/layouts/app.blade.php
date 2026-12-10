@@ -390,15 +390,19 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
            `.is-visible` the first time each `.reveal`/`.reveal-group` enters
            view. Everything else — timing, distance, stagger — lives here so
            designers can retune it without touching JS. */
-        .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
-        .reveal.is-visible{opacity:1;transform:translateY(0)}
-        .reveal-group > *{opacity:0;transform:translateY(18px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
-        .reveal-group.is-visible > *{opacity:1;transform:translateY(0)}
+        /* Visible by default: only html.sr-on (set by the JS once it has marked whatever is
+           already on screen .is-visible) hides the rest, so a reload never paints content
+           and then blanks it out to fade it back in. Hiding is instant (transition:none);
+           the fade runs only on the way in. */
+        .reveal{transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+        html.sr-on .reveal:not(.is-visible){opacity:0;transform:translateY(22px);transition:none}
+        .reveal-group > *{transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
+        html.sr-on .reveal-group:not(.is-visible) > *{opacity:0;transform:translateY(18px);transition:none}
         @for ($i = 1; $i <= 10; $i++)
         .reveal-group.is-visible > *:nth-child({{ $i }}){transition-delay:{{ $i * 0.06 }}s}
         @endfor
         @media (prefers-reduced-motion: reduce){
-            .reveal,.reveal-group > *{opacity:1!important;transform:none!important;transition:none!important}
+            html.sr-on .reveal,html.sr-on .reveal-group > *{opacity:1!important;transform:none!important;transition:none!important}
         }
 
         /* Hero content's one-shot entrance on first paint — no observer needed,

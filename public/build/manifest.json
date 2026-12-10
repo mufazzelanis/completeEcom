@@ -10,7 +10,7 @@
     "src": "node_modules/flatpickr/dist/flatpickr.min.css"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CkYN5sLm.css",
+    "file": "assets/app-e441LezC.css",
     "name": "app",
     "names": [
       "app.css"
@@ -19,7 +19,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CRRGXr_j.js",
+    "file": "assets/app-CKmtqlSr.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

@@ -42,10 +42,10 @@
     /* Scroll-reveal for everything below the fold — same vocabulary as layouts/app.blade.php's
        site-wide system (this page doesn't extend that layout, so it's re-declared here); JS is
        shared (resources/js/scroll-reveal.js, already loaded via app.js on every page). */
-    .reveal{opacity:0;transform:translateY(20px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
-    .reveal.is-visible{opacity:1;transform:translateY(0)}
-    .reveal-group>*{opacity:0;transform:translateY(16px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
-    .reveal-group.is-visible>*{opacity:1;transform:translateY(0)}
+    .reveal{transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+    html.sr-on .reveal:not(.is-visible){opacity:0;transform:translateY(20px);transition:none}
+    .reveal-group>*{transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1)}
+    html.sr-on .reveal-group:not(.is-visible)>*{opacity:0;transform:translateY(16px);transition:none}
     @for ($i = 1; $i <= 10; $i++)
     .reveal-group.is-visible>*:nth-child({{ $i }}){transition-delay:{{ $i * 0.05 }}s}
     @endfor
@@ -69,7 +69,7 @@
 
     @media (prefers-reduced-motion: reduce){
         .lp-float,.lp-pulse,.lp-mesh,.lp-fade-up,.lp-cta,.lp-cta::after,.lp-badge-pulse{animation:none!important}
-        .reveal,.reveal-group>*{opacity:1!important;transform:none!important;transition:none!important}
+        html.sr-on .reveal,html.sr-on .reveal-group>*{opacity:1!important;transform:none!important;transition:none!important}
     }
 </style>
 

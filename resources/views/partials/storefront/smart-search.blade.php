@@ -38,10 +38,10 @@
         <div class="ss-ring rounded-full p-[2px] transition-shadow" :class="focused ? 'is-on shadow-[0_10px_30px_-12px_rgb(var(--brand-500)/0.6)]' : ''">
             <form action="{{ route('shop.index') }}" method="GET" role="search" @submit="submit($event)"
                   class="flex items-center gap-1 rounded-full bg-white dark:bg-gray-900 {{ $isHeader ? 'pl-4 pr-1 py-1' : 'pl-3.5 pr-1 py-1' }}">
-                <svg class="w-[18px] h-[18px] flex-shrink-0 transition-colors" :class="focused ? 'text-orange-500' : 'text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2.4"/><path stroke-linecap="round" stroke-width="2.4" d="M20 20l-3.5-3.5"/></svg>
+                <svg class="w-[18px] h-[18px] flex-shrink-0 transition-colors text-gray-400" :class="focused && '!text-orange-500'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2.4"/><path stroke-linecap="round" stroke-width="2.4" d="M20 20l-3.5-3.5"/></svg>
                 <input type="search" name="search" x-ref="input" x-model="query"
                        @input="onInput()" @focus="onFocus()" @blur="onBlur()" @keydown="onKey($event)"
-                       :placeholder="placeholder" aria-label="{{ $placeholder }}" autocomplete="off" enterkeyhint="search"
+                       placeholder="{{ $placeholder }}" :placeholder="placeholder" aria-label="{{ $placeholder }}" autocomplete="off" enterkeyhint="search"
                        role="combobox" :aria-expanded="open" aria-autocomplete="list"
                        class="flex-1 min-w-0 bg-transparent border-0 focus:ring-0 focus:outline-none text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 px-2 {{ $isHeader ? 'py-2' : 'py-2' }} [&::-webkit-search-cancel-button]:hidden">
                 {{-- spinner while fetching / clear button once there's text --}}

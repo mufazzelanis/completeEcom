@@ -261,9 +261,9 @@
                 @endforeach
             @else
                 {{-- Default Hero --}}
-                <div class="absolute inset-0 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 bg-[length:200%_200%] animate-[gradientPan_8s_ease_infinite]">
+                <div class="absolute inset-0 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500">
                     <div class="absolute inset-0 flex items-center px-6 md:px-14">
-                        <div class="animate-fade-in-up">
+                        <div>
                             <p class="text-white/80 text-sm font-medium mb-2">Welcome to {{ setting('site_name', 'ShopVista') }}</p>
                             <h2 class="text-white text-2xl md:text-5xl font-extrabold mb-3 leading-tight">Discover Amazing Deals</h2>
                             <p class="text-white/70 text-sm mb-5 hidden md:block">Shop thousands of products at unbeatable prices</p>

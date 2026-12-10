@@ -60,7 +60,7 @@
         <button type="button" @click="expanded = !expanded"
             class="flex items-center justify-between w-full text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
             <span>Category</span>
-            <svg class="w-3.5 h-3.5 transition-transform" :class="expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="w-3.5 h-3.5 transition-transform rotate-180" :class="{ 'rotate-180': expanded }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
         </button>
         <div x-show="expanded" x-collapse class="space-y-0.5 max-h-64 overflow-y-auto pr-1 -mr-1">
             {{-- request()->query('category') ?? the bound $category's own slug — on a dedicated
@@ -88,7 +88,7 @@
         <button type="button" @click="expanded = !expanded"
             class="flex items-center justify-between w-full text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
             <span>Brand</span>
-            <svg class="w-3.5 h-3.5 transition-transform" :class="expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="w-3.5 h-3.5 transition-transform rotate-180" :class="{ 'rotate-180': expanded }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
         </button>
         <div x-show="expanded" x-collapse class="space-y-0.5 max-h-48 overflow-y-auto pr-1 -mr-1">
             {{-- request()->query('brand'), not request('brand') — on /brand/{brand} the route
