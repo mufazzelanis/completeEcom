@@ -58,6 +58,20 @@
                class="w-full border rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-orange-500"
                placeholder="verification meta content">
     </div>
+    <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Bing Site Verification <span class="text-gray-400 font-normal">(Bing, Edge, DuckDuckGo, Yahoo)</span></label>
+            <input type="text" name="bing_site_verification" value="{{ setting('bing_site_verification', '') }}"
+                   class="w-full border rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-orange-500"
+                   placeholder="msvalidate.01 code or the whole meta tag">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Yandex Verification</label>
+            <input type="text" name="yandex_verification" value="{{ setting('yandex_verification', '') }}"
+                   class="w-full border rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-orange-500"
+                   placeholder="yandex-verification code or the whole meta tag">
+        </div>
+    </div>
     <label class="flex items-center gap-2 cursor-pointer">
         <input type="hidden" name="sitemap_enabled" value="0">
         <input type="checkbox" name="sitemap_enabled" value="1" class="rounded text-orange-600"

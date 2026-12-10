@@ -197,7 +197,12 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
     <meta name="robots" content="{{ $pageRobots }}">
     <link rel="canonical" href="{{ $pageCanonical }}">
     @if($faviconUrl)<link rel="icon" href="{{ $faviconUrl }}">@endif
-    @if(setting('google_site_verification'))<meta name="google-site-verification" content="{{ setting('google_site_verification') }}">@endif
+    {{-- Search-engine ownership checks. The admin may paste the whole <meta> tag the engine shows
+         instead of just its code — only the content="…" part is used either way. --}}
+    @foreach(['google-site-verification' => 'google_site_verification', 'msvalidate.01' => 'bing_site_verification', 'yandex-verification' => 'yandex_verification'] as $vName => $vKey)
+        @php $vCode = trim((string) setting($vKey, '')); if (preg_match('/content=["\']([^"\']+)["\']/i', $vCode, $vm)) $vCode = $vm[1]; @endphp
+        @if($vCode !== '' && ! str_contains($vCode, '<'))<meta name="{{ $vName }}" content="{{ $vCode }}">@endif
+    @endforeach
     @if(setting('facebook_domain_verification'))<meta name="facebook-domain-verification" content="{{ setting('facebook_domain_verification') }}">@endif
 
     {{-- AdSense site verification is satisfied by this meta tag on every page (one of the

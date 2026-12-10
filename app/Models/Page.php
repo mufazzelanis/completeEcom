@@ -21,6 +21,13 @@ class Page extends Model
         static::creating(function ($m) {
             if (empty($m->slug)) $m->slug = Str::slug($m->title);
         });
+        // a live page added or changed → let IndexNow engines (Bing, Yandex, Seznam, Naver) recrawl it now
+        static::saved(function ($m) {
+            if ($m->is_active && $m->slug
+                && ($m->wasRecentlyCreated || $m->wasChanged(['title', 'slug', 'content', 'is_active', 'meta_title', 'meta_description']))) {
+                \App\Services\IndexNow::submit(route('pages.show', $m->slug));
+            }
+        });
     }
 
     // Sanitized on write, not read — content is rendered unescaped ({!! !!}) in

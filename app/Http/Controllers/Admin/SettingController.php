@@ -118,6 +118,11 @@ class SettingController extends Controller
 
         Setting::bust();
 
+        // the homepage's title/description/brand come from these tabs — ask IndexNow engines to recrawl it
+        if (in_array($group, ['seo', 'general', 'branding'], true)) {
+            \App\Services\IndexNow::submit(url('/'));
+        }
+
         if ($request->wantsJson()) {
             return response()->json(['message' => 'Settings saved successfully.']);
         }
