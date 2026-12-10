@@ -173,6 +173,9 @@ Route::get('/email/unsubscribe/{token}', [EmailUnsubscribeController::class, 'un
 // fetch would get redirected to an HTML login page instead of JSON and silently break).
 Route::get('/manifest.webmanifest', [ManifestController::class, 'customer'])->name('manifest');
 Route::get('/admin/manifest.webmanifest', [ManifestController::class, 'admin'])->name('admin.manifest');
+// /favicon.ico (asked for directly by browsers, bookmarks and some crawlers) → the icon set in Settings.
+// public/favicon.ico was an empty file, so they all got a blank icon.
+Route::get('/favicon.ico', fn () => ($u = setting_file_url('favicon') ?: setting_file_url('site_logo')) ? redirect($u, 301)->header('Cache-Control', 'public, max-age=86400') : abort(404))->name('favicon');
 // Admin alerts service worker (phone push) — public for the same reason as the manifests
 // above; served from /admin/ so its scope is the admin panel only, never the storefront.
 Route::get('/admin/sw.js', [AdminAlertController::class, 'serviceWorker'])->name('admin.sw');
