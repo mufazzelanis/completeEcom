@@ -98,6 +98,25 @@ class Category extends Model
     }
 
     /**
+     * Every active category, flat, with ->children already populated at every depth (not
+     * just one level) — one query for the whole table (a few dozen rows, not products) rather
+     * than a fixed number of eager-loaded `with('children.children...')` levels, which could
+     * only ever show as many levels deep as someone remembered to chain. Storefront nav/sidebar
+     * callers grab the top-level roots (->where('parent_id', null)); NavPanelController grabs
+     * one specific node by slug, at any depth, and renders from its already-populated children.
+     */
+    public static function activeTree(): \Illuminate\Support\Collection
+    {
+        $all = static::active()->withCount('products')->orderBy('sort_order')->orderBy('name')->get();
+        $byParent = $all->groupBy('parent_id');
+        foreach ($all as $node) {
+            $node->setRelation('children', ($byParent->get($node->id) ?? collect())->values());
+        }
+
+        return $all;
+    }
+
+    /**
      * Same dual-gate shape as Product::scopeActive() — is_active is the
      * admin show/hide toggle, approval_status is the separate vendor-proposal
      * gate, so an admin hiding an already-approved category can't be confused

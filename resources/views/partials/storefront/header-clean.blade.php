@@ -321,6 +321,10 @@
     .dark .chx-panel { background: #111827; color: #d1d5db; }
     .chx-panel-in { animation: chx-drop .18s cubic-bezier(.2, .9, .3, 1); }
     @keyframes chx-drop { from { opacity: 0; transform: translateY(-6px); } }
+    /* nested category flyouts (.chx-submenu / .nav-submenu) live in resources/css/app.css,
+       not here — this partial's hover panel is rendered by BOTH header layouts (Clean and
+       the classic one in layouts/app.blade.php — see NavPanelController's doc comment), so
+       the shared CSS needs to load regardless of which one is active. */
     @media (max-width: 1100px) { .chx-tabs a:nth-child(n+5) { display: none; } .chx-muted { display: none; } }
     /* tablets: icons without their labels, fewer quick tabs */
     @media (max-width: 1023px) {

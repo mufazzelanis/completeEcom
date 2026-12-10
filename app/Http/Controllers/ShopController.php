@@ -72,12 +72,11 @@ class ShopController extends Controller
      */
     private function sidebarFilters(): array
     {
-        $categories = StorefrontCache::remember('shop_sidebar_categories', fn () => Category::whereNull('parent_id')
-            ->active()
-            ->withCount('products')
-            ->with(['children' => fn($q) => $q->active()->withCount('products')])
-            ->orderBy('sort_order')
-            ->get());
+        // Category::activeTree() populates ->children at every depth (not just one level) in
+        // one query for the whole — tiny — active category table, so the sidebar can nest as
+        // many levels as the catalog actually has instead of stopping after subcategories.
+        $categories = StorefrontCache::remember('shop_sidebar_categories', fn () => Category::activeTree()
+            ->where('parent_id', null)->values());
         $brands = StorefrontCache::remember('shop_sidebar_brands', fn () => Brand::where('is_active', true)
             ->orderBy('name')->get(['id', 'name', 'slug']));
         $tags = StorefrontCache::remember('shop_sidebar_tags', fn () => Tag::orderBy('name')->get(['id', 'name', 'slug']));

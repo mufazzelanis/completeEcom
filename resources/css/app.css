@@ -28,6 +28,26 @@ html, body { overflow-x: clip; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* Nested category flyouts in the header's hover mega-menu (partials/storefront/nav-panel*,
+   NavPanelController) — a category under a category under a category, any depth. Global, not
+   either header layout's own inline <style>, since both the Clean header and the classic one
+   in layouts/app.blade.php render the same nav-panel partial. Plain CSS :hover on purpose: the
+   whole sub-tree is injected via x-html/x-model in one response, and neither Alpine's own
+   reactivity nor a second fetch ever touches it again, so a deeper level has to already be
+   interactive without any JS wiring of its own. */
+.chx-subtrigger { position: relative; }
+.chx-submenu { position: absolute; top: -.4rem; left: 100%; margin-left: .3rem; width: 16rem; z-index: 5;
+    background: #fff; border-radius: .75rem; overflow: hidden; box-shadow: 0 24px 48px -16px rgba(15, 23, 42, .28), 0 0 0 1px rgba(15, 23, 42, .06);
+    opacity: 0; visibility: hidden; transform: translateX(-6px); pointer-events: none;
+    transition: opacity .15s ease, transform .15s ease, visibility .15s; }
+.dark .chx-submenu { background: #111827; }
+.chx-subtrigger:hover > .chx-submenu, .chx-submenu:hover { opacity: 1; visibility: visible; transform: translateX(0); pointer-events: auto; }
+/* flipped to the left instead, via the inline onmouseenter in nav-panel-items.blade.php, when
+   opening rightward would run past the edge of the screen */
+.chx-submenu--left { left: auto; right: 100%; margin-left: 0; margin-right: .3rem; transform: translateX(6px); }
+.chx-subtrigger:hover > .chx-submenu--left, .chx-submenu--left:hover { transform: translateX(0); }
+@media (prefers-reduced-motion: reduce) { .chx-submenu { transition: opacity .01s linear, visibility .01s; } }
+
 /* Announcement Bar "flowing" motion (layouts/app.blade.php's real bar, and the matching
    live preview in admin/settings/header.blade.php) — global, not either layout's own inline
    <style>, since the admin preview needs the exact same animation the storefront uses so
