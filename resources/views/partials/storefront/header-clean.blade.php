@@ -155,6 +155,15 @@
         init() { this.$nextTick(() => { this.edges(); const on = this.$refs.track.querySelector('.is-on'); if (on) this.mark(on, true); }); },
         edges() { const t = this.$refs.track; if (!t) return; this.at = t.scrollLeft < 4 ? 'start' : (t.scrollLeft + t.clientWidth >= t.scrollWidth - 4 ? 'end' : 'mid'); if (t.scrollWidth <= t.clientWidth + 4) this.at = 'none'; },
         go(d) { this.$refs.track.scrollBy({ left: d * this.$refs.track.clientWidth * .7, behavior: 'smooth' }); },
+        // A mostly-vertical wheel gesture (an ordinary mouse wheel — trackpads send real deltaX
+        // for a two-finger horizontal swipe) over this horizontally-overflowing track gets
+        // hijacked by the browser into scrolling the track sideways instead of the page, since
+        // it's the nearest scrollable-on-this-axis element under the cursor. That scrollLeft
+        // change then fired the @scroll handler below, which closes any open hover panel — so
+        // simply trying to scroll the page while the mouse happened to rest on the category bar
+        // made the dropdown vanish instantly. Steer a vertical-dominant wheel back to scrolling
+        // the page ourselves instead of letting the browser redirect it.
+        wheel(e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); window.scrollBy(0, e.deltaY); } },
         mark(el, keep) { const t = this.$refs.track.getBoundingClientRect(), r = el.getBoundingClientRect(); this.ux = r.left - t.left + this.$refs.track.scrollLeft + 12; this.uw = r.width - 24; this.ushow = true; if (keep) this.home = { x: this.ux, w: this.uw }; },
         unmark() { if (this.home) { this.ux = this.home.x; this.uw = this.home.w; } else this.ushow = false; },
         async enter(el, slug, url) {
@@ -168,7 +177,7 @@
         <button type="button" class="chx-arrow chx-arrow--l" @click="go(-1)" x-show="at === 'mid' || at === 'end'" x-cloak aria-label="Scroll categories left">
             <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <nav class="chx-track" x-ref="track" @scroll.passive="edges(); open = null" aria-label="Categories">
+        <nav class="chx-track" x-ref="track" @scroll.passive="edges(); open = null" @wheel="wheel($event)" aria-label="Categories">
             <span class="chx-uline" aria-hidden="true" :style="`transform: translateX(${ux}px); width: ${uw}px; opacity: ${ushow ? 1 : 0}`"></span>
             @foreach($navCategories as $navCat)
                 @php $on = request()->is('shop/category/' . $navCat->slug); @endphp
