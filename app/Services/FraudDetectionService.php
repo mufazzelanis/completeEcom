@@ -34,6 +34,7 @@ class FraudDetectionService
         $this->checkRapidOrdering($order);
         $this->checkItemCount($order);
         $this->checkCancellationHistory($order);
+        $this->checkDevice($order);
 
         $score = min($this->score, 100);
 
@@ -98,6 +99,32 @@ class FraudDetectionService
     {
         if ($order->payment_method === 'cod' && $order->total >= 3000) {
             $this->flag('Cash on delivery for high-value order', 15);
+        }
+    }
+
+    /** Same browser, many phone numbers — or someone who looks like a person in the Block Center. */
+    private function checkDevice(Order $order): void
+    {
+        $who = ['ip' => $order->ip_address, 'visitor_id' => $order->visitor_id, 'device_key' => $order->device_key, 'device_fp' => $order->device_fp];
+        if ($block = AccessGuard::resembles($who, $order->shipping_phone)) {
+            $this->flag(match ($block['how']) {
+                'fingerprint' => 'Same phone model and settings as a device you blocked — may be the same person',
+                'ip' => 'From an IP address you blocked',
+                'phone' => 'Phone number is on your block list',
+                default => 'From a device you blocked',
+            }, $block['how'] === 'fingerprint' ? 30 : 60);
+        }
+
+        $ids = array_filter(['visitor_id' => $order->visitor_id, 'device_key' => $order->device_key]);
+        if (! $ids) {
+            return;
+        }
+        $numbers = Order::where(fn ($q) => collect($ids)->each(fn ($v, $col) => $q->orWhere($col, $v)))
+            ->where('created_at', '>=', ($order->created_at ?? now())->copy()->subDays(30))
+            ->whereNotNull('shipping_phone')->where('shipping_phone', '!=', $order->shipping_phone)
+            ->distinct()->count('shipping_phone');
+        if ($numbers >= 2) { // one other number is often a family member
+            $this->flag("This device also ordered with {$numbers} other phone numbers in 30 days", $numbers >= 4 ? 50 : 30);
         }
     }
 

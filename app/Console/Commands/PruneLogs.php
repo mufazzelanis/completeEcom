@@ -28,6 +28,7 @@ class PruneLogs extends Command
             ['activity_logs', 'created_at', $now->copy()->subDays(180), null],
             ['facebook_conversion_logs', 'sent_at', $now->copy()->subDays(90), null],
             ['admin_alerts', 'created_at', $now->copy()->subDays(90), fn ($q) => $q->whereNotNull('read_at')],
+            ['access_block_hits', 'created_at', $now->copy()->subDays(90), null],
             ['notification_logs', 'sent_at', $now->copy()->subDays(180), null],
             ['login_activities', 'created_at', $now->copy()->subDays(365), null],
         ];

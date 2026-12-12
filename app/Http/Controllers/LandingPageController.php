@@ -146,6 +146,11 @@ class LandingPageController extends Controller
         $quantity = max(1, (int) ($validated['quantity'] ?? 1));
         $phone = \App\Support\PhoneValidator::normalize($validated['phone']) ?? $validated['phone'];
 
+        // Admin → Block Center
+        if (\App\Services\AccessGuard::refuseOrder($request, $phone)) {
+            return back()->withInput()->withErrors(['error' => \App\Services\AccessGuard::message(bangla: true)]);
+        }
+
         // Double-submit guard: a second tap on a slow mobile connection (or a refresh that
         // re-POSTs) used to create a duplicate order. The same phone ordering the same
         // quantity from the same page within 3 minutes is that same order — show its

@@ -18,7 +18,7 @@ class LiveVisitor extends Model
 
     // an explicit list: $guarded makes Laravel read the table's columns from information_schema on
     // every request (~20 ms each) — and this model is written by the 20-second live ping
-    protected $fillable = ['visitor_key', 'session_id', 'user_id', 'ip_address', 'device', 'browser', 'platform', 'source', 'page_type', 'url', 'title', 'product_id', 'cart_count', 'cart_total', 'path', 'pings', 'first_seen_at', 'page_started_at', 'last_seen_at'];
+    protected $fillable = ['visitor_key', 'visitor_id', 'device_fp', 'session_id', 'user_id', 'ip_address', 'device', 'browser', 'platform', 'source', 'page_type', 'url', 'title', 'product_id', 'cart_count', 'cart_total', 'path', 'pings', 'first_seen_at', 'page_started_at', 'last_seen_at'];
 
     protected $casts = [
         'path' => 'array',

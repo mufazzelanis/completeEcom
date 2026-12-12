@@ -58,6 +58,7 @@ class AdminNavIndex
             ['label' => 'Payments', 'url' => route('admin.payments.index'), 'group' => 'Sales'],
             ['label' => 'Payment Methods', 'url' => route('admin.payment-methods.index'), 'group' => 'Sales'],
             ['label' => 'Coupons', 'url' => route('admin.coupons.index'), 'group' => 'Sales'],
+            ['label' => 'Block Center (IP, device, phone block)', 'url' => route('admin.blocks.index'), 'group' => 'Fraud Checker'],
             ['label' => 'Fraud Checker', 'url' => route('admin.fraud-checker.index'), 'group' => 'Fraud Checker'],
             ['label' => 'Reports Overview', 'url' => route('admin.reports.index'), 'group' => 'Reports'],
             ['label' => 'SEO Insights (Google Search Console keywords)', 'url' => route('admin.seo-insights.index'), 'group' => 'Reports'],

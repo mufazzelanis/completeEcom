@@ -151,6 +151,9 @@
                     </div>
                 </div>
 
+                @if(!$v->user?->canAccessAdmin() && auth()->user()->hasPermission('orders.update'))
+                    <a href="{{ route('admin.blocks.index', ['live' => $v->id]) }}" class="float-right mt-2 ml-3 text-xs font-semibold hover:underline" style="color:#dc2626">Block</a>
+                @endif
                 {{-- mobile: who / where in one line --}}
                 <p class="lv-who-m mt-2 text-xs text-gray-500 dark:text-gray-400">
                     {{ $v->user?->name ?? 'Guest' }} · {{ \App\Models\LiveVisitor::flag($geo['cc'] ?? null) }} {{ $geo['city'] ?? '' }} · <span class="font-mono">{{ $v->ip_address }}</span> · {{ $v->device }} · {{ $v->source ?: 'Direct' }}
@@ -209,6 +212,7 @@
                     <span class="truncate flex-1 text-gray-700 dark:text-gray-300" title="{{ $v->product?->name ?? $v->title }}">{{ $icon }} {{ $v->product?->name ?? $v->title }}</span>
                     @if($v->cart_count > 0)<span title="Left with items in cart" style="color:#d97706;">🛒{{ $money($v->cart_total) }}</span>@endif
                     <span class="text-gray-400 flex-shrink-0">{{ \App\Models\LiveVisitor::flag($geo['cc'] ?? null) }} {{ $ago($v->last_seen_at) }} ago</span>
+                    @if(!$v->user?->canAccessAdmin() && auth()->user()->hasPermission('orders.update'))<a href="{{ route('admin.blocks.index', ['live' => $v->id]) }}" class="flex-shrink-0 font-semibold hover:underline" style="color:#dc2626">Block</a>@endif
                 </div>
             @empty
                 <p class="text-sm text-gray-400 py-2 text-center">Nobody yet.</p>

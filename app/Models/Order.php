@@ -48,6 +48,17 @@ class Order extends Model
             if (empty($order->guest_token) && !$order->user_id) {
                 $order->guest_token = Str::random(64);
             }
+            // Which phone/browser a customer's own order came from (order page → Device box, Block
+            // Center). Not for a phone order: that would be the admin's own computer.
+            $request = request();
+            if (! $order->created_by && $order->source !== 'phone' && $request->attributes->has(\App\Http\Middleware\VisitorId::COOKIE)
+                && \App\Services\AccessGuard::ready()) {
+                $who = \App\Services\AccessGuard::identify($request);
+                $order->forceFill([
+                    'ip_address' => $who['ip'], 'visitor_id' => $who['visitor_id'], 'device_key' => $who['device_key'], 'device_fp' => $who['device_fp'],
+                    'user_agent' => mb_scrub(mb_substr((string) $request->userAgent(), 0, 255)),
+                ]);
+            }
         });
         // Stamped the first time an order reaches "delivered", whatever path changes the status
         // — the post-delivery review request (reviews:send-requests) is timed from this.

@@ -195,6 +195,7 @@
     @unless($isPreview)
     @include('partials.tracking.tag-manager-clarity')
     @include('partials.tracking.live-heartbeat')
+    @include('partials.tracking.device-id')
     @if(!session('order_success'))
     @include('landing.partials.tracker')
     @endif

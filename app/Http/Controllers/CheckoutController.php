@@ -349,6 +349,9 @@ class CheckoutController extends Controller
         if (! $phone || \App\Support\PhoneValidator::problem($phone)) {
             return response()->noContent();
         }
+        if (\App\Services\AccessGuard::wouldRefuse($request, $phone)) {
+            return response()->noContent(); // a blocked person's number isn't a lead to call back
+        }
         $items = $this->resolveCheckoutItems();
         if ($items->isEmpty()) {
             return response()->noContent();
@@ -432,6 +435,11 @@ class CheckoutController extends Controller
                 && ! \App\Http\Controllers\CheckoutPhoneController::isVerified($request->shipping_phone)) {
                 return back()->withInput()->withErrors(['shipping_phone' => 'Please verify this phone number with the code we send by SMS before placing your order.']);
             }
+        }
+
+        // Admin → Block Center: a blocked phone number, device or IP can't order
+        if (\App\Services\AccessGuard::refuseOrder($request, $request->shipping_phone)) {
+            return back()->withInput()->withErrors(['error' => \App\Services\AccessGuard::message()]);
         }
 
         // Defense in depth: never persist a value for a field the admin has hidden,

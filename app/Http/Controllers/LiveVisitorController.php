@@ -7,6 +7,7 @@ use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\LiveVisitor;
+use App\Services\AccessGuard;
 use App\Models\Product;
 use App\Models\VisitorSession;
 use Illuminate\Http\Request;
@@ -92,6 +93,9 @@ class LiveVisitorController extends Controller
             'pings' => ($visitor->pings ?? 0) + 1,
             'last_seen_at' => $now,
         ]);
+        if (AccessGuard::ready()) {
+            $visitor->fill(\Illuminate\Support\Arr::only(AccessGuard::identify($request), ['visitor_id', 'device_fp']));
+        }
         $this->trackSession($visitor, $newSession, $pageChanged, $type, $url, $now);
         $visitor->save();
 

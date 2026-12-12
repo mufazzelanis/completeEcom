@@ -198,6 +198,8 @@ $rc = $riskColors[$riskLevel];
             @endif
         </div>
 
+        @include('admin.orders._device', ['order' => $order])
+
         {{-- Courier Fraud Check — the customer's real-world delivery history across
              Bangladeshi couriers, separate from the behavioral score above. Starts from
              whatever was last checked for this phone (server-rendered, no API call just to

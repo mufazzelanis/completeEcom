@@ -659,6 +659,7 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
     </script>
     @include('partials.tracking.tag-manager-clarity')
     @include('partials.tracking.live-heartbeat', ['turbo' => true])
+    @include('partials.tracking.device-id')
     @if($pixelOn)
     <script>
         {{-- Facebook's standard snippet, except fbevents.js (~200 KB, ~400 ms of main-thread

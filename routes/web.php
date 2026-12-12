@@ -823,6 +823,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     // aggregator API). Separate from the fraud-recheck above, which scores an order's own
     // behavior rather than the customer's real-world delivery track record.
     Route::get('fraud-checker', [AdminFraudCheckController::class, 'index'])->middleware('permission:orders.view')->name('fraud-checker.index');
+    // Block Center — devices, phone numbers and IPs the admin has stopped (App\Services\AccessGuard)
+    Route::prefix('blocks')->name('blocks.')->controller(\App\Http\Controllers\Admin\AccessBlockController::class)->group(function () {
+        Route::get('/', 'index')->middleware('permission:orders.view')->name('index');
+        Route::middleware('permission:orders.update')->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::post('bulk', 'bulk')->name('bulk');
+            Route::post('merge', 'merge')->name('merge');
+            Route::patch('message', 'message')->name('message');
+            Route::patch('{block}', 'update')->whereNumber('block')->name('update');
+            Route::delete('{block}', 'destroy')->whereNumber('block')->name('destroy');
+        });
+    });
     Route::post('fraud-checker/check', [AdminFraudCheckController::class, 'check'])->middleware('permission:orders.view')->name('fraud-checker.check');
     Route::post('orders/{order}/fraud-checker', [AdminFraudCheckController::class, 'checkOrder'])->middleware('permission:orders.view')->name('orders.fraud-checker');
 
