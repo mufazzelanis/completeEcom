@@ -574,7 +574,7 @@ class CheckoutController extends Controller
                     session()->forget('ref_code');
                 }
 
-                Auth::login($user);
+                Auth::login($user, true); // remembered: back later on this phone without a password
                 $orderUser = $user;
                 $accountCreated = true;
                 // its password is random — the success page offers to set a real one (SetPasswordController)
@@ -952,36 +952,44 @@ class CheckoutController extends Controller
 
     public function guestTrackLookup(Request $request)
     {
-        // shipping_email is REQUIRED (not nullable) — matching by order_number alone
-        // let anyone who merely guesses/observes an order number redirect straight
-        // to the guest_token tracking link, fully bypassing the token secret.
+        // Order number AND the phone (or email) used for it — the order number alone is not
+        // enough, so nobody can open an order by guessing/seeing its number. Phone works too
+        // because most customers order with only a phone number and have no email.
         $request->validate([
-            'order_number' => 'required|string',
-            'shipping_email' => 'required|email',
+            'order_number' => 'required|string|max:40',
+            'contact' => 'nullable|string|max:120',
+            'shipping_email' => 'nullable|string|max:120', // older form / links
         ]);
 
-        $email = $request->shipping_email;
-        $order = Order::where('order_number', $request->order_number)
-            ->where(function ($q) use ($email) {
-                $q->where('guest_email', $email)
-                  ->orWhereHas('user', function ($q2) use ($email) {
-                      $q2->where('email', $email);
-                  });
-            })
-            ->first();
+        $contact = trim((string) ($request->input('contact') ?: $request->input('shipping_email')));
+        $order = $contact === '' ? null : Order::where('order_number', trim($request->order_number))->first();
+        $fail = fn () => back()->withInput()->withErrors(['order_number' => 'No order found matching that order number and phone number / email.']);
 
-        if (!$order) {
-            return back()->withErrors(['order_number' => 'No order found matching that order number and email.']);
+        if (! $order) {
+            return $fail();
         }
 
-        if ($order->guest_token) {
-            return redirect()->route('guest.order.track', [
-                'order_number' => $order->order_number,
-                'token' => $order->guest_token,
-            ]);
+        if (str_contains($contact, '@')) {
+            $matches = strcasecmp((string) $order->guest_email, $contact) === 0
+                || ($order->user && strcasecmp((string) $order->user->email, $contact) === 0);
+        } else {
+            $typed = \App\Support\PhoneValidator::normalize($contact);
+            $matches = $typed !== null && $typed === \App\Support\PhoneValidator::normalize($order->shipping_phone);
         }
 
-        return redirect()->route('orders.show', $order);
+        if (! $matches) {
+            return $fail();
+        }
+
+        if (auth()->check() && auth()->id() === $order->user_id) {
+            return redirect()->route('orders.show', $order);
+        }
+
+        // Shown straight away — the order may sit in an account this browser isn't signed into
+        // (orders.show would just ask for a login). Delivered orders show the review button.
+        $order->load('items.product', 'payment');
+
+        return view('orders.guest-track', compact('order'));
     }
 
     private function computeDiscount(float $subtotal, ?string $coupon, ?string $promoCode = null): float

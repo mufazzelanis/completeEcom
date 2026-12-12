@@ -142,12 +142,13 @@
         <div class="max-w-2xl mx-auto ty-acct" @if($showAccountBox || (! $signedIn && $order->user_id)) style="margin-top:1.25rem" @endif>
         @if(! $signedIn && $order->user_id)
             {{-- The phone already belongs to an account: the order is saved there, but typing a
-                 number doesn't sign anyone in — the customer logs in to see it. --}}
+                 number doesn't sign anyone in — they track/review it with order number + phone, or log in. --}}
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 text-left">
                 <p class="text-sm font-semibold text-blue-800">This phone number already has an account</p>
-                <p class="text-sm text-blue-700 mt-1">Your order is saved in that account. Log in with your phone number and password to track it.</p>
+                <p class="text-sm text-blue-700 mt-1">Your order is saved in that account. Keep your order number <strong>{{ $order->order_number }}</strong> — with it and this phone number you can track the order and review the products on the Track Order page, no login needed.</p>
                 <div class="mt-3 flex flex-wrap gap-2">
-                    <a href="{{ route('login') }}" data-turbo="false" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg px-4 py-2">Log in</a>
+                    <a href="{{ route('guest.order.track.form') }}" data-turbo="false" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg px-4 py-2">Track Order</a>
+                    <a href="{{ route('login') }}" data-turbo="false" class="inline-block border border-blue-300 bg-white text-blue-700 text-sm font-medium rounded-lg px-4 py-2">Log in</a>
                     <a href="{{ route('password.request') }}" data-turbo="false" class="inline-block border border-blue-300 text-blue-700 text-sm font-medium rounded-lg px-4 py-2">Forgot password?</a>
                 </div>
             </div>

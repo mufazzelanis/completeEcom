@@ -83,6 +83,23 @@ class SecurityHardeningTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_an_order_can_be_tracked_and_reviewed_with_order_number_and_phone(): void
+    {
+        $owner = User::factory()->create(['role' => 'customer', 'phone' => '01712345611']);
+        $order = Order::forceCreate(['user_id' => $owner->id, 'order_number' => 'ORD-TRACK1', 'status' => 'delivered', 'subtotal' => 500,
+            'discount' => 0, 'shipping' => 0, 'tax' => 0, 'total' => 500, 'payment_method' => 'cod', 'payment_status' => 'paid',
+            'shipping_name' => 'Rina', 'shipping_phone' => '01712345611', 'delivered_at' => now()]);
+
+        // wrong phone → nothing shown
+        $this->post(route('guest.order.track.lookup'), ['order_number' => 'ORD-TRACK1', 'contact' => '01812345611'])
+            ->assertSessionHasErrors('order_number');
+
+        // right phone (any format), not signed in → the order and its review button
+        $this->post(route('guest.order.track.lookup'), ['order_number' => 'ORD-TRACK1', 'contact' => '+880 1712-345611'])
+            ->assertOk()->assertSee('ORD-TRACK1')->assertSee($order->fresh()->reviewUrl());
+        $this->assertGuest();
+    }
+
     public function test_a_new_phone_still_creates_and_signs_in_its_own_account(): void
     {
         $this->checkout('01812345678');
@@ -90,6 +107,8 @@ class SecurityHardeningTest extends TestCase
         $this->assertAuthenticated();
         $this->assertSame('customer', auth()->user()->role);
         $this->assertSame('01812345678', auth()->user()->phone);
+        // remembered, so the customer is still signed in when they come back later on this phone
+        $this->assertNotEmpty(auth()->user()->fresh()->remember_token);
     }
 
     public function test_admin_panel_needs_the_2fa_code_in_this_session(): void
