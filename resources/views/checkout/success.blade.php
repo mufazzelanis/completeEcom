@@ -139,7 +139,19 @@
             $accountCreated = $signedIn && ($accountCreated ?? false);
             $showAccountBox = $signedIn && ($accountCreated || session('password_set') || session('can_set_password') === auth()->id());
         @endphp
-        <div class="max-w-2xl mx-auto ty-acct" @if($showAccountBox) style="margin-top:1.25rem" @endif>
+        <div class="max-w-2xl mx-auto ty-acct" @if($showAccountBox || (! $signedIn && $order->user_id)) style="margin-top:1.25rem" @endif>
+        @if(! $signedIn && $order->user_id)
+            {{-- The phone already belongs to an account: the order is saved there, but typing a
+                 number doesn't sign anyone in — the customer logs in to see it. --}}
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 text-left">
+                <p class="text-sm font-semibold text-blue-800">This phone number already has an account</p>
+                <p class="text-sm text-blue-700 mt-1">Your order is saved in that account. Log in with your phone number and password to track it.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <a href="{{ route('login') }}" data-turbo="false" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg px-4 py-2">Log in</a>
+                    <a href="{{ route('password.request') }}" data-turbo="false" class="inline-block border border-blue-300 text-blue-700 text-sm font-medium rounded-lg px-4 py-2">Forgot password?</a>
+                </div>
+            </div>
+        @endif
         @if($accountCreated ?? false)
             <div class="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 text-left">
                 <div class="flex items-start gap-3">

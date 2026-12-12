@@ -56,13 +56,31 @@ class SecurityHardeningTest extends TestCase
         $order = Order::latest('id')->first();
         $this->assertSame($admin->id, $order->user_id); // still filed under that customer
         $r->assertRedirect(route('checkout.success', $order->id));
-        $this->get(route('checkout.success', $order->id))->assertOk()->assertDontSee('Account Created');
+        $this->get(route('checkout.success', $order->id))->assertOk()->assertDontSee('Account Created')
+            ->assertSee('This phone number already has an account');
         $this->get('/admin')->assertRedirect(route('login'));
 
         // another browser can't open that confirmation page
         $this->flushSession();
         $this->withCookie(config('session.cookie'), \Illuminate\Support\Str::random(40))
             ->get(route('checkout.success', $order->id))->assertForbidden();
+    }
+
+    public function test_a_customer_who_verified_their_number_by_sms_is_signed_into_their_account(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer', 'phone' => '01712345679']);
+        $admin = User::factory()->create(['role' => 'admin', 'phone' => '01912345679']);
+
+        $this->withSession(['checkout_phone_verified' => ['phone' => '01712345679', 'until' => time() + 600]]);
+        $this->checkout('01712345679');
+        $this->assertAuthenticatedAs($customer);
+
+        // a staff account is never opened this way, even with a verified code
+        auth()->logout();
+        $this->flushSession();
+        $this->withSession(['checkout_phone_verified' => ['phone' => '01912345679', 'until' => time() + 600]]);
+        $this->checkout('01912345679');
+        $this->assertGuest();
     }
 
     public function test_a_new_phone_still_creates_and_signs_in_its_own_account(): void

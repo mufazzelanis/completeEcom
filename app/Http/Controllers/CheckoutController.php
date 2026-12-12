@@ -549,6 +549,12 @@ class CheckoutController extends Controller
 
             if ($existingUser) {
                 $orderUser = $existingUser;
+                // Proved the number is theirs with the SMS code in this browser → open their own
+                // customer account. Never a staff account, and never on a typed number alone.
+                if ($existingUser->role === 'customer' && ($existingUser->is_active ?? true)
+                    && CheckoutPhoneController::isVerified($request->shipping_phone)) {
+                    Auth::login($existingUser);
+                }
             } else {
                 $user = User::create([
                     'name' => $request->shipping_name,
