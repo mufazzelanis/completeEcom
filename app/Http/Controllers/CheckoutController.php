@@ -36,7 +36,9 @@ class CheckoutController extends Controller
             'variant_combination_id' => 'nullable|exists:product_variant_combinations,id',
         ]);
 
-        $product = Product::findOrFail($request->product_id);
+        // only what the shop sells: a switched-off, unapproved or suspended-vendor product could
+        // still be bought by posting its id
+        $product = Product::active()->findOrFail($request->product_id);
         $combination = null;
 
         if ($product->isVariable()) {
@@ -54,6 +56,9 @@ class CheckoutController extends Controller
 
         if ($availableQty < $request->quantity) {
             return back()->with('error', 'Insufficient stock.');
+        }
+        if ($limitError = $product->flashLimitError((int) $request->quantity)) {
+            return back()->with('error', $limitError);
         }
 
         session(['buy_now' => [
@@ -226,6 +231,18 @@ class CheckoutController extends Controller
         if ($cartItems->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
+        // switched off / unapproved after it went into the cart, or a price below zero (a seller's
+        // variant price was never checked) — never sell those
+        if ($bad = $cartItems->first(fn ($item) => ! $item->product || ! $item->product->is_active
+                || $item->product->approval_status !== 'approved' || (float) $item->unit_price < 0)) {
+            return redirect()->route('cart.index')->with('error', '"' . ($bad->product?->name ?? 'An item') . '" is no longer available — please remove it from your cart to continue.');
+        }
+        // flash deal per-order cap — the cart checked it when items were added, but not Buy Now or a cart built up over time
+        foreach ($cartItems->groupBy('product_id') as $lines) {
+            if ($limitError = $lines->first()->product->flashLimitError((int) $lines->sum('quantity'))) {
+                return redirect()->route('cart.index')->with('error', '"' . $lines->first()->product->name . '": ' . $limitError);
+            }
+        }
         // the admin switched one of these to "out of stock" after it went into the cart
         // (a pre-order is exactly how a switched-off product is still sold — never blocked here)
         if (! $this->isPreorder() && $blocked = $cartItems->first(fn ($item) => $item->product?->marked_out_of_stock)) {
@@ -328,7 +345,7 @@ class CheckoutController extends Controller
         if (\App\Models\ActivityLog::automationSignal($request)) {
             return response()->noContent();
         }
-        $phone = \App\Support\PhoneValidator::normalize((string) $request->input('phone'));
+        $phone = \App\Support\PhoneValidator::normalize(is_string($request->input('phone')) ? $request->input('phone') : '');
         if (! $phone || \App\Support\PhoneValidator::problem($phone)) {
             return response()->noContent();
         }
@@ -337,7 +354,7 @@ class CheckoutController extends Controller
             return response()->noContent();
         }
 
-        $clean = fn ($key, $max) => mb_substr(trim(strip_tags((string) $request->input($key))), 0, $max) ?: null;
+        $clean = fn ($key, $max) => is_string($v = $request->input($key)) ? (mb_substr(trim(strip_tags($v)), 0, $max) ?: null) : null;
         $lead = \App\Models\CheckoutLead::where('session_id', session()->getId())
             ->whereIn('status', ['open', 'contacted'])
             ->latest('id')
@@ -450,6 +467,18 @@ class CheckoutController extends Controller
         if ($cartItems->isEmpty()) {
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
+        // switched off / unapproved after it went into the cart, or a price below zero (a seller's
+        // variant price was never checked) — never sell those
+        if ($bad = $cartItems->first(fn ($item) => ! $item->product || ! $item->product->is_active
+                || $item->product->approval_status !== 'approved' || (float) $item->unit_price < 0)) {
+            return redirect()->route('cart.index')->with('error', '"' . ($bad->product?->name ?? 'An item') . '" is no longer available — please remove it from your cart to continue.');
+        }
+        // flash deal per-order cap — the cart checked it when items were added, but not Buy Now or a cart built up over time
+        foreach ($cartItems->groupBy('product_id') as $lines) {
+            if ($limitError = $lines->first()->product->flashLimitError((int) $lines->sum('quantity'))) {
+                return redirect()->route('cart.index')->with('error', '"' . $lines->first()->product->name . '": ' . $limitError);
+            }
+        }
         // the admin switched one of these to "out of stock" after it went into the cart
         // (a pre-order is exactly how a switched-off product is still sold — never blocked here)
         if (! $this->isPreorder() && $blocked = $cartItems->first(fn ($item) => $item->product?->marked_out_of_stock)) {
@@ -507,14 +536,19 @@ class CheckoutController extends Controller
         }
 
         // ── Auto-create / find account by phone ──────────────────────────────
+        // The order belongs to $orderUser. A phone that already has an account gets the order on
+        // that account but the visitor is NOT signed in: typing someone's phone number must never
+        // open their account (it used to — any account, admins included). Only a brand-new account,
+        // made right here for this visitor, signs in.
         $accountCreated = false;
+        $orderUser = auth()->user();
         if (! auth()->check()) {
             $phone = preg_replace('/[^0-9]/', '', normalize_digits($request->shipping_phone));
             // Numbers are now stored in 01XXXXXXXXX form, but older accounts may hold 8801… / +8801… — match all so nobody gets a duplicate account.
             $existingUser = User::whereIn('phone', array_unique([$phone, '88' . $phone, '+88' . $phone, ltrim($phone, '0')]))->first();
 
             if ($existingUser) {
-                Auth::login($existingUser);
+                $orderUser = $existingUser;
             } else {
                 $user = User::create([
                     'name' => $request->shipping_name,
@@ -535,6 +569,7 @@ class CheckoutController extends Controller
                 }
 
                 Auth::login($user);
+                $orderUser = $user;
                 $accountCreated = true;
                 // its password is random — the success page offers to set a real one (SetPasswordController)
                 session(['can_set_password' => $user->id]);
@@ -549,7 +584,7 @@ class CheckoutController extends Controller
             $order = DB::transaction(function () use (
                 $request, $cartItems, $subtotal, $discount, $shipping, $shippingZone,
                 $paymentCharge, $total, $couponCode, $couponId, $promoCodeId, $pointsRedeemed, $pointsDiscountValue, $paymentMethod, $isBuyNow,
-                $guestToken, $isPreorder, $advance, &$stockError, &$discountError
+                $guestToken, $isPreorder, $advance, &$stockError, &$discountError, $orderUser
             ) {
             // Row-lock + re-check every cart item's stock before writing anything — without
             // this, two customers checking out the same last unit at the same moment could
@@ -615,7 +650,7 @@ class CheckoutController extends Controller
             if ($promoCodeId) {
                 $claimed = PromoCode::where('id', $promoCodeId)
                     ->whereNull('used_at')
-                    ->update(['user_id' => auth()->id(), 'used_at' => now()]);
+                    ->update(['user_id' => $orderUser?->id, 'used_at' => now()]);
                 if (! $claimed) {
                     $discountError = 'This promo code has already been used. Please remove it and try again.';
                     return null;
@@ -638,7 +673,7 @@ class CheckoutController extends Controller
             $paymentStatus = 'pending';
 
             $order = Order::create([
-                'user_id' => auth()->id(),
+                'user_id' => $orderUser?->id,
                 'guest_email' => null,
                 'guest_token' => $guestToken,
                 'order_number' => Order::generateOrderNumber(),
@@ -800,7 +835,7 @@ class CheckoutController extends Controller
             report($e);
         }
 
-        $user = auth()->user();
+        $user = $orderUser;
         NotificationDispatcher::customer('order_placed', $user, [
             'order_number' => $order->order_number,
             'total' => '৳'.number_format($order->total, 2),
@@ -814,6 +849,10 @@ class CheckoutController extends Controller
             '_order' => $order,
         ]);
 
+        // this browser placed it — lets a visitor who was not signed in (order on an existing
+        // account, see above) see its confirmation page, and nobody else
+        session()->push('placed_orders', $order->id);
+
         LiveVisitorController::markOrdered(); // Admin → Live Visitors funnel
 
         return redirect()->route('checkout.success', $order->id)
@@ -825,7 +864,8 @@ class CheckoutController extends Controller
         // Explicit auth()->check() first — if $order->user_id were ever null
         // (e.g. a legacy or future true-guest order), an unauthenticated visitor's
         // auth()->id() is also null, and `null !== null` would wrongly pass.
-        if (! auth()->check() || $order->user_id !== auth()->id()) {
+        $own = auth()->check() && $order->user_id === auth()->id();
+        if (! $own && ! in_array($order->id, (array) session('placed_orders', []), true)) {
             abort(403);
         }
         $order->load('payment', 'items.product');

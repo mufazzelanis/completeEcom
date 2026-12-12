@@ -55,6 +55,7 @@ class EmailCampaign extends Model
             default         => User::where('is_active', true),
         };
 
-        return $query->whereNotIn('id', $optedOut)->get();
+        // accounts made at checkout by phone have no email address to send to
+        return $query->whereNotIn('id', $optedOut)->whereNotNull('email')->where('email', '!=', '')->get();
     }
 }

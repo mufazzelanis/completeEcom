@@ -9,7 +9,7 @@
     // the success green fixed; everything is page-local CSS (ty-*) so it doesn't depend on which
     // Tailwind classes happen to be in the compiled build, and has its own dark-mode rules.
     $brand = setting('primary_color', '#ea580c');
-    $firstName = \Illuminate\Support\Str::of($order->shipping_name ?: auth()->user()->name)->trim()->explode(' ')->first();
+    $firstName = \Illuminate\Support\Str::of($order->shipping_name ?: (auth()->user()?->name ?? ''))->trim()->explode(' ')->first();
     $money = fn ($v) => '৳' . number_format((float) $v, fmod((float) $v, 1.0) == 0.0 ? 0 : 2);
     $isCod = in_array(strtolower((string) $order->payment_method), ['cod', 'cash_on_delivery'], true);
     $paymentLabel = \App\Services\Notifications\OrderEmail::paymentLabel($order->payment_method);
@@ -132,7 +132,13 @@
             @endif
         </div>
 
-        @php $showAccountBox = ($accountCreated ?? false) || session('password_set') || session('can_set_password') === auth()->id(); @endphp
+        @php
+            // only for a signed-in shopper: an order placed on an existing account (phone typed at
+            // checkout) is not signed in — and null === null must not show someone an account box
+            $signedIn = auth()->check();
+            $accountCreated = $signedIn && ($accountCreated ?? false);
+            $showAccountBox = $signedIn && ($accountCreated || session('password_set') || session('can_set_password') === auth()->id());
+        @endphp
         <div class="max-w-2xl mx-auto ty-acct" @if($showAccountBox) style="margin-top:1.25rem" @endif>
         @if($accountCreated ?? false)
             <div class="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 text-left">
@@ -149,11 +155,11 @@
 
         {{-- First password for the account just created (it's random otherwise, with no email to
              reset through) — offered for the whole session, so it survives a page refresh. --}}
-        @if(session('password_set'))
+        @if($signedIn && session('password_set'))
             <div class="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 text-left">
                 <p class="text-sm font-semibold text-green-700">✓ Password saved — log in any time with {{ auth()->user()->phone }} and your password.</p>
             </div>
-        @elseif(session('can_set_password') === auth()->id())
+        @elseif($signedIn && session('can_set_password') === auth()->id())
             {{-- Same <x-auth-field> as the login page (eye button to show/hide each field), plus a
                  live strength meter, match check and Caps Lock warning; Save stays disabled until
                  the password is valid and both fields match. Meter colors are inline hex, not

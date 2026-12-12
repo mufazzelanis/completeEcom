@@ -13,7 +13,7 @@ class SearchController extends Controller
 {
     public function suggest(Request $request)
     {
-        $q = trim($request->get('q', ''));
+        $q = is_string($request->get('q')) ? trim($request->get('q')) : '';
         if (strlen($q) < 2) {
             return response()->json(['products' => [], 'categories' => []]);
         }
@@ -27,7 +27,7 @@ class SearchController extends Controller
         }
 
         $categories = Category::where('is_active', true)
-            ->where('name', 'like', "%$q%")
+            ->where('name', 'like', '%' . addcslashes($q, '%_\\') . '%') // "%%" is text, not "everything"
             ->limit(4)
             ->get(['id', 'name', 'slug']);
 

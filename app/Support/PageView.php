@@ -131,12 +131,13 @@ class PageView
 
         // not $product->increment(): that also bumps updated_at, so every visit (bots included)
         // made the sitemap claim ~2,300 products changed today and Google learns to ignore <lastmod>
-        Product::whereKey($product->id)->toBase()->increment('views');
         $userId = auth()->id();
         $sessionId = session()->getId();
 
         // after the response: the visitor never waits on these writes / the CAPI dispatch
         after_response(function () use ($product, $data, $url, $ref, $userId, $sessionId) {
+            // here too: the hourly Trending update locks product rows for a moment
+            Product::whereKey($product->id)->toBase()->increment('views');
             ActivityLogger::log('product.view', "Viewed product: {$product->name}", $product, [], $url, $ref);
             // Per-visitor history behind the homepage personalized section
             ProductView::record($product->id, $userId, $sessionId);

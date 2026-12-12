@@ -132,6 +132,10 @@ class SocialAuthController extends Controller
             'name' => $socialUser->getName(),
         ]);
 
+        if (! ($user->is_active ?? true)) {
+            return redirect()->route('login')->with('error', 'This account has been disabled. Please contact the shop.');
+        }
+
         Auth::login($user, remember: true);
         request()->session()->regenerate();
 

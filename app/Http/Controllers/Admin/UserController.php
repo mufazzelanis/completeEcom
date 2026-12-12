@@ -52,6 +52,9 @@ class UserController extends Controller
             'role'     => 'required|exists:roles,name',
             'phone'    => 'nullable|string|max:20',
         ]);
+        if (! $this->managesAccess() && $request->role !== 'customer') {
+            return back()->withInput()->with('error', 'Only an admin (or a role with "Manage roles") can create staff accounts.');
+        }
 
         User::create([
             'name'      => $request->name,
@@ -74,6 +77,9 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        if ($guard = $this->guardTarget($user)) {
+            return $guard;
+        }
         if ($user->id === auth()->id()) {
             return redirect()->route('profile.edit')->with('error', 'Manage your own account from your profile page.');
         }
@@ -93,6 +99,11 @@ class UserController extends Controller
             return redirect()->route('profile.edit')->with('error', 'Manage your own account from your profile page.');
         }
 
+        $guard = $this->guardTarget($user);
+        if ($guard) {
+            return $guard;
+        }
+
         $request->validate([
             'name'      => 'required|string|max:255',
             'email'     => 'required|email|unique:users,email,' . $user->id,
@@ -101,6 +112,18 @@ class UserController extends Controller
             'is_active' => 'boolean',
             'password'  => ['nullable', 'confirmed', Rules\Password::defaults()],
         ]);
+
+        // Without "Manage roles" the role, permissions and a staff account's sign-in details stay as
+        // they are — a manager could otherwise make themselves (or a friend) an admin, or take over
+        // the admin's account by changing its email/password.
+        if (! $this->managesAccess()) {
+            if ($request->role !== $user->role) {
+                return back()->withInput()->with('error', 'Only an admin (or a role with "Manage roles") can change roles or permissions.');
+            }
+            if ($user->canAccessAdmin() && ($request->email !== $user->email || $request->filled('password'))) {
+                return back()->withInput()->with('error', "Only an admin can change a staff account's email or password.");
+            }
+        }
 
         // Prevent removing the last admin
         if ($user->isAdmin() && $request->role !== 'admin') {
@@ -125,13 +148,16 @@ class UserController extends Controller
         $user->update($data);
 
         // Save per-user permission overrides
-        $this->saveUserPermissions($user, $request->input('user_permissions', []));
+        if ($this->managesAccess()) $this->saveUserPermissions($user, $request->input('user_permissions', []));
 
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
     }
 
     public function destroy(User $user)
     {
+        if ($guard = $this->guardTarget($user)) {
+            return $guard;
+        }
         if ($user->id === auth()->id()) {
             return back()->with('error', 'You cannot delete your own account.');
         }
@@ -156,5 +182,23 @@ class UserController extends Controller
                 ]);
             }
         });
+    }
+
+    /** Admin, or a role granted "Manage roles": may hand out roles and permissions. */
+    private function managesAccess(): bool
+    {
+        $me = auth()->user();
+
+        return $me->isAdmin() || $me->hasPermission('users.manage_roles');
+    }
+
+    /** Only an admin may edit or delete an admin account. */
+    private function guardTarget(User $user)
+    {
+        if ($user->isAdmin() && ! auth()->user()->isAdmin()) {
+            return redirect()->route('admin.users.index')->with('error', 'Only an admin can change an admin account.');
+        }
+
+        return null;
     }
 }

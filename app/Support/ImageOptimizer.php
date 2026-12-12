@@ -30,6 +30,22 @@ class ImageOptimizer
     public static ?string $lastError = null;
 
     /**
+     * Extension for an upload GD did not re-encode (GIF, BMP, or an image GD cannot read): taken from
+     * the file's real content, never the uploader's file name — a GIF renamed "x.html" would otherwise
+     * be saved and served as a web page on the shop's own domain. Anything that is not an image is refused.
+     */
+    public static function fallbackExtension(UploadedFile $file): string
+    {
+        $ext = strtolower((string) $file->guessExtension());
+        $ext = $ext === 'jpeg' ? 'jpg' : $ext;
+        if (! in_array($ext, ['jpg', 'png', 'webp', 'gif', 'avif', 'bmp', 'ico'], true)) {
+            throw new \InvalidArgumentException('Only image files (JPG, PNG, WebP or GIF) can be uploaded.');
+        }
+
+        return $ext;
+    }
+
+    /**
      * Resize + re-encode an uploaded image and store it, returning the stored path — a drop-in
      * replacement for `$file->store($directory, $disk)`.
      */
@@ -37,7 +53,7 @@ class ImageOptimizer
     {
         $result = self::optimize($file->getRealPath(), $file->getMimeType(), $maxDimension, $quality);
 
-        $extension = $result['extension'] ?? ($file->getClientOriginalExtension() ?: $file->extension());
+        $extension = $result['extension'] ?? self::fallbackExtension($file);
         $bytes = $result['bytes'] ?? file_get_contents($file->getRealPath());
         $path = trim($directory, '/') . '/' . Str::random(40) . '.' . $extension;
 
@@ -59,7 +75,7 @@ class ImageOptimizer
     {
         $result = self::optimizeCropped($file->getRealPath(), $file->getMimeType(), $targetWidth, $targetHeight, $quality);
 
-        $extension = $result['extension'] ?? ($file->getClientOriginalExtension() ?: $file->extension());
+        $extension = $result['extension'] ?? self::fallbackExtension($file);
         $bytes = $result['bytes'] ?? file_get_contents($file->getRealPath());
         $path = trim($directory, '/') . '/' . Str::random(40) . '.' . $extension;
 

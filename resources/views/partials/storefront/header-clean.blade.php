@@ -13,7 +13,7 @@
     $chxFlash = \App\Support\StorefrontCache::remember('header_flash', function () {
         $sale = \App\Models\FlashSale::current();
         if (! $sale) {
-            return null;
+            return false; // not null: a cached null counts as "not cached", so the query ran on every page
         }
         $pct = (int) $sale->products()->reorder()->where('discount_type', 'percent')->max('discount_value');
 

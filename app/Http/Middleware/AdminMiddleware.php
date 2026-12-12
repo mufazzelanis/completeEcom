@@ -15,6 +15,15 @@ class AdminMiddleware
             return redirect()->route('login')->with('error', 'Please log in to access the admin panel.');
         }
 
+        // switched off in Admin → Users while still signed in
+        if (! (auth()->user()->is_active ?? true)) {
+            \Illuminate\Support\Facades\Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('error', 'This account has been disabled.');
+        }
+
         if (!auth()->user()->canAccessAdmin()) {
             abort(403, 'You do not have permission to access the admin panel.');
         }
@@ -26,6 +35,17 @@ class AdminMiddleware
         // On by default (secure-by-default), but toggleable off from Settings →
         // Security for local testing/convenience. An unconfigured account is simply
         // routed to setup, never hard-locked out.
+        // A 2FA account signed in any other way than the password + code step (social login, an old
+        // session) has not proved the code in this session — sign out and go through it again.
+        if (setting('two_factor_enabled', '1') === '1' && auth()->user()->hasTwoFactorEnabled()
+            && (int) $request->session()->get('2fa_passed') !== (int) auth()->id()) {
+            \Illuminate\Support\Facades\Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('error', 'Please sign in again with your password and the verification code to open the admin panel.');
+        }
+
         if (setting('two_factor_enabled', '1') === '1' && !auth()->user()->hasTwoFactorEnabled() && !$request->routeIs('admin.two-factor.*')) {
             return redirect()->route('admin.two-factor.show')
                 ->with('warning', 'Two-factor authentication is required for admin accounts. Please set it up to continue.');

@@ -87,6 +87,8 @@ class TwoFactorChallengeController extends Controller
 
         Auth::login($user, $remember);
         $request->session()->regenerate();
+        // read by AdminMiddleware: an admin session must have passed this code step, not only the password
+        $request->session()->put('2fa_passed', $user->id);
 
         $this->mergeGuestCart($guestSessionId);
         $this->mergeGuestWishlist($guestSessionId);

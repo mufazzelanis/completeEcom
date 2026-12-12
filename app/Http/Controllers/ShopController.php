@@ -224,7 +224,8 @@ class ShopController extends Controller
         if ($request->filled('sort')) {
             // a search with no sort picked is ordered by how well each product matches it
             match($request->sort) {
-                'relevance'  => $query->orderByRelevance($request->search),
+                // "Best match" is always in the sort menu — without a search there is nothing to match, so newest
+                'relevance'  => is_string($request->search) && trim($request->search) !== '' ? $query->orderByRelevance($request->search) : $query->latest(),
                 'price_low'  => $query->orderBy('price', 'asc'),
                 'price_high' => $query->orderBy('price', 'desc'),
                 'name'       => $query->orderBy('name', 'asc'),

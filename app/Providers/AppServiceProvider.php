@@ -107,6 +107,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('admin-alerts-feed', fn (Request $request) => Limit::perMinute(120)->by('aa-feed:' . ($request->user()?->id ?? $request->ip())));
         RateLimiter::for('admin-alerts-action', fn (Request $request) => Limit::perMinute(30)->by('aa-action:' . ($request->user()?->id ?? $request->ip())));
         RateLimiter::for('admin-alerts-test', fn (Request $request) => Limit::perMinute(10)->by('aa-test:' . ($request->user()?->id ?? $request->ip())));
+        // order forms: the per-session limit inside the controllers is reset by a bot that drops its
+        // cookies — this one is per IP, and generous because mobile networks share IPs (CGNAT)
+        RateLimiter::for('place-order', fn (Request $request) => Limit::perMinute(20)->by('order-ip:' . $request->ip()));
 
         Event::listen(Login::class, RecordLoginActivityListener::class);
         Event::listen(Logout::class, RecordLogoutActivityListener::class);

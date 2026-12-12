@@ -62,6 +62,13 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // an account switched off in Admin → Users must not sign in
+        if (! ($user->is_active ?? true)) {
+            throw ValidationException::withMessages([
+                'email' => 'This account has been disabled. Please contact the shop.',
+            ]);
+        }
+
         // The global toggle is a true kill switch: even an account that already
         // completed 2FA setup skips the challenge while it's off, not just accounts
         // that never set it up — otherwise turning it "off" would silently do nothing

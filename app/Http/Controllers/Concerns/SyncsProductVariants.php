@@ -32,8 +32,13 @@ trait SyncsProductVariants
                 'sort_order' => $i,
                 'is_active'  => !empty($row['is_active']),
             ];
-            if ($request->hasFile("color_images.{$i}")) {
-                $attrs['image'] = $request->file("color_images.{$i}")->store('products/colors', 'public');
+            // checked here: the product forms' validation never covered color_images, so a seller could
+            // upload an .html/.svg page and have it served from the shop's domain
+            $colorImage = $request->file("color_images.{$i}");
+            if ($colorImage instanceof \Illuminate\Http\UploadedFile && $colorImage->isValid()
+                && in_array($colorImage->getMimeType(), ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)
+                && $colorImage->getSize() <= 4 * 1024 * 1024) {
+                $attrs['image'] = \App\Support\ImageOptimizer::store($colorImage, 'products/colors', 'public', 800);
             }
 
             if (!empty($row['id'])) {
@@ -118,8 +123,8 @@ trait SyncsProductVariants
                 'product_color_id' => $colorId,
                 'product_size_id'  => $sizeId,
                 'sku'        => $row['sku'] ?? null ?: null,
-                'price'      => $row['price'] ?? null ?: null,
-                'stock'      => (int) ($row['stock'] ?? 0),
+                'price'      => is_numeric($row['price'] ?? null) && (float) $row['price'] > 0 ? round((float) $row['price'], 2) : null, // never below zero
+                'stock'      => max(0, (int) ($row['stock'] ?? 0)),
                 'sort_order' => $i,
                 'is_active'  => !empty($row['is_active']),
             ];

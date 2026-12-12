@@ -17,7 +17,7 @@ class StockAlertController extends Controller
             return response()->json(['message' => 'Thanks!']); // bots get a polite no-op
         }
 
-        $phone = PhoneValidator::normalize((string) $request->input('phone'));
+        $phone = PhoneValidator::normalize(is_string($request->input('phone')) ? $request->input('phone') : '');
         if (!$phone || ($problem = PhoneValidator::problem($phone))) {
             return response()->json(['message' => $problem ?? 'Please enter a valid mobile number, e.g. 01XXXXXXXXX.'], 422);
         }

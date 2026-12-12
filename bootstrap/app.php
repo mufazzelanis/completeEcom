@@ -58,7 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Laravel failed to decrypt them and read null, so the Conversions API never sent fbp and
         // rebuilt fbc itself (Meta Diagnostics: "missing user data", "modified fbclid in fbc")
         $middleware->encryptCookies(except: ['blg', '_fbp', '_fbc']);
-        $middleware->web(prepend: [\App\Http\Middleware\ServerTiming::class, ForceHttps::class]);
+        $middleware->web(prepend: [\App\Http\Middleware\ServerTiming::class, ForceHttps::class, \App\Http\Middleware\RejectArrayQuery::class]);
         // Link: rel=preload headers for the Vite CSS/JS — Cloudflare Early Hints replays them as a
         // 103 response straight from its edge, so the browser starts fetching the (edge-cached)
         // assets while the origin is still building the page.
@@ -157,6 +157,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('products:popularity')->hourly()->withoutOverlapping();
         $schedule->call(fn () => \App\Models\WebVital::where('created_at', '<', now()->subDays(30))->delete())
             ->name('web-vitals:prune')->dailyAt('03:20');
+        // expired cache rows, abandoned guest carts, old log rows — see PruneLogs for what is kept
+        $schedule->command('maintenance:prune-logs')->dailyAt('04:30')->timezone('Asia/Dhaka')->withoutOverlapping(60);
         // weekly backup to Google Drive (Admin → Backups) — Friday night, the quietest time; skipped until Drive is connected
         $schedule->command('backup:run')->weeklyOn(5, '03:00')->timezone('Asia/Dhaka')
             ->when(fn () => \App\Services\Backup\GoogleDrive::connected() && setting('backup_enabled', '1') === '1')

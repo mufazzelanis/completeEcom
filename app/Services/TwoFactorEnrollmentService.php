@@ -48,6 +48,7 @@ class TwoFactorEnrollmentService
         $user->two_factor_recovery_codes = $recoveryCodes;
         $user->two_factor_confirmed_at = now();
         $user->save();
+        session(['2fa_passed' => $user->id]); // just proved the code — this session counts as 2FA-verified
 
         return $recoveryCodes;
     }

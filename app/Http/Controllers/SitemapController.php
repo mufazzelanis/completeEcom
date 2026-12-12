@@ -17,6 +17,14 @@ class SitemapController extends Controller
             abort(404);
         }
 
+        // built at most once an hour: 2,500+ URLs took 1.5–2.5 s and 30+ queries on every crawl
+        $xml = \Illuminate\Support\Facades\Cache::remember('sitemap_xml', 3600, fn () => $this->buildXml());
+
+        return Response::make($xml, 200, ['Content-Type' => 'application/xml']);
+    }
+
+    private function buildXml(): string
+    {
         $urls = [];
         // absolute URL for an image path (Google Images reads <image:loc> from the sitemap)
         $img = fn (?string $path) => \App\Support\Watermark::publicUrl($path); // the address really served, never a redirect
@@ -107,9 +115,7 @@ class SitemapController extends Controller
             ];
         }
 
-        $xml = view('sitemap', compact('urls'))->render();
-
-        return Response::make($xml, 200, ['Content-Type' => 'application/xml']);
+        return view('sitemap', compact('urls'))->render();
     }
 
     /**

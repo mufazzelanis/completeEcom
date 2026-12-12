@@ -275,6 +275,12 @@ class Product extends Model
         return $this->hasMany(ProductVariantCombination::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    /** A sale price of 0 (or blank) means "no sale" — saved as-is it sold the product for ৳0. */
+    public function setSalePriceAttribute($value): void
+    {
+        $this->attributes['sale_price'] = is_numeric($value) && (float) $value > 0 ? $value : null;
+    }
+
     public function getEffectivePriceAttribute()
     {
         return $this->sale_price ?? $this->price;
@@ -387,6 +393,17 @@ class Product extends Model
                 $q->whereNull('seller_id')
                     ->orWhereHas('seller', fn ($s) => $s->whereNotIn('status', ['suspended', 'rejected']));
             });
+    }
+
+    /** The flash deal's per-order cap — checked when adding to the cart, on Buy Now and again at checkout. */
+    public function flashLimitError(int $totalQuantity): ?string
+    {
+        $flash = $this->activeFlashSaleProduct;
+        $max = $flash && $flash->isAvailable() ? $flash->maxPerOrder() : null;
+
+        return $max !== null && $totalQuantity > $max
+            ? "Flash deal limit: you can buy up to {$max} of this item per order."
+            : null;
     }
 
     public function isApproved(): bool

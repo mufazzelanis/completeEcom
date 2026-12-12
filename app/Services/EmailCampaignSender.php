@@ -67,7 +67,7 @@ class EmailCampaignSender
                 $log->update(['status' => 'sent', 'sent_at' => now()]);
                 $sent++;
             } catch (\Throwable $e) {
-                $log->update(['status' => 'failed', 'error' => $e->getMessage(), 'sent_at' => now()]);
+                $log->update(['status' => 'failed', 'error' => \Illuminate\Support\Str::limit($e->getMessage(), 250), 'sent_at' => now()]);
                 $failed++;
             }
         }

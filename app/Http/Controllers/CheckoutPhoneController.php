@@ -55,9 +55,9 @@ class CheckoutPhoneController extends Controller
 
     public function send(Request $request)
     {
-        $local = PhoneValidator::normalize($request->input('phone'));
+        $local = PhoneValidator::normalize(is_string($request->input('phone')) ? $request->input('phone') : null);
         if (! $local || PhoneValidator::looksFake($local)) {
-            return response()->json(['message' => PhoneValidator::problem($request->input('phone')) ?? 'Invalid phone number.'], 422);
+            return response()->json(['message' => PhoneValidator::problem((string) (is_string($request->input('phone')) ? $request->input('phone') : '')) ?? 'Invalid phone number.'], 422);
         }
         if (! self::required()) {
             return response()->json(['ok' => true, 'skipped' => true]);
@@ -83,7 +83,7 @@ class CheckoutPhoneController extends Controller
 
     public function verify(Request $request)
     {
-        $local = PhoneValidator::normalize($request->input('phone'));
+        $local = PhoneValidator::normalize(is_string($request->input('phone')) ? $request->input('phone') : null);
         $code = trim((string) $request->input('code'));
         if (! $local || ! preg_match('/^\d{6}$/', $code)) {
             return response()->json(['message' => 'Enter the 6-digit code.'], 422);

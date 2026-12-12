@@ -94,12 +94,12 @@ class LandingPageController extends Controller
         // require address" switches let orders through with no address at all.)
         $request->merge(array_map(fn ($v) => is_string($v) ? trim(preg_replace('/\s+/u', ' ', $v)) : $v, $request->only(['name', 'phone', 'address'])));
         $rules = [
-            'name'     => ['required', 'string', 'min:2', 'max:255', function ($attr, $value, $fail) {
+            'name'     => ['bail', 'required', 'string', 'min:2', 'max:255', function ($attr, $value, $fail) {
                 if (preg_match_all('/\p{L}/u', (string) $value) < 2) {
                     $fail('আপনার নাম লিখুন (শুধু সংখ্যা বা চিহ্ন নয়)।');
                 }
             }],
-            'phone'    => ['required', 'string', 'max:30', function ($attr, $value, $fail) {
+            'phone'    => ['bail', 'required', 'string', 'max:30', function ($attr, $value, $fail) {
                 // a number the courier and the confirmation call can reach, whatever the phone-check setting
                 if (\App\Support\PhoneValidator::normalize($value) === null) {
                     $fail('সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন 01712345678)।');
@@ -107,8 +107,8 @@ class LandingPageController extends Controller
                     $fail('নম্বরটি সঠিক মনে হচ্ছে না — আপনার আসল চালু মোবাইল নম্বর দিন।');
                 }
             }],
-            'address'  => ['required', 'string', 'min:10', 'max:500', function ($attr, $value, $fail) {
-                if (!\App\Support\AddressCheck::looksReal((string) $value, (string) request('phone'))) {
+            'address'  => ['bail', 'required', 'string', 'min:10', 'max:500', function ($attr, $value, $fail) {
+                if (!\App\Support\AddressCheck::looksReal((string) $value, is_string(request('phone')) ? request('phone') : '')) {
                     $fail(\App\Support\AddressCheck::MESSAGE);
                 }
             }],

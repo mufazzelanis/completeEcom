@@ -173,7 +173,9 @@ class CartController extends Controller
             'variant_combination_id' => 'nullable|exists:product_variant_combinations,id',
         ]);
 
-        $product = Product::findOrFail($request->product_id);
+        // only what the shop sells: a switched-off, unapproved or suspended-vendor product could
+        // still be bought by posting its id
+        $product = Product::active()->findOrFail($request->product_id);
         $combination = null;
 
         if ($product->isVariable()) {
@@ -328,12 +330,7 @@ class CartController extends Controller
     /** A flash deal's per-order cap (or its remaining units) caps how many one cart may hold. */
     private function flashLimitError(Product $product, int $totalQuantity): ?string
     {
-        $flash = $product->activeFlashSaleProduct;
-        $max = $flash && $flash->isAvailable() ? $flash->maxPerOrder() : null;
-
-        return $max !== null && $totalQuantity > $max
-            ? "Flash deal limit: you can buy up to {$max} of this item per order."
-            : null;
+        return $product->flashLimitError($totalQuantity);
     }
 
     public function remove(Cart $cart)

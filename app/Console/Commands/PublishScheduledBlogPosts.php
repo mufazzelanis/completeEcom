@@ -13,9 +13,14 @@ class PublishScheduledBlogPosts extends Command
 
     public function handle(): int
     {
-        $count = BlogPost::where('status', 'scheduled')
-            ->where('published_at', '<=', now())
-            ->update(['status' => 'published']);
+        // one by one through save(), not a bulk update: BlogPost's saved hook tells IndexNow
+        // (Bing, Yandex) about the new post, and a bulk update skips model hooks
+        $count = 0;
+        BlogPost::where('status', 'scheduled')->where('published_at', '<=', now())->each(function (BlogPost $post) use (&$count) {
+            $post->status = 'published';
+            $post->save();
+            $count++;
+        });
 
         $this->info("Published {$count} scheduled post(s).");
 

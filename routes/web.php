@@ -248,7 +248,7 @@ Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.in
 
 // Checkout Routes
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:place-order')->name('checkout.store');
 // A page Turbo prefetched on hover reports here once it's actually shown (App\Support\PageView).
 // No CSRF token: the body is an encrypted, expiring, single-use token, and landing pages have no meta tag.
 Route::post('/pv', fn (\Illuminate\Http\Request $request) => response()->noContent(
@@ -760,13 +760,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     // SEO Insights — Google Search Console keywords/positions per product, with a to-do list
     Route::prefix('seo-insights')->name('seo-insights.')->middleware('permission:reports.view')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'index'])->name('index');
-        Route::post('connect', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'connect'])->name('connect');
+        Route::post('connect', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'connect'])->middleware('permission:settings.manage')->name('connect');
         Route::post('test', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'test'])->name('test');
         Route::post('sync', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'sync'])->name('sync');
-        Route::post('disconnect', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'disconnect'])->name('disconnect');
+        Route::post('disconnect', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'disconnect'])->middleware('permission:settings.manage')->name('disconnect');
         // "Sign in with Google" connection (when adding the service account's email isn't possible)
-        Route::post('oauth', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'oauthStart'])->name('oauth.start');
-        Route::get('oauth/callback', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'oauthCallback'])->name('oauth.callback');
+        Route::post('oauth', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'oauthStart'])->middleware('permission:settings.manage')->name('oauth.start');
+        Route::get('oauth/callback', [\App\Http\Controllers\Admin\SeoInsightsController::class, 'oauthCallback'])->middleware('permission:settings.manage')->name('oauth.callback');
     });
     // Reports & Analytics
     Route::prefix('reports')->name('reports.')->middleware('permission:reports.view')->group(function () {
@@ -1075,4 +1075,4 @@ require __DIR__.'/auth.php';
 Route::get('/{landingPage:slug}', [LandingPageController::class, 'show'])->name('landing.show');
 // Rate limiting for this route is session-keyed, handled inside LandingPageController@order
 // itself (not this route-level IP-keyed middleware) — see the comment there for why.
-Route::post('/{landingPage:slug}', [LandingPageController::class, 'order'])->name('landing.order');
+Route::post('/{landingPage:slug}', [LandingPageController::class, 'order'])->middleware('throttle:place-order')->name('landing.order');
