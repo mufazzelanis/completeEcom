@@ -26,21 +26,29 @@ document.addEventListener('turbo:load', () => {
         return;
     }
 
-    const vh = window.innerHeight;
-    const pending = [];
-    targets.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top < vh && r.bottom > 0) {
-            el.classList.add('is-visible');
-        } else {
-            pending.push(el);
+    // Which ones are on screen already is asked through an observer (its first callback reports
+    // every target) instead of getBoundingClientRect(), which forced a layout during page load.
+    const first = new IntersectionObserver((entries) => {
+        first.disconnect();
+        const pending = [];
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+            } else {
+                pending.push(entry.target);
+            }
+        });
+        // the visitor may have moved to another page before this ran
+        if (!targets[0].isConnected) {
+            return;
         }
+        root.classList.add('sr-on');
+        watch(pending);
     });
-    root.classList.add('sr-on');
-    if (!pending.length) {
-        return;
-    }
+    targets.forEach((el) => first.observe(el));
+});
 
+function watch(pending) {
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -51,4 +59,4 @@ document.addEventListener('turbo:load', () => {
     }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
 
     pending.forEach((el) => observer.observe(el));
-});
+}

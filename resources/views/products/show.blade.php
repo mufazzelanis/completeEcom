@@ -351,9 +351,9 @@
                 @push('head-styles')
                 <style data-turbo-track="dynamic">
                     .pd-vo { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .55rem .3rem .4rem; border-radius: 999px; font-size: .78rem; font-weight: 800;
-                        color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-200)); }
-                    .pd-vo > svg:first-child { width: 1.1rem; height: 1.1rem; padding: .12rem; border-radius: 999px; color: #fff; background: rgb(var(--brand-600)); }
-                    .pd-vo-bn { font-weight: 600; opacity: .75; }
+                        color: rgb(var(--brand-ink)); background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-200)); }
+                    .pd-vo > svg:first-child { width: 1.1rem; height: 1.1rem; padding: .12rem; border-radius: 999px; color: #fff; background: rgb(var(--brand-btn)); }
+                    .pd-vo-bn { font-weight: 600; }
                     .pd-vo-chev { width: .95rem; height: .95rem; opacity: .6; transition: transform .2s; } .pd-vo-chev.rot { transform: rotate(180deg); }
                     .pd-vo-list { margin-top: .5rem; padding: .6rem .8rem; border-radius: .8rem; font-size: .8rem; line-height: 1.5; color: #334155; background: #f8fafc; box-shadow: inset 0 0 0 1px #e2e8f0; display: grid; gap: .25rem; }
                     .dark .pd-vo { color: rgb(var(--brand-200)); background: rgb(var(--brand-950)); box-shadow: inset 0 0 0 1px rgb(var(--brand-800)); }

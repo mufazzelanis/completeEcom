@@ -163,8 +163,13 @@ function observeHeaderHeight() {
     const headerEl = document.querySelector('header');
     if (!headerEl || !('ResizeObserver' in window)) return;
     headerResizeObserver?.disconnect();
-    headerResizeObserver = new ResizeObserver(() => {
-        document.documentElement.style.setProperty('--header-height', `${headerEl.offsetHeight}px`);
+    let last = 0;
+    headerResizeObserver = new ResizeObserver(([entry]) => {
+        // the size comes with the entry — reading offsetHeight here would force another layout
+        const height = Math.round(entry.borderBoxSize?.[0]?.blockSize ?? headerEl.offsetHeight);
+        if (height === last) return;
+        last = height;
+        document.documentElement.style.setProperty('--header-height', `${height}px`);
     });
     headerResizeObserver.observe(headerEl);
 }

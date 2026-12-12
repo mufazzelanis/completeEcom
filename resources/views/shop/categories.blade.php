@@ -95,7 +95,7 @@
                              x-data="{ more: false }" x-show="matches(@js($search))" x-transition.opacity.duration.200ms data-cp-card>
                         <a href="{{ route('shop.category', $c['slug']) }}" class="cp-banner">
                             <span class="cp-emoji" aria-hidden="true">{{ $c['icon'] }}</span>
-                            @if($c['image'])<img src="{{ image_thumb($c['image'], 600) }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">@endif
+                            @if($c['image'])<img src="{{ image_thumb($c['image'], 800) }}" srcset="{{ image_thumb($c['image'], 400) }} 400w, {{ image_thumb($c['image'], 800) }} 800w" sizes="(min-width: 1024px) 380px, (min-width: 640px) 48vw, 92vw" alt="" loading="lazy" decoding="async" onerror="this.remove()">@endif
                             <span class="cp-shade" aria-hidden="true"></span>
                             <span class="cp-head">
                                 <h2>{{ $c['name'] }}</h2>
@@ -198,19 +198,19 @@
     .cp-kids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15rem .5rem; }
     .cp-kids a { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .42rem .55rem; border-radius: .6rem; font-size: .78rem; font-weight: 600; color: #334155; transition: background .15s, color .15s, padding .15s; }
     .cp-kids a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .cp-kids a em { font-style: normal; flex-shrink: 0; font-size: .65rem; font-weight: 800; padding: .05rem .4rem; border-radius: 999px; color: color-mix(in srgb, var(--c) 85%, #0f172a); background: color-mix(in srgb, var(--c) 12%, #fff); }
-    .cp-kids a:hover, .cp-kids a.is-hit { background: color-mix(in srgb, var(--c) 9%, #fff); color: color-mix(in srgb, var(--c) 85%, #0f172a); padding-left: .75rem; }
+    .cp-kids a em { font-style: normal; flex-shrink: 0; font-size: .65rem; font-weight: 800; padding: .05rem .4rem; border-radius: 999px; color: color-mix(in srgb, var(--c) 55%, #0f172a); background: color-mix(in srgb, var(--c) 12%, #fff); }
+    .cp-kids a:hover, .cp-kids a.is-hit { background: color-mix(in srgb, var(--c) 9%, #fff); color: color-mix(in srgb, var(--c) 55%, #0f172a); padding-left: .75rem; }
     .dark .cp-kids a { color: #d1d5db; }
     .dark .cp-kids a em { color: #fff; background: color-mix(in srgb, var(--c) 35%, #1f2937); }
     .dark .cp-kids a:hover, .dark .cp-kids a.is-hit { background: color-mix(in srgb, var(--c) 16%, #1f2937); color: #fff; }
-    .cp-more { margin-top: .35rem; display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; font-weight: 800; color: color-mix(in srgb, var(--c) 85%, #0f172a); padding: .3rem .55rem; border-radius: .5rem; }
+    .cp-more { margin-top: .35rem; display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; font-weight: 800; color: color-mix(in srgb, var(--c) 55%, #0f172a); padding: .3rem .55rem; border-radius: .5rem; }
     .cp-more:hover { background: color-mix(in srgb, var(--c) 9%, #fff); }
     .cp-more svg { transition: transform .25s; }
     .dark .cp-more { color: color-mix(in srgb, var(--c) 70%, #fff); }
     .cp-none { font-size: .8rem; color: #64748b; padding: .2rem 0 .1rem; }
     .cp-shop { margin-top: .75rem; display: flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; padding: .6rem .9rem; border-radius: .85rem; font-size: .82rem; font-weight: 800;
-        color: color-mix(in srgb, var(--c, rgb(var(--brand-600))) 85%, #0f172a); background: color-mix(in srgb, var(--c, rgb(var(--brand-600))) 9%, #fff); transition: background .2s, gap .2s, color .2s; }
-    .cp-shop:hover { gap: .7rem; background: var(--c, rgb(var(--brand-600))); color: #fff; }
+        color: color-mix(in srgb, var(--c, rgb(var(--brand-600))) 55%, #0f172a); background: color-mix(in srgb, var(--c, rgb(var(--brand-600))) 9%, #fff); transition: background .2s, gap .2s, color .2s; }
+    .cp-shop:hover { gap: .7rem; background: color-mix(in srgb, var(--c, rgb(var(--brand-600))) 55%, #0f172a); color: #fff; }
     .dark .cp-shop { color: #fff; background: color-mix(in srgb, var(--c, rgb(var(--brand-600))) 25%, #1f2937); }
     .cp-empty { text-align: center; padding: 3rem 1rem; }
     .cp-empty .cp-shop { width: auto; }
@@ -227,17 +227,15 @@
     var cards = document.querySelectorAll('[data-cp-card]');
     var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
-            if (!e.isIntersecting) return;
-            e.target.classList.add('cp-show');
-            e.target.classList.remove('cp-hide');
-            io.unobserve(e.target);
+            var card = e.target, hidden = card.classList.contains('cp-hide');
+            // the first report says where each card is: only the ones below the screen are hidden
+            if (!hidden && e.boundingClientRect.top >= innerHeight) { card.classList.add('cp-hide'); return; }
+            if (hidden && !e.isIntersecting) return;
+            if (hidden) { card.classList.add('cp-show'); card.classList.remove('cp-hide'); }
+            io.unobserve(card);
         });
     }, { rootMargin: '0px 0px -8% 0px' });
-    cards.forEach(function (card) {
-        if (card.getBoundingClientRect().top < innerHeight) return; // on screen already
-        card.classList.add('cp-hide');
-        io.observe(card);
-    });
+    cards.forEach(function (card) { io.observe(card); });
 })();
 </script>
 @endif

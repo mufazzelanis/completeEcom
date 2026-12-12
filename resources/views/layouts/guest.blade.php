@@ -7,7 +7,8 @@
     // cheaper than risking that much larger file.
     $siteName    = setting('site_name', 'ShopVista');
     $siteTagline = setting('site_tagline', 'Your one-stop shop for everything you need.');
-    $logoUrl     = setting_file_url('login_logo', setting_file_url('site_logo'));
+    $logoPath    = setting_file_url('login_logo') ? setting('login_logo') : (setting_file_url('site_logo') ? setting('site_logo') : null);
+    $logoUrl     = $logoPath ? image_thumb($logoPath, 300) : null; // shown at most 160px wide
     $faviconUrl  = setting_file_url('favicon');
 
     $primaryColor   = setting('primary_color', '#ea580c');
@@ -244,7 +245,7 @@
         </aside>
 
         {{-- Form panel --}}
-        <div class="flex flex-col min-h-screen lg:min-h-0 lg:h-screen lg:overflow-y-auto">
+        <div role="main" class="flex flex-col min-h-screen lg:min-h-0 lg:h-screen lg:overflow-y-auto">
 
             {{-- Mobile hero band — the same admin-editable gradient/image/heading/trust-points
                  as the desktop side panel (Settings → Branding → "Login & Verification Pages"),

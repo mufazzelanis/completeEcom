@@ -523,6 +523,57 @@ if (!function_exists('brand_color_shades')) {
     }
 }
 
+if (!function_exists('color_contrast')) {
+    /** WCAG contrast ratio between two hex colors (4.5 = readable normal-size text). */
+    function color_contrast(string $a, string $b): float
+    {
+        $lum = function (string $hex): float {
+            [$r, $g, $bl] = array_map(function ($v) {
+                $v = hexdec($v) / 255;
+
+                return $v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+            }, str_split(ltrim($hex, '#'), 2));
+
+            return 0.2126 * $r + 0.7152 * $g + 0.0722 * $bl;
+        };
+        [$hi, $lo] = [max($lum($a), $lum($b)), min($lum($a), $lum($b))];
+
+        return ($hi + 0.05) / ($lo + 0.05);
+    }
+}
+
+if (!function_exists('brand_readable_shades')) {
+    /**
+     * The same color, only as dark as reading needs: `ink` for text on white / gray-100 / the
+     * brand's own light tints, `btn` for a fill under white text — each with darker steps for
+     * hover. The storefront's text-orange-* and bg-orange-* classes use these (end of app.css),
+     * so a light brand color (e.g. #0392e2, 3.4:1 on white) still passes 4.5:1 everywhere.
+     */
+    function brand_readable_shades(string $hex): array
+    {
+        [$h, $s] = hex_to_hsl($hex);
+        $shades = brand_color_shades($hex);
+        $darkest = function (array $against) use ($h, $s) {
+            for ($l = 45; $l > 10; $l--) {
+                $c = hsl_to_hex($h, $s, $l);
+                if (min(array_map(fn ($bg) => color_contrast($c, $bg), $against)) >= 4.6) {
+                    break;
+                }
+            }
+
+            return $l;
+        };
+        [, , $own] = hex_to_hsl($shades['600']);
+        $ink = min($own, $darkest(['#f3f4f6', $shades['50'], $shades['100']]));
+        $btn = min($own, $darkest(['#ffffff']));
+
+        return [
+            'ink' => hsl_to_hex($h, $s, $ink), 'ink-2' => hsl_to_hex($h, $s, max(6, $ink - 6)),
+            'btn' => hsl_to_hex($h, $s, $btn), 'btn-2' => hsl_to_hex($h, $s, max(6, $btn - 4)), 'btn-3' => hsl_to_hex($h, $s, max(6, $btn - 8)),
+        ];
+    }
+}
+
 if (!function_exists('brand_palette_css')) {
     /**
      * The `:root { --brand-500: r g b; … }` block that re-themes the whole UI from the admin's
@@ -543,6 +594,7 @@ if (!function_exists('brand_palette_css')) {
             $shades = brand_color_shades($hex);
             [$h, $s] = hex_to_hsl($hex);
             $shades['950'] = hsl_to_hex($h, $s, 15);
+            $shades += brand_readable_shades($hex);
             foreach ($shades as $step => $shadeHex) {
                 $vars .= "--{$name}-{$step}:" . implode(' ', array_map('hexdec', str_split(ltrim($shadeHex, '#'), 2))) . ';';
             }

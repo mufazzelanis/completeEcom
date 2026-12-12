@@ -16,10 +16,19 @@ const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)
 const varPalette = (name) => Object.fromEntries(
     Object.keys(themedPalettes[name]).map((shade) => [shade, `rgb(var(--${name}-${shade}) / <alpha-value>)`]),
 );
+// Readable versions of each palette (brand_readable_shades() in app/Helpers.php makes the admin's own):
+// ink = text on light backgrounds, btn = fill under white text.
+const readable = (p) => ({ ink: p[700], 'ink-2': p[800], btn: p[700], 'btn-2': p[800], 'btn-3': p[900] });
 const paletteDefaults = plugin(({ addBase }) => addBase({
     ':root': Object.fromEntries(Object.entries(themedPalettes).flatMap(([name, palette]) =>
-        Object.entries(palette).map(([shade, hex]) => [`--${name}-${shade}`, hexToRgb(hex)]))),
+        Object.entries({ ...palette, ...readable(palette) }).map(([shade, hex]) => [`--${name}-${shade}`, hexToRgb(hex)]))),
 }));
+
+// text-* / bg-* of the mid shades can be swapped by a CSS variable without touching specificity:
+// the end of app.css sets --tx-… / --bg-… for the storefront; everywhere else (admin, seller,
+// landing pages) they are unset and the normal shade applies.
+const swappable = (kind, name, shades) => Object.fromEntries(shades.map((s) => [s, `rgb(var(--${kind}-${name}-${s}, var(--${name}-${s})) / <alpha-value>)`]));
+const swappableHex = (kind, name, palette, shades) => Object.fromEntries(shades.map((s) => [s, `rgb(var(--${kind}-${name}-${s}, ${hexToRgb(palette[s])}) / <alpha-value>)`]));
 
 // Colors used only via runtime interpolation (e.g. `bg-{{ $channel['color'] }}-600` in
 // notification/payment-method admin screens) — Tailwind's scanner can't see a class name
@@ -63,6 +72,21 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+            },
+            textColor: {
+                orange: swappable('tx', 'brand', [500, 600, 700]),
+                pink: swappable('tx', 'secondary', [500, 600]),
+                red: swappable('tx', 'accent', [500, 600]),
+                gray: swappableHex('tx', 'gray', colors.gray, [400, 500]),
+                green: swappableHex('tx', 'green', colors.green, [500, 600]),
+                emerald: swappableHex('tx', 'emerald', colors.emerald, [500, 600]),
+                amber: swappableHex('tx', 'amber', colors.amber, [600]),
+                yellow: swappableHex('tx', 'yellow', colors.yellow, [600]),
+            },
+            backgroundColor: {
+                orange: swappable('bg', 'brand', [500, 600, 700]),
+                red: swappable('bg', 'accent', [500, 600]),
+                green: swappableHex('bg', 'green', colors.green, [500, 600]),
             },
             // Matches the CDN build's runtime `tailwind.config` default fallback so
             // `bg-primary-*` etc. keep working if it's ever used — currently unused in

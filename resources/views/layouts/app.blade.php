@@ -1402,8 +1402,9 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
     <div class="pointer-events-none absolute -top-20 -left-20 w-72 h-72 bg-orange-500/10 blur-3xl rounded-full"></div>
     <div class="pointer-events-none absolute top-1/3 -right-20 w-72 h-72 bg-indigo-500/10 blur-3xl rounded-full"></div>
     @php
-    $footerLogo  = setting_file_url('footer_logo', $logoUrl);
-    $footerLogoDims = image_dims(setting_file_url('footer_logo') ? setting('footer_logo') : setting('site_logo')); // width/height so it reserves its space
+    $footerLogoPath = setting_file_url('footer_logo') ? setting('footer_logo') : (setting_file_url('site_logo') ? setting('site_logo') : null);
+    $footerLogo  = $footerLogoPath ? image_thumb($footerLogoPath, 240) : null; // shown at most 120px wide
+    $footerLogoDims = image_dims($footerLogoPath); // width/height so it reserves its space
     $fbUrl       = setting('facebook_url', '');
     $ytUrl       = setting('youtube_url', '');
     $igUrl       = setting('instagram_url', '');
@@ -1453,7 +1454,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
                         <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                     </div>
                     <div>
-                        <h3 class="text-white text-lg font-bold">{{ t('footer.newsletter_title', 'Subscribe to Our Newsletter', [], 'footer') }}</h3>
+                        <h2 class="text-white text-lg font-bold">{{ t('footer.newsletter_title', 'Subscribe to Our Newsletter', [], 'footer') }}</h2>
                         <p class="text-gray-400 text-sm mt-1">{{ t('footer.newsletter_subtitle', 'Get updates on new arrivals, deals, and exclusive offers.', [], 'footer') }}</p>
                     </div>
                 </div>
@@ -1519,7 +1520,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
                         @if(setting("payment_icon_{$i}"))
                             @php $hasPaymentIcons = true; @endphp
                             @php $payDims = image_dims(setting("payment_icon_{$i}")) ?? [60, 24]; @endphp
-                            <img src="{{ image_thumb(setting("payment_icon_{$i}"), 200) }}" alt="Payment method" loading="lazy" decoding="async"
+                            <img src="{{ image_thumb(setting("payment_icon_{$i}"), 96) }}" alt="Payment method" loading="lazy" decoding="async"
                                  width="{{ $payDims[0] }}" height="{{ $payDims[1] }}" style="width:auto"
                                  class="h-6 max-w-[60px] object-contain rounded-lg bg-white/90 px-1.5 py-1 ring-1 ring-white/10 hover:ring-orange-400/50 hover:-translate-y-0.5 transition-all">
                         @endif
@@ -1534,10 +1535,10 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
 
             {{-- Quick Links --}}
             <div>
-                <h4 class="flex items-center gap-2 text-white font-bold mb-4 text-sm">
+                <h3 class="flex items-center gap-2 text-white font-bold mb-4 text-sm">
                     <span class="w-1 h-4 rounded-full bg-gradient-to-b from-orange-500 to-red-500 flex-shrink-0"></span>
                     {{ setting('footer_col2_title') ?: t('footer.quick_links_default', 'Quick Links', [], 'footer') }}
-                </h4>
+                </h3>
                 <ul class="space-y-2.5 text-sm">
                     <li><a href="{{ route('home') }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.home', 'Home', [], 'footer') }}</a></li>
                     <li><a href="{{ $shopUrl }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.shop', 'Shop', [], 'footer') }}</a></li>
@@ -1549,10 +1550,10 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
 
             {{-- Customer Service --}}
             <div>
-                <h4 class="flex items-center gap-2 text-white font-bold mb-4 text-sm">
+                <h3 class="flex items-center gap-2 text-white font-bold mb-4 text-sm">
                     <span class="w-1 h-4 rounded-full bg-gradient-to-b from-orange-500 to-red-500 flex-shrink-0"></span>
                     {{ setting('footer_col3_title') ?: t('footer.customer_service_default', 'Customer Service', [], 'footer') }}
-                </h4>
+                </h3>
                 <ul class="space-y-2.5 text-sm">
                     <li><a href="{{ $contactUrl }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.contact_us', 'Contact Us', [], 'footer') }}</a></li>
                     <li><a href="{{ route('faq') }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.faq', 'FAQ', [], 'footer') }}</a></li>
@@ -1565,10 +1566,10 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
 
             {{-- Contact --}}
             <div>
-                <h4 class="flex items-center gap-2 text-white font-bold mb-4 text-sm">
+                <h3 class="flex items-center gap-2 text-white font-bold mb-4 text-sm">
                     <span class="w-1 h-4 rounded-full bg-gradient-to-b from-orange-500 to-red-500 flex-shrink-0"></span>
                     {{ setting('footer_col4_title') ?: t('footer.contact_default', 'Contact', [], 'footer') }}
-                </h4>
+                </h3>
                 <ul class="space-y-2.5 text-sm text-gray-400">
                     @if(setting('company_address'))
                     <li class="flex items-start gap-2">

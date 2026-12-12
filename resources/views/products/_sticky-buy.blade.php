@@ -58,7 +58,7 @@
     @media (prefers-reduced-motion: reduce) { .pd-sb-dot::after { animation: none; } }
     .dark .pd-sb-dot { box-shadow: 0 0 0 2px #111827; }
     .dark .pd-sb-call { background: rgba(22, 163, 74, .15); border-color: rgba(134, 239, 172, .3); color: #4ade80; }
-    .pd-sb-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: .35rem; padding: .8rem 1.1rem; border-radius: .85rem; font-weight: 800; font-size: .92rem; color: #fff; background: rgb(var(--brand-600)); box-shadow: 0 8px 18px -8px rgb(var(--brand-600)); }
+    .pd-sb-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: .35rem; padding: .8rem 1.1rem; border-radius: .85rem; font-weight: 800; font-size: .92rem; color: #fff; background: rgb(var(--brand-btn)); box-shadow: 0 8px 18px -8px rgb(var(--brand-600)); }
     .pd-sb-btn:active { transform: scale(.96); }
     .pd-sb-cart { flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: .85rem; display: flex; align-items: center; justify-content: center; color: rgb(var(--brand-600)); background: rgb(var(--brand-50)); border: 1px solid rgb(var(--brand-200)); }
     .pd-sb-cart:active { transform: scale(.94); }

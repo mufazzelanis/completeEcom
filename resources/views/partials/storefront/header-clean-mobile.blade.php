@@ -105,9 +105,12 @@
 @endunless
 <script>
     // the current tab scrolled into view (a category far down the list would otherwise be off screen)
-    document.querySelectorAll('.chm-scroll').forEach(function (row) {
-        var on = row.querySelector('.is-on');
-        if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2;
+    // — after the first paint, when the sizes are already known and reading them costs nothing
+    (window.mvAfterPaint || function (f) { f(); })(function () {
+        document.querySelectorAll('.chm-scroll').forEach(function (row) {
+            var on = row.querySelector('.is-on');
+            if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2;
+        });
     });
 </script>
 @endif

@@ -18,7 +18,8 @@ class ImageThumbController extends Controller
 {
     // 300: product cards on phones are ~150-160 CSS px wide = ~260-280 device px at a typical
     // 1.75-2x screen, so 400 was ~45% more image than needed (PageSpeed "image delivery")
-    public const WIDTHS = [96, 200, 300, 400, 800, 1200];
+    // 192 / 240: homepage category tiles, 119 CSS px on phones and ~184 on desktop
+    public const WIDTHS = [96, 192, 200, 240, 300, 400, 800, 1200];
 
     public function show(int $width, string $path)
     {
@@ -52,7 +53,8 @@ class ImageThumbController extends Controller
             imagecopyresampled($thumb, $image, 0, 0, 0, 0, $newW, $newH, $srcW, $srcH);
 
             $disk->makeDirectory(dirname($target));
-            imagewebp($thumb, $disk->path($target), 80);
+            // the two tile sizes are too small for the extra detail of 80 to show
+            imagewebp($thumb, $disk->path($target), in_array($width, [192, 240], true) ? 62 : 80);
             imagedestroy($image);
             imagedestroy($thumb);
         }

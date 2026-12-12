@@ -204,6 +204,6 @@
         }
     }
 
-    measure();
+    (window.mvAfterPaint || function (f) { f(); })(measure);
 })();
 </script>

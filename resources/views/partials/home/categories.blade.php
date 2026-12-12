@@ -36,7 +36,7 @@
                     <a href="{{ route('shop.category', $c['slug']) }}" class="hk-item hk-card" style="--c: {{ $c['color'] }}; --i: {{ $i }}">
                         <span class="hk-media">
                             <span class="hk-emoji" aria-hidden="true">{{ $c['icon'] }}</span>
-                            @if($c['image'])<img src="{{ image_thumb($c['image'], 400) }}" srcset="{{ image_thumb($c['image'], 300) }} 300w, {{ image_thumb($c['image'], 400) }} 400w" sizes="(min-width: 1024px) 220px, 45vw" alt="" width="400" height="320" loading="lazy" decoding="async" onerror="this.remove()">@endif
+                            @if($c['image'])<img src="{{ image_thumb($c['image'], 400) }}" srcset="{{ image_thumb($c['image'], 192) }} 192w, {{ image_thumb($c['image'], 240) }} 240w, {{ image_thumb($c['image'], 300) }} 300w, {{ image_thumb($c['image'], 400) }} 400w" sizes="(min-width: 1024px) 184px, (min-width: 640px) 138px, 119px" alt="" width="400" height="320" loading="lazy" decoding="async" onerror="this.remove()">@endif
                             <span class="hk-go" aria-hidden="true"><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg></span>
                         </span>
                         <span class="hk-body">
@@ -169,7 +169,8 @@
     .hk-body { display: flex; flex-direction: column; gap: .1rem; padding: .5rem .6rem .6rem; min-width: 0; }
     .hk-name { font-size: .8rem; font-weight: 800; color: #0f172a; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 1.92rem; }
     .dark .hk-name { color: #f3f4f6; }
-    .hk-meta { font-size: .7rem; font-weight: 700; color: color-mix(in srgb, var(--c) 80%, #0f172a); }
+    /* 55%: every colour in CategoryShowcase::COLORS then reads at 4.5:1 or better on white */
+    .hk-meta { font-size: .7rem; font-weight: 700; color: color-mix(in srgb, var(--c) 55%, #0f172a); }
     .dark .hk-meta { color: color-mix(in srgb, var(--c) 70%, #fff); }
     .hk-kids { display: none; font-size: .68rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hk-kids em { font-style: normal; font-weight: 700; color: #94a3b8; }
@@ -236,7 +237,7 @@
     .hr-face:has(img) .hr-emoji { visibility: hidden; }
     .hr-emoji { font-size: 1.7rem; }
     @media (min-width: 1024px) { .hr-emoji { font-size: 2.2rem; } }
-    .hr-badge { position: absolute; bottom: -.2rem; left: 50%; transform: translateX(-50%); padding: .05rem .4rem; border-radius: 999px; font-size: .6rem; font-weight: 800; color: #fff; background: var(--c); box-shadow: 0 0 0 2px #fff; white-space: nowrap; }
+    .hr-badge { position: absolute; bottom: -.2rem; left: 50%; transform: translateX(-50%); padding: .05rem .4rem; border-radius: 999px; font-size: .6rem; font-weight: 800; color: #fff; background: color-mix(in srgb, var(--c) 55%, #0f172a); box-shadow: 0 0 0 2px #fff; white-space: nowrap; }
     .dark .hr-badge { box-shadow: 0 0 0 2px #111827; }
     .hr-name { font-size: .7rem; font-weight: 700; color: #1f2937; text-align: center; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color .2s; }
     @media (min-width: 1024px) { .hr-name { font-size: .8rem; } }
@@ -257,7 +258,7 @@
     .hp-ico:has(img) > span { visibility: hidden; }
     .hp-name { font-size: .8rem; font-weight: 700; color: #0f172a; white-space: nowrap; }
     .dark .hp-name { color: #f3f4f6; }
-    .hp-count { font-size: .65rem; font-weight: 800; padding: .1rem .4rem; border-radius: 999px; color: #fff; background: var(--c); }
+    .hp-count { font-size: .65rem; font-weight: 800; padding: .1rem .4rem; border-radius: 999px; color: #fff; background: color-mix(in srgb, var(--c) 55%, #0f172a); }
 
     @media (prefers-reduced-motion: reduce) {
         .hk-anim .hk-item { opacity: 1; transform: none; }

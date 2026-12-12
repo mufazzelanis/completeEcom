@@ -1086,3 +1086,47 @@ html[aria-busy="true"] { cursor: progress; }
     body.shop-focus [data-focus-bar] { bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)) !important; }
     body.shop-focus { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+/* ── Readable colors on the storefront (4.5:1, WCAG AA) ─────────────────────────────────
+   The store's brand color, gray-400 and green-600 are too light for small text on white. The
+   shop / account / login pages swap those text-* and bg-* shades for readable ones through the
+   variables tailwind.config.js looks for; nothing else changes, and the admin panel keeps its
+   own colors. Gradients and icons drawn with from-/to-/stroke classes are not affected. */
+body[data-theme-key="site-theme"] {
+    --bg-brand-500: var(--brand-btn);
+    --bg-brand-600: var(--brand-btn-2);
+    --bg-brand-700: var(--brand-btn-3);
+    --bg-accent-500: var(--accent-btn);
+    --bg-accent-600: var(--accent-btn-2);
+    --bg-green-500: 21 128 61;
+    --bg-green-600: 21 128 61;
+}
+html:not(.dark) body[data-theme-key="site-theme"] {
+    --tx-brand-500: var(--brand-ink);
+    --tx-brand-600: var(--brand-ink);
+    --tx-brand-700: var(--brand-ink-2);
+    --tx-secondary-500: var(--secondary-ink);
+    --tx-secondary-600: var(--secondary-ink);
+    --tx-accent-500: var(--accent-ink);
+    --tx-accent-600: var(--accent-ink);
+    --tx-gray-400: 103 110 125;
+    --tx-gray-500: 90 97 112;
+    --tx-green-500: 20 118 57;
+    --tx-green-600: 20 118 57;
+    --tx-emerald-500: 4 112 82;
+    --tx-emerald-600: 4 112 82;
+    --tx-amber-600: 170 78 9;
+    --tx-yellow-600: 146 87 6;
+}
+/* …except on dark surfaces, where the lighter originals are the readable ones */
+html:not(.dark) body[data-theme-key="site-theme"] :is(footer, [class~="bg-gray-800"], [class~="bg-gray-900"], [class~="bg-black"]) {
+    --tx-brand-500: var(--brand-400);
+    --tx-brand-600: var(--brand-400);
+    --tx-brand-700: var(--brand-300);
+    --tx-accent-500: var(--accent-400);
+    --tx-accent-600: var(--accent-400);
+    --tx-gray-400: 156 163 175;
+    --tx-gray-500: 148 155 168;
+    --tx-green-500: 74 222 128;
+    --tx-green-600: 74 222 128;
+}
