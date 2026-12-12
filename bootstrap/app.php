@@ -157,6 +157,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('products:popularity')->hourly()->withoutOverlapping();
         $schedule->call(fn () => \App\Models\WebVital::where('created_at', '<', now()->subDays(30))->delete())
             ->name('web-vitals:prune')->dailyAt('03:20');
+        // weekly backup to Google Drive (Admin → Backups) — Friday night, the quietest time; skipped until Drive is connected
+        $schedule->command('backup:run')->weeklyOn(5, '03:00')->timezone('Asia/Dhaka')
+            ->when(fn () => \App\Services\Backup\GoogleDrive::connected() && setting('backup_enabled', '1') === '1')
+            ->withoutOverlapping(180)->runInBackground();
         // Search Console → Admin → SEO Insights (no-op until connected there)
         $schedule->command('seo:search-console-sync')->dailyAt('07:30')->timezone('Asia/Dhaka')->withoutOverlapping();
 

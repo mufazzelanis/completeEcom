@@ -33,6 +33,7 @@ class AdminAlerts
         'subscriber' => ['permission' => null,          'roles' => ['admin', 'manager'],    'urgency' => 'normal'],
         'crm_task'   => ['permission' => 'crm.view',    'roles' => null,                    'urgency' => 'normal'],
         'crm_lead'   => ['permission' => 'crm.view',    'roles' => null,                    'urgency' => 'normal'],
+        'backup'     => ['permission' => 'settings.manage', 'roles' => null,                'urgency' => 'high'],
         'test'       => ['permission' => null,          'roles' => null,                    'urgency' => 'high'],
     ];
 
