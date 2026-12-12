@@ -101,11 +101,12 @@ class FlashSaleProduct extends Model
      * the lock only serializes concurrent callers when one is active (CheckoutController's
      * call site already wraps the whole order in one).
      */
-    public function recordSale(int $quantity): void
+    /** @return int the units actually counted (so a cancel can give exactly those back) */
+    public function recordSale(int $quantity): int
     {
         $locked = static::whereKey($this->id)->lockForUpdate()->first();
         if (! $locked) {
-            return;
+            return 0;
         }
 
         $remaining = $locked->stock_limit > 0 ? max(0, $locked->stock_limit - $locked->sold_count) : null;
@@ -115,5 +116,7 @@ class FlashSaleProduct extends Model
             $locked->increment('sold_count', $units);
             $this->sold_count = $locked->sold_count; // keep this in-memory instance consistent too
         }
+
+        return max(0, $units);
     }
 }

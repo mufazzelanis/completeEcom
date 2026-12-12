@@ -55,7 +55,7 @@
                     </div>
                 </td>
                 <td class="px-6 py-4 text-center text-xs text-gray-500">
-                    {{ $batch->expires_at ? $batch->expires_at->format('M d, Y') : '—' }}
+                    {{ $batch->expires_at ? site_time($batch->expires_at)->format('M d, Y') : '—' }}
                     @if($batch->expires_at && $batch->expires_at->isPast())
                     <span class="text-red-400 block">Expired</span>
                     @endif

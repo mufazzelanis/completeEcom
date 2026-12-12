@@ -206,7 +206,7 @@
                 <label class="block text-sm"><span class="text-gray-600">Phone</span><input name="phone" value="{{ old('phone') }}" placeholder="01XXXXXXXXX" class="{{ $sel }} mt-1"></label>
                 <label class="block text-sm"><span class="text-gray-600">E-mail</span><input type="email" name="email" value="{{ old('email') }}" class="{{ $sel }} mt-1"></label>
                 <label class="block text-sm"><span class="text-gray-600">City</span><input name="city" value="{{ old('city') }}" class="{{ $sel }} mt-1"></label>
-                <label class="block text-sm"><span class="text-gray-600">Birthday</span><input type="date" name="birthday" value="{{ old('birthday') }}" max="{{ now()->subDay()->toDateString() }}" class="{{ $sel }} mt-1"></label>
+                <label class="block text-sm"><span class="text-gray-600">Birthday</span><input type="date" name="birthday" value="{{ old('birthday') }}" max="{{ site_now()->subDay()->toDateString() }}" class="{{ $sel }} mt-1"></label>
                 <label class="block text-sm"><span class="text-gray-600">Owner</span><select name="owner_id" class="{{ $sel }} mt-1"><option value="">—</option>@foreach($staff as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select></label>
                 <label class="flex items-center gap-2 text-sm mt-6"><input type="checkbox" name="is_vip" value="1" class="rounded border-gray-300 text-orange-600"> VIP</label>
             </div>

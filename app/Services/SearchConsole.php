@@ -47,14 +47,12 @@ class SearchConsole
 
     public static function oauth(): array
     {
-        $json = json_decode((string) (Storage::disk('private')->exists(self::OAUTH_FILE) ? Storage::disk('private')->get(self::OAUTH_FILE) : ''), true);
-
-        return is_array($json) ? $json : [];
+        return \App\Support\SecretFile::read(self::OAUTH_FILE);
     }
 
     public static function saveOauth(array $data): void
     {
-        Storage::disk('private')->put(self::OAUTH_FILE, json_encode($data));
+        \App\Support\SecretFile::write(self::OAUTH_FILE, $data);
     }
 
     /** Which Google identity reads the data — the signed-in account, or the service account's email. */

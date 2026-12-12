@@ -38,7 +38,7 @@
         <span class="text-sm text-gray-400">
             {{ $batch->discount_type === 'percentage' ? $batch->discount_value.'% off' : '৳'.number_format($batch->discount_value).' off' }}
             @if($batch->min_order_amount > 0) · Min ৳{{ number_format($batch->min_order_amount) }} @endif
-            @if($batch->expires_at) · Expires {{ $batch->expires_at->format('M d, Y') }} @endif
+            @if($batch->expires_at) · Expires {{ site_time($batch->expires_at)->format('M d, Y') }} @endif
         </span>
     </div>
     <table class="w-full text-sm">

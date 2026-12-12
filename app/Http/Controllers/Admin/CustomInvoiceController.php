@@ -46,7 +46,7 @@ class CustomInvoiceController extends Controller
             'count' => CustomInvoice::count(),
             'billed' => (float) (clone $billable)->sum('total'),
             'collected' => (float) (clone $billable)->sum('paid_amount'),
-            'thisMonth' => (float) (clone $billable)->where('issue_date', '>=', now()->startOfMonth()->toDateString())->sum('total'),
+            'thisMonth' => (float) (clone $billable)->where('issue_date', '>=', site_now()->startOfMonth()->toDateString())->sum('total'),
         ];
         $stats['due'] = max(0, $stats['billed'] - $stats['collected']);
 
@@ -58,7 +58,7 @@ class CustomInvoiceController extends Controller
         $invoice = new CustomInvoice([
             'type' => $request->input('type', 'invoice'),
             'status' => 'unpaid',
-            'issue_date' => now(),
+            'issue_date' => site_now()->toDateString(),
             'discount_type' => 'fixed',
             'terms' => setting('invoice_terms'),
             'items' => [],
@@ -142,7 +142,7 @@ class CustomInvoiceController extends Controller
     {
         $copy = $customInvoice->replicate(['number', 'created_at', 'updated_at']);
         $copy->type = isset(CustomInvoice::TYPES[$request->input('type')]) ? $request->input('type') : $customInvoice->type;
-        $copy->issue_date = now();
+        $copy->issue_date = site_now()->toDateString();
         $copy->due_date = null;
         $copy->paid_amount = 0;
         $copy->payment_method = null;

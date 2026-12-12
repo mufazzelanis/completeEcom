@@ -8,11 +8,11 @@
     <form action="{{ route('admin.reports.sales') }}" method="GET" class="flex flex-wrap items-center gap-3">
         <div class="flex items-center gap-2">
             <label class="text-sm text-gray-500">From</label>
-            <input type="date" name="from" value="{{ $from->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="date" name="from" value="{{ site_time($from)->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <div class="flex items-center gap-2">
             <label class="text-sm text-gray-500">To</label>
-            <input type="date" name="to" value="{{ $to->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="date" name="to" value="{{ site_time($to)->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <select name="group_by" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="day"   {{ $groupBy === 'day'   ? 'selected' : '' }}>Daily</option>
@@ -20,14 +20,14 @@
             <option value="month" {{ $groupBy === 'month' ? 'selected' : '' }}>Monthly</option>
         </select>
         <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-indigo-700 transition">Apply</button>
-        <a href="{{ route('admin.reports.sales.download', ['from'=>$from->toDateString(),'to'=>$to->toDateString(),'group_by'=>$groupBy]) }}" data-turbo="false"
+        <a href="{{ route('admin.reports.sales.download', ['from'=>site_time($from)->toDateString(),'to'=>site_time($to)->toDateString(),'group_by'=>$groupBy]) }}" data-turbo="false"
            class="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-green-700 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Export Excel
         </a>
         <div class="flex gap-2 ml-auto">
             @foreach([['7d','7 Days'],['30d','30 Days'],['90d','90 Days'],['ytd','Year to Date']] as [$preset,$label])
-            <a href="{{ route('admin.reports.sales', ['from' => match($preset){ '7d'=>now()->subDays(6)->toDateString(), '30d'=>now()->subDays(29)->toDateString(), '90d'=>now()->subDays(89)->toDateString(), 'ytd'=>now()->startOfYear()->toDateString() }, 'to' => now()->toDateString(), 'group_by' => $groupBy]) }}"
+            <a href="{{ route('admin.reports.sales', ['from' => match($preset){ '7d'=>site_now()->subDays(6)->toDateString(), '30d'=>site_now()->subDays(29)->toDateString(), '90d'=>site_now()->subDays(89)->toDateString(), 'ytd'=>site_now()->startOfYear()->toDateString() }, 'to' => site_now()->toDateString(), 'group_by' => $groupBy]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $label }}</a>
             @endforeach
         </div>

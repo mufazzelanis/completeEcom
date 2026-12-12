@@ -38,9 +38,9 @@
                 <div class="flex justify-between"><span class="text-gray-500">Count</span><span class="font-medium text-gray-800">{{ number_format($emailCampaign->recipient_count) }}</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">From</span><span class="font-medium text-gray-800">{{ $emailCampaign->from_name ?? config('mail.from.name') }}</span></div>
                 @if($emailCampaign->sent_at)
-                <div class="flex justify-between"><span class="text-gray-500">Sent At</span><span class="font-medium text-gray-800">{{ $emailCampaign->sent_at->format('M d, Y H:i') }}</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Sent At</span><span class="font-medium text-gray-800">{{ site_time($emailCampaign->sent_at)->format('M d, Y H:i') }}</span></div>
                 @elseif($emailCampaign->scheduled_at)
-                <div class="flex justify-between"><span class="text-gray-500">Scheduled</span><span class="font-medium text-purple-600">{{ $emailCampaign->scheduled_at->format('M d, Y H:i') }}</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Scheduled</span><span class="font-medium text-purple-600">{{ site_time($emailCampaign->scheduled_at)->format('M d, Y H:i') }}</span></div>
                 @endif
             </div>
         </div>
@@ -111,7 +111,7 @@
                             </span>
                         </td>
                         <td class="px-5 py-2.5 text-xs text-red-500 max-w-xs truncate">{{ $log->error ?? '—' }}</td>
-                        <td class="px-5 py-2.5 text-center text-xs text-gray-400">{{ $log->sent_at?->format('H:i:s') ?? '—' }}</td>
+                        <td class="px-5 py-2.5 text-center text-xs text-gray-400">{{ site_time($log->sent_at)?->format('H:i:s') ?? '—' }}</td>
                     </tr>
                     @endforeach
                 </tbody>

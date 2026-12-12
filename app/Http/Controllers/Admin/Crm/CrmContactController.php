@@ -125,7 +125,7 @@ class CrmContactController extends Controller
                 }
             });
             fclose($out);
-        }, 'crm-contacts-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'crm-contacts-' . site_now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function show(CrmContact $contact)
@@ -244,8 +244,14 @@ class CrmContactController extends Controller
             'body' => 'nullable|string|max:5000',
             'outcome' => ['nullable', Rule::in(array_keys(CrmActivity::OUTCOMES))],
             'occurred_at' => 'nullable|date',
-            'follow_up_at' => 'nullable|date|after:now',
+            'follow_up_at' => 'nullable|date',
         ]);
+        // datetime-local values are shop wall-clock time; "in the future" is only checkable once converted.
+        $data['occurred_at'] = from_site_time($data['occurred_at'] ?? null);
+        $data['follow_up_at'] = from_site_time($data['follow_up_at'] ?? null);
+        if ($data['follow_up_at'] && ! $data['follow_up_at']->isFuture()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['follow_up_at' => 'The follow-up time must be in the future.']);
+        }
         if (blank($data['subject'] ?? null) && blank($data['body'] ?? null)) {
             $msg = ['subject' => 'Write a note or a subject.'];
             return $request->wantsJson() ? response()->json(['message' => 'Write a note or a subject.', 'errors' => $msg], 422) : back()->withErrors($msg)->withInput();

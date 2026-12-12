@@ -60,6 +60,7 @@ class StockAdjustment extends Model
             'manual_in'   => 'Manual Stock In',
             'manual_out'  => 'Manual Stock Out',
             'purchase_in' => 'Purchase Received',
+            'order_out'   => 'Order Re-opened',
             default       => $this->type,
         };
     }
@@ -68,7 +69,7 @@ class StockAdjustment extends Model
     {
         return match($this->type) {
             'return_in', 'manual_in', 'purchase_in' => 'bg-green-100 text-green-700',
-            'damage_out', 'manual_out'               => 'bg-red-100 text-red-600',
+            'damage_out', 'manual_out', 'order_out'  => 'bg-red-100 text-red-600',
             default                                  => 'bg-gray-100 text-gray-600',
         };
     }

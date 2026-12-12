@@ -17,7 +17,7 @@ class NotificationController extends Controller
             'push'      => NotificationLog::where('channel', 'push')->count(),
             'whatsapp'  => NotificationLog::where('channel', 'whatsapp')->count(),
             'failed'    => NotificationLog::where('status', 'failed')->count(),
-            'today'     => NotificationLog::whereDate('sent_at', today())->count(),
+            'today'     => NotificationLog::whereBetween('sent_at', [site_now()->startOfDay()->utc(), site_now()->endOfDay()->utc()])->count(),
         ];
 
         $recentLogs = NotificationLog::with('user')

@@ -28,7 +28,7 @@
             'image_url'   => $banner->image ? \Illuminate\Support\Facades\Storage::url($banner->image) : null,
             'is_active'   => $banner->is_active,
             'schedule'    => ($banner->starts_at || $banner->ends_at)
-                ? ($banner->starts_at?->format('d/m/y') ?? '∞') . ' – ' . ($banner->ends_at?->format('d/m/y') ?? '∞')
+                ? (site_time($banner->starts_at)?->format('d/m/y') ?? '∞') . ' – ' . (site_time($banner->ends_at)?->format('d/m/y') ?? '∞')
                 : null,
             'edit_url'    => route('admin.banners.edit', $banner),
             'destroy_url' => route('admin.banners.destroy', $banner),

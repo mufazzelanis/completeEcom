@@ -353,8 +353,9 @@ class OrderController extends Controller
             $this->syncPaymentRecord($order, 'refunded');
         }
 
-        if (in_array($status, ['cancelled', 'refunded'], true)) {
-            OrderStockService::restoreIfNeeded($order, $status, auth()->id());
+        // gives stock/points/coupon back going into cancelled/refunded, takes them again coming out
+        if ($old !== $status) {
+            OrderStockService::syncStatus($order, $old, $status, auth()->id());
         }
 
         AuditLogger::log(
@@ -578,10 +579,16 @@ class OrderController extends Controller
         // a clear message before touching the database, rather than decrementing some
         // lines and not others if one product runs short partway through the loop below.
         $products = \App\Models\Product::whereIn('id', $validated['product_id'])->get()->keyBy('id');
+        $cancelled = $validated['status'] === 'cancelled'; // a cancelled entry takes no stock
+        $wanted = [];
+        foreach ($validated['product_id'] as $i => $productId) {
+            $wanted[$productId] = ($wanted[$productId] ?? 0) + (int) ($validated['quantity'][$i] ?? 0);
+        }
         foreach ($validated['product_id'] as $i => $productId) {
             $product = $products->get($productId);
-            $qty = (int) $validated['quantity'][$i];
-            if (! $product || $qty > $product->available_stock) {
+            // the same product on two lines is checked against its stock together
+            $qty = $wanted[$productId];
+            if (! $product || (! $cancelled && $qty > $product->available_stock)) {
                 return back()->withInput()->withErrors([
                     "quantity.$i" => ($product?->name ?? 'This product') . ' — only ' . max(0, $product?->available_stock ?? 0) . ' in stock.',
                 ]);
@@ -632,7 +639,14 @@ class OrderController extends Controller
                     'quantity'     => $line['qty'],
                     'subtotal'     => $line['subtotal'],
                 ]);
-                $line['product']->decrement('stock', $line['qty']);
+                if ($validated['status'] !== 'cancelled') {
+                    $line['product']->decrement('stock', $line['qty']);
+                }
+            }
+
+            if ($validated['status'] === 'cancelled') {
+                // nothing was taken, so re-opening it later takes the stock then
+                $order->forceFill(['inventory_released_at' => now()])->saveQuietly();
             }
 
             return $order;

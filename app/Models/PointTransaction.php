@@ -24,6 +24,8 @@ class PointTransaction extends Model
             'purchase_earned' => 'bg-green-100 text-green-700',
             'referral_earned' => 'bg-indigo-100 text-indigo-700',
             'redeemed'        => 'bg-red-100 text-red-700',
+            'refunded'        => 'bg-green-100 text-green-700',
+            'reversed'        => 'bg-red-100 text-red-700',
             default           => 'bg-gray-100 text-gray-600',
         };
     }
@@ -34,6 +36,8 @@ class PointTransaction extends Model
             'purchase_earned' => 'Purchase',
             'referral_earned' => 'Referral',
             'redeemed'        => 'Redeemed',
+            'refunded'        => 'Returned (order cancelled)',
+            'reversed'        => 'Removed (order cancelled)',
             default           => ucfirst($this->type),
         };
     }

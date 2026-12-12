@@ -15,13 +15,14 @@ class RebuildSalesReport extends Command
 
     public function handle(): int
     {
+        // Days are the shop's calendar days (site timezone), matching SalesReport::rebuildForDate().
         $from = $this->option('from')
-            ? Carbon::parse($this->option('from'))->startOfDay()
-            : Carbon::parse(Order::min('created_at') ?? now())->startOfDay();
+            ? Carbon::parse($this->option('from'), site_tz())->startOfDay()
+            : site_time(Order::min('created_at') ?? now())->startOfDay();
 
         $to = $this->option('to')
-            ? Carbon::parse($this->option('to'))->startOfDay()
-            : Carbon::today();
+            ? Carbon::parse($this->option('to'), site_tz())->startOfDay()
+            : site_now()->startOfDay();
 
         $days = $from->diffInDays($to) + 1;
         $this->info("Rebuilding sales_reports for {$days} day(s): {$from->toDateString()} → {$to->toDateString()}");

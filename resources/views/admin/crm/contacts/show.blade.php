@@ -88,7 +88,7 @@
                     @if($contact->email)<span>✉️ {{ $contact->email }}</span>@endif
                     @if($contact->city)<span>📍 {{ $contact->city }}</span>@endif
                     @if($contact->birthday)<span>🎂 {{ $contact->birthday->format('d M') }}</span>@endif
-                    <span class="text-gray-400">Contact since {{ $contact->created_at->format('d M Y') }} · via {{ str_replace('_', ' ', $contact->source) }}</span>
+                    <span class="text-gray-400">Contact since {{ site_time($contact->created_at)->format('d M Y') }} · via {{ str_replace('_', ' ', $contact->source) }}</span>
                 </div>
                 @if($segmentInfo)<p class="mt-2 text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2 inline-block">💡 {{ $segmentInfo['tip'] }}</p>@endif
             </div>
@@ -165,7 +165,7 @@
                             <label x-show="logType !== 'note'" x-cloak class="block text-xs text-gray-500">Direction
                                 <select name="direction" class="{{ $sel }} mt-0.5"><option value="out">Outgoing (we contacted them)</option><option value="in">Incoming (they contacted us)</option></select></label>
                             <label class="block text-xs text-gray-500 col-span-2 md:col-span-1">Remind me to follow up
-                                <input type="datetime-local" name="follow_up_at" min="{{ now()->format('Y-m-d\TH:i') }}" class="{{ $sel }} mt-0.5"></label>
+                                <input type="datetime-local" name="follow_up_at" min="{{ site_now()->format('Y-m-d\TH:i') }}" class="{{ $sel }} mt-0.5"></label>
                             <button class="bg-orange-600 hover:bg-orange-700 text-white rounded-lg px-4 py-2 text-sm font-medium col-span-2 md:col-span-1">Save entry</button>
                         </div>
                     </form>
@@ -214,7 +214,7 @@
                                             @endif
                                         </div>
                                 @endswitch
-                                <div class="text-[11px] text-gray-400 mt-1">{{ $item['at']?->format('d M Y, h:i A') }}@if(($item['kind'] === 'activity') && $model->user) · {{ $model->user->name }}@endif</div>
+                                <div class="text-[11px] text-gray-400 mt-1">{{ site_time($item['at'])?->format('d M Y, h:i A') }}@if(($item['kind'] === 'activity') && $model->user) · {{ $model->user->name }}@endif</div>
                             </li>
                         @empty
                             <li class="ml-6 text-sm text-gray-400">Nothing yet — log the first call or note above.</li>
@@ -230,7 +230,7 @@
                             @forelse($orders as $o)
                                 <tr>
                                     <td class="py-2.5"><a href="{{ route('admin.orders.show', $o->id) }}" class="text-indigo-600 font-medium hover:underline">{{ $o->order_number }}</a></td>
-                                    <td class="py-2.5 text-gray-500">{{ $o->created_at->format('d M Y') }}</td>
+                                    <td class="py-2.5 text-gray-500">{{ site_time($o->created_at)->format('d M Y') }}</td>
                                     <td class="py-2.5"><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $o->status_badge }}">{{ ucfirst($o->status) }}</span></td>
                                     <td class="py-2.5 text-right text-gray-500">{{ $o->items_count }}</td>
                                     <td class="py-2.5 text-right font-medium text-gray-800">{{ Ui::money($o->total) }}</td>
@@ -251,7 +251,7 @@
                             @else<span class="w-5 h-5 rounded-full bg-green-500 text-white text-[10px] flex items-center justify-center">✓</span>@endif
                             <div class="min-w-0 flex-1">
                                 <div class="text-sm font-medium text-gray-800 {{ $t->status === 'done' ? 'line-through' : '' }}">{{ $t->title }}</div>
-                                <div class="text-xs {{ $t->isOverdue() ? 'text-red-500 font-medium' : 'text-gray-400' }}">{{ $t->due_at ? $t->due_at->format('d M, h:i A') : 'No due date' }} · {{ $t->assignee?->name ?? 'Unassigned' }} · {{ \App\Models\Crm\CrmTask::PRIORITIES[$t->priority] }}</div>
+                                <div class="text-xs {{ $t->isOverdue() ? 'text-red-500 font-medium' : 'text-gray-400' }}">{{ $t->due_at ? site_time($t->due_at)->format('d M, h:i A') : 'No due date' }} · {{ $t->assignee?->name ?? 'Unassigned' }} · {{ \App\Models\Crm\CrmTask::PRIORITIES[$t->priority] }}</div>
                             </div>
                         </div>
                     @empty
@@ -375,7 +375,7 @@
                 <label class="block text-sm text-gray-600">Phone<input name="phone" value="{{ old('phone', $contact->phone) }}" class="{{ $sel }} mt-1"></label>
                 <label class="block text-sm text-gray-600">E-mail<input type="email" name="email" value="{{ old('email', $contact->email) }}" class="{{ $sel }} mt-1"></label>
                 <label class="block text-sm text-gray-600">City<input name="city" value="{{ old('city', $contact->city) }}" class="{{ $sel }} mt-1"></label>
-                <label class="block text-sm text-gray-600">Birthday<input type="date" name="birthday" value="{{ old('birthday', optional($contact->birthday)->toDateString()) }}" max="{{ now()->subDay()->toDateString() }}" class="{{ $sel }} mt-1"></label>
+                <label class="block text-sm text-gray-600">Birthday<input type="date" name="birthday" value="{{ old('birthday', optional($contact->birthday)->toDateString()) }}" max="{{ site_now()->subDay()->toDateString() }}" class="{{ $sel }} mt-1"></label>
                 <label class="block text-sm text-gray-600">Owner<select name="owner_id" class="{{ $sel }} mt-1"><option value="">—</option>@foreach($staff as $u)<option value="{{ $u->id }}" @selected($contact->owner_id === $u->id)>{{ $u->name }}</option>@endforeach</select></label>
                 <label class="block text-sm text-gray-600">Status<select name="status" class="{{ $sel }} mt-1">@foreach(['active' => 'Active', 'blocked' => 'Blocked', 'do_not_contact' => 'Do not contact'] as $k => $l)<option value="{{ $k }}" @selected($contact->status === $k)>{{ $l }}</option>@endforeach</select></label>
                 <label class="flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" name="is_vip" value="1" @checked($contact->is_vip) class="rounded border-gray-300 text-orange-600"> VIP customer</label>

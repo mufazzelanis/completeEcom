@@ -238,8 +238,9 @@ class LandingPageController extends Controller
             $customData = ['_quantity_tier_savings' => $pricing['savings']] + $customData;
         }
 
+        $placedId = null;
         try {
-            $order = DB::transaction(function () use ($landingPage, $validated, $quantity, $pricing, $subtotal, $shippingCharge, $total, $customData, $phone, $zone) {
+            $order = DB::transaction(function () use (&$placedId, $landingPage, $validated, $quantity, $pricing, $subtotal, $shippingCharge, $total, $customData, $phone, $zone) {
             // Row lock + re-check: two orders arriving at the same moment can both pass the
             // pre-check above against the same last unit; only one may take it.
             if ($landingPage->product_id) {
@@ -287,6 +288,8 @@ class LandingPageController extends Controller
                 $landingPage->product()->decrement('stock', $quantity);
             }
 
+            $placedId = $order->id;
+
             return $order;
             });
         } catch (\Throwable $e) {
@@ -295,7 +298,12 @@ class LandingPageController extends Controller
             // details gone — report it for us to investigate, and let them simply try again.
             report($e);
 
-            return back()->withInput()->withErrors(['error' => 'Something went wrong while placing your order. Please try again — nothing was charged.']);
+            // An after-commit observer (Telegram, CRM, alerts…) failing must not tell the
+            // customer their order failed when it was in fact saved — they'd order again.
+            $order = ($placedId && DB::transactionLevel() === 0) ? \App\Models\Order::find($placedId) : null;
+            if (! $order) {
+                return back()->withInput()->withErrors(['error' => 'Something went wrong while placing your order. Please try again — nothing was charged.']);
+            }
         }
 
         if (!$order) {

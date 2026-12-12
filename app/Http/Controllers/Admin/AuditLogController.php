@@ -26,11 +26,11 @@ class AuditLogController extends Controller
         }
 
         if ($request->filled('from')) {
-            $query->whereDate('created_at', '>=', $request->from);
+            $query->where('created_at', '>=', from_site_time($request->from));
         }
 
         if ($request->filled('to')) {
-            $query->whereDate('created_at', '<=', $request->to);
+            $query->where('created_at', '<=', from_site_time($request->to, true));
         }
 
         $logs = $query->paginate(50)->withQueryString();

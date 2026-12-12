@@ -91,7 +91,7 @@
                     <div class="min-w-0">
                         <div class="text-gray-700 truncate">{{ $t->title }}</div>
                         <div class="text-xs {{ $t->isOverdue() ? 'text-red-500' : 'text-gray-400' }}">
-                            {{ $t->due_at ? $t->due_at->format('d M, h:i A') : 'No due date' }}@if($t->contact) · {{ $t->contact->name }}@endif
+                            {{ $t->due_at ? site_time($t->due_at)->format('d M, h:i A') : 'No due date' }}@if($t->contact) · {{ $t->contact->name }}@endif
                         </div>
                     </div>
                 </div>
@@ -108,7 +108,7 @@
             ['Top customers', $topCustomers, fn ($c) => Ui::money($c->total_spent), fn ($c) => $c->orders_count . ' orders', 'text-gray-800'],
             ['Needs a win-back call', $atRisk, fn ($c) => $c->churn_risk . '% risk', fn ($c) => Ui::money($c->total_spent) . ' lifetime', 'text-red-600'],
             ['Likely to reorder soon', $reorderSoon, fn ($c) => optional($c->predicted_next_order_on)->format('d M'), fn ($c) => 'every ~' . $c->avg_days_between_orders . ' days', 'text-green-600'],
-            ['Birthdays (14 days)', $birthdays, fn ($c) => $c->next_birthday->format('d M'), fn ($c) => $c->next_birthday->isToday() ? 'Today 🎂' : 'in ' . (int) now()->startOfDay()->diffInDays($c->next_birthday) . ' days', 'text-pink-600'],
+            ['Birthdays (14 days)', $birthdays, fn ($c) => $c->next_birthday->format('d M'), fn ($c) => $c->next_birthday->eq($today) ? 'Today 🎂' : 'in ' . (int) $today->diffInDays($c->next_birthday) . ' days', 'text-pink-600'],
         ];
     @endphp
     @foreach($lists as [$title, $rows, $right, $sub, $rightClass])

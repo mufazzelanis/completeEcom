@@ -36,7 +36,7 @@
                     </td>
                     <td class="px-6 py-4 text-right text-sm text-gray-600">৳{{ number_format($coupon->min_order_amount) }}</td>
                     <td class="px-6 py-4 text-center text-sm text-gray-600">{{ $coupon->used_count }}/{{ $coupon->max_uses ?? '∞' }}</td>
-                    <td class="px-6 py-4 text-center text-xs text-gray-500">{{ $coupon->expires_at ? $coupon->expires_at->format('M d, Y') : 'Never' }}</td>
+                    <td class="px-6 py-4 text-center text-xs text-gray-500">{{ $coupon->expires_at ? site_time($coupon->expires_at)->format('M d, Y') : 'Never' }}</td>
                     <td class="px-6 py-4 text-center">
                         <span class="px-2 py-1 rounded-full text-xs font-medium {{ $coupon->is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
                             {{ $coupon->is_active ? 'Active' : 'Inactive' }}

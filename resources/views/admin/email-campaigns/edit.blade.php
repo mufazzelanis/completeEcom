@@ -60,7 +60,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Schedule</label>
-                <input type="datetime-local" name="scheduled_at" value="{{ old('scheduled_at', $emailCampaign->scheduled_at?->format('Y-m-d\TH:i')) }}"
+                <input type="datetime-local" name="scheduled_at" value="{{ old('scheduled_at', site_time($emailCampaign->scheduled_at)?->format('Y-m-d\TH:i')) }}"
                     class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <p class="text-xs text-gray-400 mt-1">Leave blank to save as draft. Scheduled campaigns start sending automatically within a minute of this time.</p>
             </div>

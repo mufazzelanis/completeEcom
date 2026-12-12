@@ -67,11 +67,11 @@
                 </td>
                 <td class="px-6 py-4 text-xs text-gray-500">
                     @if($campaign->sent_at)
-                    <p>Sent {{ $campaign->sent_at->format('M d, Y') }}</p>
+                    <p>Sent {{ site_time($campaign->sent_at)->format('M d, Y') }}</p>
                     @elseif($campaign->scheduled_at)
-                    <p>Scheduled {{ $campaign->scheduled_at->format('M d, Y H:i') }}</p>
+                    <p>Scheduled {{ site_time($campaign->scheduled_at)->format('M d, Y H:i') }}</p>
                     @else
-                    <p>{{ $campaign->created_at->format('M d, Y') }}</p>
+                    <p>{{ site_time($campaign->created_at)->format('M d, Y') }}</p>
                     @endif
                 </td>
                 <td class="px-6 py-4">

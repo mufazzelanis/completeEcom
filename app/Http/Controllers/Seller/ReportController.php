@@ -6,7 +6,6 @@ use App\Exports\VendorSalesReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\OrderItem;
 use App\Models\VendorTransaction;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -15,12 +14,9 @@ class ReportController extends Controller
 {
     private function dateRange(Request $request): array
     {
-        $from = $request->filled('from')
-            ? Carbon::parse($request->from)->startOfDay()
-            : Carbon::now()->subDays(29)->startOfDay();
-        $to = $request->filled('to')
-            ? Carbon::parse($request->to)->endOfDay()
-            : Carbon::now()->endOfDay();
+        // Shop calendar days, as UTC bounds for querying (the view shows them via site_time()).
+        $from = from_site_time($request->input('from')) ?? site_now()->subDays(29)->startOfDay()->utc();
+        $to   = from_site_time($request->input('to'), true) ?? site_now()->endOfDay()->utc();
 
         return [$from, $to];
     }
@@ -31,7 +27,7 @@ class ReportController extends Controller
         [$from, $to] = $this->dateRange($request);
 
         $salesTrend = OrderItem::select(
-                DB::raw("DATE_FORMAT(order_items.created_at, '%Y-%m-%d') as period"),
+                DB::raw("DATE_FORMAT(CONVERT_TZ(order_items.created_at, '+00:00', '" . site_now()->format('P') . "'), '%Y-%m-%d') as period"),
                 DB::raw('SUM(order_items.subtotal) as revenue'),
                 DB::raw('SUM(order_items.quantity) as qty')
             )
@@ -56,7 +52,7 @@ class ReportController extends Controller
         $vendor = $request->user()->vendor;
         [$from, $to] = $this->dateRange($request);
 
-        $filename = "sales-report-{$from->toDateString()}-to-{$to->toDateString()}.xlsx";
+        $filename = "sales-report-" . site_time($from)->toDateString() . "-to-" . site_time($to)->toDateString() . ".xlsx";
 
         return Excel::download(new VendorSalesReportExport($vendor->id, $from, $to), $filename);
     }

@@ -37,7 +37,7 @@ class SalesReportExport implements FromCollection, WithHeadings, WithTitle, With
         };
 
         return Order::select(
-                DB::raw("DATE_FORMAT(created_at, '$fmt') as period"),
+                DB::raw("DATE_FORMAT(CONVERT_TZ(created_at, '+00:00', '" . site_now()->format('P') . "'), '$fmt') as period"),
                 DB::raw('COUNT(*) as orders'),
                 DB::raw('SUM(total) as revenue'),
                 DB::raw('SUM(discount) as discounts'),

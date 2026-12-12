@@ -144,7 +144,7 @@ class CrmSegmentEngine
                 $value ? $q->whereNotNull('phone') : $q->whereNull('phone');
                 return;
             case 'birthday_this_month':
-                $value ? $q->whereMonth('birthday', now()->month) : $q->where(fn ($x) => $x->whereNull('birthday')->orWhereMonth('birthday', '!=', now()->month));
+                $value ? $q->whereMonth('birthday', site_now()->month) : $q->where(fn ($x) => $x->whereNull('birthday')->orWhereMonth('birthday', '!=', site_now()->month));
                 return;
         }
 
@@ -159,6 +159,8 @@ class CrmSegmentEngine
     private function dateRule(Builder $q, string $col, string $op, int $days, bool $mustExist): void
     {
         $edge = now()->subDays($days);
+        // "Exactly N days ago" means that calendar day on the shop's clock, as UTC bounds.
+        $day = [site_now()->subDays($days)->startOfDay()->utc(), site_now()->subDays($days)->endOfDay()->utc()];
         if ($mustExist) {
             $q->whereNotNull($col);
         }
@@ -167,8 +169,8 @@ class CrmSegmentEngine
             'gte' => $q->where($col, '<=', $edge),
             'lt' => $q->where($col, '>', $edge),
             'lte' => $q->where($col, '>=', $edge),
-            'neq' => $q->whereNotBetween($col, [$edge->copy()->startOfDay(), $edge->copy()->endOfDay()]),
-            default => $q->whereBetween($col, [$edge->copy()->startOfDay(), $edge->copy()->endOfDay()]),
+            'neq' => $q->whereNotBetween($col, $day),
+            default => $q->whereBetween($col, $day),
         };
     }
 

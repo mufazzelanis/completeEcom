@@ -50,7 +50,7 @@ class VendorOrderLinesSheet implements FromCollection, WithHeadings, WithTitle, 
             ->get()
             ->map(fn ($t) => [
                 $t->order->order_number ?? $t->order_id,
-                $t->created_at->format('Y-m-d'),
+                site_time($t->created_at)->format('Y-m-d'),
                 ExcelSafe::cell($t->orderItem->product_name ?? '—'),
                 number_format($t->sale_amount, 2),
                 number_format($t->commission_amount, 2),

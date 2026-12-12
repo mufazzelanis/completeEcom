@@ -831,3 +831,62 @@ if (!function_exists('store_facts')) {
         ]);
     }
 }
+
+/*
+ * Site-time helpers. The app (and every timestamp in the database) runs on UTC, but the shop
+ * and its admins live on the site timezone (Settings → timezone, default Asia/Dhaka, UTC+6).
+ * Anything an admin types (a datetime-local / date input), any "today / this month" window,
+ * and any time shown back to an admin goes through these so it means Dhaka time, not UTC.
+ */
+if (!function_exists('site_tz')) {
+    function site_tz(): string
+    {
+        $tz = (string) setting('timezone', 'Asia/Dhaka');
+
+        return in_array($tz, \DateTimeZone::listIdentifiers(), true) ? $tz : 'Asia/Dhaka';
+    }
+}
+
+if (!function_exists('site_now')) {
+    /** "Now" on the shop's wall clock — use ->startOfDay()->utc() etc. for a UTC query bound. */
+    function site_now(): \Illuminate\Support\Carbon
+    {
+        return now(site_tz());
+    }
+}
+
+if (!function_exists('from_site_time')) {
+    /**
+     * An admin-typed wall-clock time (e.g. "2026-12-20T14:00" from a datetime-local input, or
+     * "2026-12-20" from a date input) read as site time and returned in UTC for saving.
+     * $endOfDay turns a bare date into the last second of that day (expiry dates).
+     */
+    function from_site_time($raw, bool $endOfDay = false): ?\Illuminate\Support\Carbon
+    {
+        if ($raw === null || $raw === '' || !is_string($raw)) {
+            return null;
+        }
+        try {
+            $t = \Illuminate\Support\Carbon::parse($raw, site_tz());
+        } catch (\Throwable) {
+            return null; // a hand-edited ?from=abc in an admin filter is ignored, not a 500
+        }
+        if ($endOfDay && preg_match('/^\d{4}-\d{2}-\d{2}$/', trim($raw))) {
+            $t = $t->endOfDay();
+        }
+
+        return $t->utc();
+    }
+}
+
+if (!function_exists('site_time')) {
+    /** A stored (UTC) time shown on the site clock: site_time($x)?->format('d M, h:i A'). */
+    function site_time($value): ?\Illuminate\Support\Carbon
+    {
+        if (!$value) {
+            return null;
+        }
+
+        return \Illuminate\Support\Carbon::parse($value)->setTimezone(site_tz());
+    }
+}

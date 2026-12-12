@@ -29,7 +29,7 @@ class PromoCodeController extends Controller
             'discount_type'    => 'required|in:percentage,fixed',
             'discount_value'   => 'required|numeric|min:0.01',
             'min_order_amount' => 'nullable|numeric|min:0',
-            'expires_at'       => 'nullable|date|after:today',
+            'expires_at'       => 'nullable|date|after:' . site_now()->toDateString(),
             'generate_count'   => 'required|integer|min:1|max:10000',
             'is_active'        => 'boolean',
         ]);
@@ -37,6 +37,7 @@ class PromoCodeController extends Controller
         $count = (int) $data['generate_count'];
         unset($data['generate_count']);
         $data['is_active'] = $request->boolean('is_active', true);
+        $data['expires_at'] = from_site_time($data['expires_at'] ?? null, true);
 
         // A single code with a prefix is used exactly as typed, not prefix+random (see
         // PromoCodeBatch::generate()) — the one case where a collision is actually likely

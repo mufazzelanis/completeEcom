@@ -37,7 +37,7 @@ class StockAlertController extends Controller
             'counts' => [
                 'waiting' => StockAlert::where('status', 'waiting')->count(),
                 'products' => StockAlert::where('status', 'waiting')->distinct()->count('product_id'),
-                'notified' => StockAlert::where('status', 'notified')->where('notified_at', '>=', now()->startOfMonth())->count(),
+                'notified' => StockAlert::where('status', 'notified')->where('notified_at', '>=', site_now()->startOfMonth()->utc())->count(),
             ],
             'smsReady' => CheckoutLeadController::smsReady(),
         ]);

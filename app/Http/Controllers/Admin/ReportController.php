@@ -24,25 +24,35 @@ class ReportController extends Controller
     // ── helpers ──────────────────────────────────────────────────────────
     private function dateRange(Request $request): array
     {
-        $from = $request->filled('from')
-            ? Carbon::parse($request->from)->startOfDay()
-            : Carbon::now()->subDays(29)->startOfDay();
-        $to = $request->filled('to')
-            ? Carbon::parse($request->to)->endOfDay()
-            : Carbon::now()->endOfDay();
+        // The date inputs are shop calendar days; return them as UTC bounds for querying
+        // (views show them back with site_time()).
+        $from = from_site_time($request->input('from')) ?? site_now()->subDays(29)->startOfDay()->utc();
+        $to   = from_site_time($request->input('to'), true) ?? site_now()->endOfDay()->utc();
         return [$from, $to];
+    }
+
+    /** SQL for a UTC column read on the shop's clock, for DATE()/DATE_FORMAT() bucketing. */
+    private function localCol(string $col = 'created_at'): string
+    {
+        return "CONVERT_TZ({$col}, '+00:00', '" . site_now()->format('P') . "')";
+    }
+
+    private function fileRange(Carbon $from, Carbon $to): string
+    {
+        return site_time($from)->toDateString() . '-to-' . site_time($to)->toDateString();
     }
 
     // ── overview dashboard ────────────────────────────────────────────────
     public function index()
     {
-        $today     = Carbon::today();
-        $thisMonth = Carbon::now()->startOfMonth();
-        $lastMonth = Carbon::now()->subMonth()->startOfMonth();
-        $lastMonthEnd = Carbon::now()->subMonth()->endOfMonth();
+        // Day/month windows follow the shop's clock, converted to UTC bounds.
+        $today     = [site_now()->startOfDay()->utc(), site_now()->endOfDay()->utc()];
+        $thisMonth = site_now()->startOfMonth()->utc();
+        $lastMonth = site_now()->startOfMonth()->subMonthNoOverflow()->utc();
+        $lastMonthEnd = site_now()->startOfMonth()->subSecond()->utc();
 
         // Key metrics
-        $todayRevenue   = Order::whereDate('created_at', $today)->whereNotIn('status', ['cancelled','refunded'])->where('payment_status', '!=', 'refunded')->sum('total');
+        $todayRevenue   = Order::whereBetween('created_at', $today)->whereNotIn('status', ['cancelled','refunded'])->where('payment_status', '!=', 'refunded')->sum('total');
         $monthRevenue   = Order::where('created_at', '>=', $thisMonth)->whereNotIn('status', ['cancelled','refunded'])->where('payment_status', '!=', 'refunded')->sum('total');
         $lastMonthRev   = Order::whereBetween('created_at', [$lastMonth, $lastMonthEnd])->whereNotIn('status', ['cancelled','refunded'])->where('payment_status', '!=', 'refunded')->sum('total');
         $revenueGrowth  = $lastMonthRev > 0 ? round((($monthRevenue - $lastMonthRev) / $lastMonthRev) * 100, 1) : 0;
@@ -56,8 +66,8 @@ class ReportController extends Controller
         $outOfStock     = Product::where('is_active', true)->where('stock', 0)->count();
 
         // Revenue last 30 days (daily)
-        $last30 = Order::select(DB::raw('DATE(created_at) as date'), DB::raw('SUM(total) as revenue'), DB::raw('COUNT(*) as orders'))
-            ->where('created_at', '>=', Carbon::now()->subDays(29)->startOfDay())
+        $last30 = Order::select(DB::raw('DATE(' . $this->localCol() . ') as date'), DB::raw('SUM(total) as revenue'), DB::raw('COUNT(*) as orders'))
+            ->where('created_at', '>=', site_now()->subDays(29)->startOfDay()->utc())
             ->whereNotIn('status', ['cancelled','refunded'])->where('payment_status', '!=', 'refunded')
             ->groupBy('date')->orderBy('date')->get();
 
@@ -93,7 +103,7 @@ class ReportController extends Controller
         };
 
         $salesTrend = Order::select(
-                DB::raw("DATE_FORMAT(created_at, '$dateFormat') as period"),
+                DB::raw("DATE_FORMAT({$this->localCol()}, '$dateFormat') as period"),
                 DB::raw('COUNT(*) as orders'),
                 DB::raw('SUM(total) as revenue'),
                 DB::raw('SUM(discount) as discounts'),
@@ -132,7 +142,7 @@ class ReportController extends Controller
 
         // Persisted daily snapshots (sales_reports table) — auto-synced by OrderObserver
         // on every order create/update/delete, so this is stored history, not a static copy.
-        $dailyReports = SalesReport::whereBetween('report_date', [$from->toDateString(), $to->toDateString()])
+        $dailyReports = SalesReport::whereBetween('report_date', [site_time($from)->toDateString(), site_time($to)->toDateString()])
             ->orderByDesc('report_date')->get();
 
         return view('admin.reports.sales', compact(
@@ -180,12 +190,12 @@ class ReportController extends Controller
 
         // Monthly trend (always 12 months)
         $monthlyTrend = Order::select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+                DB::raw('DATE_FORMAT(' . $this->localCol() . ', "%Y-%m") as month'),
                 DB::raw('SUM(total) as revenue'),
                 DB::raw('SUM(discount) as discounts'),
                 DB::raw('COUNT(*) as orders')
             )
-            ->where('created_at', '>=', Carbon::now()->subMonths(11)->startOfMonth())
+            ->where('created_at', '>=', site_now()->startOfMonth()->subMonthsNoOverflow(11)->utc())
             ->whereNotIn('status', ['cancelled','refunded'])->where('payment_status', '!=', 'refunded')
             ->groupBy('month')->orderBy('month')->get();
 
@@ -254,7 +264,7 @@ class ReportController extends Controller
         [$from, $to] = $this->dateRange($request);
 
         // New customers over time
-        $newCustomersTrend = User::select(DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as date'), DB::raw('COUNT(*) as count'))
+        $newCustomersTrend = User::select(DB::raw('DATE_FORMAT(' . $this->localCol() . ', "%Y-%m-%d") as date'), DB::raw('COUNT(*) as count'))
             ->where('role', '!=', 'admin')
             ->whereBetween('created_at', [$from, $to])
             ->groupBy('date')->orderBy('date')->get();
@@ -385,7 +395,7 @@ class ReportController extends Controller
         };
 
         $orderTrend = Order::select(
-                DB::raw("DATE_FORMAT(created_at, '$dateFormat') as period"),
+                DB::raw("DATE_FORMAT({$this->localCol()}, '$dateFormat') as period"),
                 DB::raw('COUNT(*) as total_orders'),
                 DB::raw("SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) as pending"),
                 DB::raw("SUM(CASE WHEN status='processing' THEN 1 ELSE 0 END) as processing"),
@@ -459,13 +469,13 @@ class ReportController extends Controller
             ->groupBy('payment_status')->orderByDesc('amount')->get();
 
         $monthlyTrend = Order::select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+                DB::raw('DATE_FORMAT(' . $this->localCol() . ', "%Y-%m") as month'),
                 DB::raw("SUM(CASE WHEN payment_method='cod' THEN total ELSE 0 END) as cod"),
                 DB::raw("SUM(CASE WHEN payment_method='card' THEN total ELSE 0 END) as card"),
                 DB::raw("SUM(CASE WHEN payment_method='bkash' THEN total ELSE 0 END) as bkash"),
                 DB::raw("SUM(CASE WHEN payment_method='nagad' THEN total ELSE 0 END) as nagad")
             )
-            ->where('created_at', '>=', Carbon::now()->subMonths(11)->startOfMonth())
+            ->where('created_at', '>=', site_now()->startOfMonth()->subMonthsNoOverflow(11)->utc())
             ->groupBy('month')->orderBy('month')->get();
 
         $pendingPayments = Order::whereBetween('created_at', [$from, $to])
@@ -509,13 +519,13 @@ class ReportController extends Controller
             ->groupBy('coupon_code')->orderByDesc('uses')->take(15)->get();
 
         $discountTrend = Order::select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+                DB::raw('DATE_FORMAT(' . $this->localCol() . ', "%Y-%m") as month'),
                 DB::raw('COUNT(*) as total_orders'),
                 DB::raw("SUM(CASE WHEN coupon_code IS NOT NULL AND discount > 0 THEN 1 ELSE 0 END) as coupon_orders"),
                 DB::raw('SUM(discount) as total_discount'),
                 DB::raw('SUM(total) as revenue')
             )
-            ->where('created_at', '>=', Carbon::now()->subMonths(11)->startOfMonth())
+            ->where('created_at', '>=', site_now()->startOfMonth()->subMonthsNoOverflow(11)->utc())
             ->groupBy('month')->orderBy('month')->get();
 
         return view('admin.reports.marketing', compact(
@@ -556,12 +566,12 @@ class ReportController extends Controller
             ->groupBy('shipping_country')->orderByDesc('orders')->get();
 
         $shippingTrend = Order::select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+                DB::raw('DATE_FORMAT(' . $this->localCol() . ', "%Y-%m") as month'),
                 DB::raw('COUNT(*) as orders'),
                 DB::raw('SUM(shipping) as shipping_revenue'),
                 DB::raw("SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END) as delivered")
             )
-            ->where('created_at', '>=', Carbon::now()->subMonths(11)->startOfMonth())
+            ->where('created_at', '>=', site_now()->startOfMonth()->subMonthsNoOverflow(11)->utc())
             ->groupBy('month')->orderBy('month')->get();
 
         $freeShippingRevenue = Order::whereBetween('created_at', [$from, $to])
@@ -591,12 +601,12 @@ class ReportController extends Controller
             ? round(($summary->returned_count / $summary->total_orders) * 100, 1) : 0;
 
         $returnTrend = Order::select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+                DB::raw('DATE_FORMAT(' . $this->localCol() . ', "%Y-%m") as month'),
                 DB::raw('COUNT(*) as total_orders'),
                 DB::raw("SUM(CASE WHEN status IN ('cancelled','refunded') THEN 1 ELSE 0 END) as returned"),
                 DB::raw("SUM(CASE WHEN status IN ('cancelled','refunded') THEN total ELSE 0 END) as lost_revenue")
             )
-            ->where('created_at', '>=', Carbon::now()->subMonths(11)->startOfMonth())
+            ->where('created_at', '>=', site_now()->startOfMonth()->subMonthsNoOverflow(11)->utc())
             ->groupBy('month')->orderBy('month')->get();
 
         $returnsByPayment = Order::whereBetween('created_at', [$from, $to])
@@ -623,34 +633,34 @@ class ReportController extends Controller
     {
         [$from, $to] = $this->dateRange($request);
         $group = $request->get('group_by', 'day');
-        $filename = "sales-report-{$from->toDateString()}-to-{$to->toDateString()}.xlsx";
+        $filename = "sales-report-{$this->fileRange($from, $to)}.xlsx";
         return Excel::download(new SalesReportExport($from, $to, $group), $filename);
     }
 
     public function downloadRevenue(Request $request)
     {
         [$from, $to] = $this->dateRange($request);
-        $filename = "revenue-report-{$from->toDateString()}-to-{$to->toDateString()}.xlsx";
+        $filename = "revenue-report-{$this->fileRange($from, $to)}.xlsx";
         return Excel::download(new RevenueReportExport($from, $to), $filename);
     }
 
     public function downloadProducts(Request $request)
     {
         [$from, $to] = $this->dateRange($request);
-        $filename = "products-report-{$from->toDateString()}-to-{$to->toDateString()}.xlsx";
+        $filename = "products-report-{$this->fileRange($from, $to)}.xlsx";
         return Excel::download(new ProductsReportExport($from, $to), $filename);
     }
 
     public function downloadCustomers(Request $request)
     {
         [$from, $to] = $this->dateRange($request);
-        $filename = "customers-report-{$from->toDateString()}-to-{$to->toDateString()}.xlsx";
+        $filename = "customers-report-{$this->fileRange($from, $to)}.xlsx";
         return Excel::download(new CustomersReportExport($from, $to), $filename);
     }
 
     public function downloadInventory()
     {
-        $filename = "inventory-report-" . now()->toDateString() . ".xlsx";
+        $filename = "inventory-report-" . site_now()->toDateString() . ".xlsx";
         return Excel::download(new InventoryReportExport(), $filename);
     }
 }

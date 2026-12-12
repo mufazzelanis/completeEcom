@@ -41,15 +41,18 @@ class CrmDashboardController extends Controller
             'pipeline' => (float) (clone $open)->sum('value'),
             'weighted' => round($weighted),
             'tasks_overdue' => CrmTask::open()->where('due_at', '<', now())->count(),
-            'tasks_today' => CrmTask::open()->whereBetween('due_at', [now(), now()->endOfDay()])->count(),
+            'tasks_today' => CrmTask::open()->whereBetween('due_at', [now(), site_now()->endOfDay()->utc()])->count(),
         ];
 
         // New contacts per week, last 12 weeks
-        $weeks = collect(range(11, 0))->map(fn ($i) => now()->startOfWeek()->subWeeks($i));
-        $newByWeek = CrmContact::where('created_at', '>=', $weeks->first())
+        $weeks = collect(range(11, 0))->map(fn ($i) => site_now()->startOfWeek()->subWeeks($i));
+        $newByWeek = CrmContact::where('created_at', '>=', $weeks->first()->copy()->utc())
             ->get(['created_at'])
-            ->groupBy(fn ($c) => $c->created_at->copy()->startOfWeek()->toDateString());
+            ->groupBy(fn ($c) => site_time($c->created_at)->startOfWeek()->toDateString());
         $growth = $weeks->map(fn ($w) => ['label' => $w->format('d M'), 'n' => $newByWeek->get($w->toDateString(), collect())->count()]);
+
+        // Birthdays are plain dates: compare them with the shop's calendar date, not UTC's.
+        $today = \Illuminate\Support\Carbon::parse(site_now()->toDateString());
 
         $rfm = CrmContact::whereNotNull('rfm_segment')->select('rfm_segment', DB::raw('COUNT(*) c'), DB::raw('SUM(total_spent) v'))->groupBy('rfm_segment')->orderByDesc('v')->get();
 
@@ -60,17 +63,18 @@ class CrmDashboardController extends Controller
             'rfm' => $rfm,
             'topCustomers' => CrmContact::where('orders_count', '>', 0)->orderByDesc('total_spent')->limit(6)->get(),
             'atRisk' => CrmContact::whereIn('lifecycle_stage', ['at_risk', 'active'])->where('churn_risk', '>=', 60)->where('status', 'active')->orderByDesc('total_spent')->limit(6)->get(),
-            'reorderSoon' => CrmContact::whereBetween('predicted_next_order_on', [now()->toDateString(), now()->addDays(10)->toDateString()])->where('status', 'active')->orderBy('predicted_next_order_on')->limit(6)->get(),
+            'reorderSoon' => CrmContact::whereBetween('predicted_next_order_on', [site_now()->toDateString(), site_now()->addDays(10)->toDateString()])->where('status', 'active')->orderBy('predicted_next_order_on')->limit(6)->get(),
             'birthdays' => CrmContact::whereNotNull('birthday')->get(['id', 'name', 'birthday', 'phone'])
-                ->map(function ($c) {
-                    $next = $c->birthday->copy()->year(now()->year);
-                    if ($next->lt(now()->startOfDay())) {
+                ->map(function ($c) use ($today) {
+                    $next = $c->birthday->copy()->year($today->year);
+                    if ($next->lt($today)) {
                         $next->addYear();
                     }
                     $c->next_birthday = $next;
 
                     return $c;
-                })->filter(fn ($c) => $c->next_birthday->lte(now()->addDays(14)))->sortBy('next_birthday')->take(6),
+                })->filter(fn ($c) => $c->next_birthday->lte($today->copy()->addDays(14)))->sortBy('next_birthday')->take(6),
+            'today' => $today,
             'myTasks' => CrmTask::open()->where('assigned_to', $request->user()->id)->with('contact:id,name')->orderByRaw('due_at IS NULL')->orderBy('due_at')->limit(6)->get(),
             'recent' => CrmActivity::with(['contact:id,name', 'user:id,name'])->whereNotNull('contact_id')->where(fn ($q) => $q->whereNull('meta')->orWhere('meta', 'not like', '%system%'))->latest('occurred_at')->limit(8)->get(),
             'settings' => $s,
@@ -79,7 +83,7 @@ class CrmDashboardController extends Controller
 
     public function analytics()
     {
-        $start = now()->subMonths(11)->startOfMonth();
+        $start = site_now()->startOfMonth()->subMonths(11);
 
         // Revenue split: first-ever purchase vs repeat purchase, per month. An order counts as "new"
         // when it is the customer's earliest valid order.
@@ -89,7 +93,7 @@ class CrmDashboardController extends Controller
         $seen = [];
         $monthly = [];
         foreach ($orders as $o) {
-            $m = substr($o->created_at, 0, 7);
+            $m = site_time($o->created_at)->format('Y-m');
             $isNew = ! isset($seen[$o->crm_contact_id]);
             $seen[$o->crm_contact_id] = true;
             $monthly[$m]['new'] = ($monthly[$m]['new'] ?? 0) + ($isNew ? (float) $o->total : 0);

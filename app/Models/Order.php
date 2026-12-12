@@ -37,6 +37,7 @@ class Order extends Model
         'points_awarded_at'      => 'datetime',
         'landing_page_data'      => 'array',
         'delivered_at'           => 'datetime',
+        'inventory_released_at'  => 'datetime',
         'review_requested_at'    => 'datetime',
     ];
 

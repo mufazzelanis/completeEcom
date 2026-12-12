@@ -37,7 +37,7 @@ class CheckoutLeadController extends Controller
 
         $leads = $query->paginate(25)->withQueryString();
 
-        $monthStart = now()->startOfMonth();
+        $monthStart = site_now()->startOfMonth()->utc();
         $stats = [
             'open' => CheckoutLead::whereIn('status', ['open', 'contacted'])->count(),
             'openValue' => (float) CheckoutLead::whereIn('status', ['open', 'contacted'])->sum('subtotal'),

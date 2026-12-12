@@ -43,7 +43,7 @@
                         @if($t->is_auto)<span class="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-semibold">AUTO</span>@endif
                     </div>
                     <div class="text-xs mt-0.5 flex flex-wrap gap-x-3 text-gray-400">
-                        <span class="{{ $t->isOverdue() ? 'text-red-500 font-semibold' : '' }}">{{ $t->due_at ? ($t->isOverdue() ? 'Overdue · ' : '') . $t->due_at->format('d M, h:i A') : 'No due date' }}</span>
+                        <span class="{{ $t->isOverdue() ? 'text-red-500 font-semibold' : '' }}">{{ $t->due_at ? ($t->isOverdue() ? 'Overdue · ' : '') . site_time($t->due_at)->format('d M, h:i A') : 'No due date' }}</span>
                         @if($t->contact)<a href="{{ route('admin.crm.contacts.show', $t->contact_id) }}" class="text-indigo-600 hover:underline">{{ $t->contact->name }}</a>@endif
                         @if($t->lead)<a href="{{ route('admin.crm.leads.show', $t->lead_id) }}" class="text-indigo-600 hover:underline">Lead: {{ $t->lead->name }}</a>@endif
                         <span>{{ $t->assignee?->name ?? 'Unassigned' }}</span>

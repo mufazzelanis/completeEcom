@@ -8,11 +8,11 @@
     <form action="{{ route('admin.reports.orders') }}" method="GET" class="flex flex-wrap items-center gap-3">
         <div class="flex items-center gap-2">
             <label class="text-sm text-gray-500">From</label>
-            <input type="date" name="from" value="{{ $from->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="date" name="from" value="{{ site_time($from)->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <div class="flex items-center gap-2">
             <label class="text-sm text-gray-500">To</label>
-            <input type="date" name="to" value="{{ $to->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="date" name="to" value="{{ site_time($to)->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <select name="group_by" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="day"   {{ $groupBy === 'day'   ? 'selected' : '' }}>Daily</option>
@@ -22,7 +22,7 @@
         <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-indigo-700 transition">Apply</button>
         <div class="flex gap-2 ml-auto">
             @foreach([['7d','7 Days'],['30d','30 Days'],['90d','90 Days'],['ytd','Year to Date']] as [$preset,$label])
-            <a href="{{ route('admin.reports.orders', ['from' => match($preset){ '7d'=>now()->subDays(6)->toDateString(), '30d'=>now()->subDays(29)->toDateString(), '90d'=>now()->subDays(89)->toDateString(), 'ytd'=>now()->startOfYear()->toDateString() }, 'to' => now()->toDateString()]) }}"
+            <a href="{{ route('admin.reports.orders', ['from' => match($preset){ '7d'=>site_now()->subDays(6)->toDateString(), '30d'=>site_now()->subDays(29)->toDateString(), '90d'=>site_now()->subDays(89)->toDateString(), 'ytd'=>site_now()->startOfYear()->toDateString() }, 'to' => site_now()->toDateString()]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $label }}</a>
             @endforeach
         </div>

@@ -66,7 +66,7 @@
                 @forelse($lead->activities as $a)
                     <div class="flex gap-3 text-sm">
                         <span class="text-[10px] h-fit font-semibold uppercase px-2 py-0.5 rounded-full {{ ($a->meta['system'] ?? false) ? 'bg-gray-100 text-gray-500' : 'bg-indigo-100 text-indigo-700' }}">{{ ($a->meta['system'] ?? false) ? 'system' : $a->type }}</span>
-                        <div class="flex-1"><div class="text-gray-700">{{ $a->subject }}</div>@if($a->body)<div class="text-gray-600 whitespace-pre-line">{{ $a->body }}</div>@endif<div class="text-[11px] text-gray-400 mt-0.5">{{ $a->occurred_at->format('d M, h:i A') }}@if($a->user) · {{ $a->user->name }}@endif</div></div>
+                        <div class="flex-1"><div class="text-gray-700">{{ $a->subject }}</div>@if($a->body)<div class="text-gray-600 whitespace-pre-line">{{ $a->body }}</div>@endif<div class="text-[11px] text-gray-400 mt-0.5">{{ site_time($a->occurred_at)->format('d M, h:i A') }}@if($a->user) · {{ $a->user->name }}@endif</div></div>
                     </div>
                 @empty<p class="text-sm text-gray-400">No activity yet.</p>@endforelse
             </div>
@@ -89,7 +89,7 @@
                 @forelse($lead->tasks as $t)
                     <div class="flex items-center gap-2 text-sm {{ $t->status === 'done' ? 'opacity-50 line-through' : '' }}">
                         @if($canManage && $t->status === 'open')<form method="POST" action="{{ route('admin.crm.tasks.complete', $t) }}">@csrf<button class="w-4 h-4 rounded-full border-2 border-gray-300 hover:border-green-500"></button></form>@else<span class="w-4 h-4 rounded-full bg-green-500"></span>@endif
-                        <span class="flex-1 truncate">{{ $t->title }}</span><span class="text-xs {{ $t->isOverdue() ? 'text-red-500' : 'text-gray-400' }}">{{ $t->due_at?->format('d M') }}</span>
+                        <span class="flex-1 truncate">{{ $t->title }}</span><span class="text-xs {{ $t->isOverdue() ? 'text-red-500' : 'text-gray-400' }}">{{ site_time($t->due_at)?->format('d M') }}</span>
                     </div>
                 @empty<p class="text-sm text-gray-400">None.</p>@endforelse
             </div>

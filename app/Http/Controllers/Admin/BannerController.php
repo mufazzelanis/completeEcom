@@ -49,13 +49,15 @@ class BannerController extends Controller
             'title'    => 'nullable|string|max:255',
             'position' => 'required|in:hero,top,middle,bottom,sidebar,popup',
             'image'    => 'nullable|image|max:4096',
+            'starts_at' => 'nullable|date',
+            'ends_at'   => 'nullable|date',
         ]);
 
         $data = $request->only(['title', 'subtitle', 'description', 'button_text', 'button_link', 'position', 'bg_color', 'text_color', 'sort_order']);
         $data['is_active']  = $request->boolean('is_active');
         $data['sort_order'] = (int) ($request->sort_order ?? 0);
-        $data['starts_at']  = $request->filled('starts_at') ? $request->starts_at : null;
-        $data['ends_at']    = $request->filled('ends_at') ? $request->ends_at : null;
+        $data['starts_at']  = from_site_time($request->input('starts_at'));
+        $data['ends_at']    = from_site_time($request->input('ends_at'));
 
         if ($request->hasFile('image')) {
             $data['image'] = $this->storeBannerImage($request->file('image'), $data['position']);
@@ -76,13 +78,15 @@ class BannerController extends Controller
             'title'    => 'nullable|string|max:255',
             'position' => 'required|in:hero,top,middle,bottom,sidebar,popup',
             'image'    => 'nullable|image|max:4096',
+            'starts_at' => 'nullable|date',
+            'ends_at'   => 'nullable|date',
         ]);
 
         $data = $request->only(['title', 'subtitle', 'description', 'button_text', 'button_link', 'position', 'bg_color', 'text_color', 'sort_order']);
         $data['is_active']  = $request->boolean('is_active');
         $data['sort_order'] = (int) ($request->sort_order ?? 0);
-        $data['starts_at']  = $request->filled('starts_at') ? $request->starts_at : null;
-        $data['ends_at']    = $request->filled('ends_at') ? $request->ends_at : null;
+        $data['starts_at']  = from_site_time($request->input('starts_at'));
+        $data['ends_at']    = from_site_time($request->input('ends_at'));
 
         if ($request->hasFile('image')) {
             $data['image'] = $this->storeBannerImage($request->file('image'), $data['position']);

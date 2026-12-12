@@ -27,15 +27,12 @@ class GoogleDrive
 
     public static function oauth(): array
     {
-        $disk = Storage::disk('private');
-        $json = $disk->exists(self::OAUTH_FILE) ? json_decode((string) $disk->get(self::OAUTH_FILE), true) : null;
-
-        return is_array($json) ? $json : [];
+        return \App\Support\SecretFile::read(self::OAUTH_FILE);
     }
 
     public static function saveOauth(array $data): void
     {
-        Storage::disk('private')->put(self::OAUTH_FILE, json_encode($data));
+        \App\Support\SecretFile::write(self::OAUTH_FILE, $data);
     }
 
     public static function forget(): void

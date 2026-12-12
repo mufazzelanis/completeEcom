@@ -64,7 +64,17 @@ class TwoFactorChallengeController extends Controller
         $guestSessionId = $request->session()->getId();
 
         $user = User::findOrFail($userId);
-        $inputCode = trim($request->input('code'));
+
+        // Per account, not only per IP (the route's throttle): a reload issues a fresh code once
+        // the old one has used its attempts, so without this an attacker who has the password
+        // could keep guessing from many IPs. 10 wrong codes → wait 15 minutes.
+        $guessKey = '2fa-guess:' . $user->id;
+        if (RateLimiter::tooManyAttempts($guessKey, 10)) {
+            $mins = (int) ceil(RateLimiter::availableIn($guessKey) / 60);
+            return back()->withErrors(['code' => "Too many wrong codes. Please try again in {$mins} minute(s)."]);
+        }
+
+        $inputCode = trim((string) $request->input('code'));
         $verified = Otp::verify($user->email, self::PURPOSE, $inputCode);
 
         if (! $verified) {
@@ -79,8 +89,10 @@ class TwoFactorChallengeController extends Controller
         }
 
         if (! $verified) {
+            RateLimiter::hit($guessKey, 900);
             return back()->withErrors(['code' => 'That code was invalid or has expired.']);
         }
+        RateLimiter::clear($guessKey);
 
         $remember = (bool) $request->session()->get('2fa_pending_remember', false);
         $request->session()->forget(['2fa_pending_user_id', '2fa_pending_remember']);

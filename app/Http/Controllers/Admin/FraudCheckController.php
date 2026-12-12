@@ -28,7 +28,7 @@ class FraudCheckController extends Controller
         $stats = [
             'total_checks' => CourierFraudCheck::count(),
             'high_risk'    => CourierFraudCheck::where('risk_level', 'high')->count(),
-            'checked_today'=> CourierFraudCheck::whereDate('created_at', today())->count(),
+            'checked_today'=> CourierFraudCheck::whereBetween('created_at', [site_now()->startOfDay()->utc(), site_now()->endOfDay()->utc()])->count(),
         ];
 
         return view('admin.fraud-checker.index', [

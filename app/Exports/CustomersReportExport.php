@@ -48,7 +48,7 @@ class TopCustomersSheet implements FromCollection, WithHeadings, WithTitle, With
                 $r->order_count,
                 number_format($r->total_spent,2),
                 number_format($r->avg_order,2),
-                \Carbon\Carbon::parse($r->last_order)->format('Y-m-d'),
+                site_time($r->last_order)->format('Y-m-d'),
             ]);
     }
 
@@ -74,7 +74,7 @@ class AllCustomersSheet implements FromCollection, WithHeadings, WithTitle, With
             ->get()
             ->map(fn($u) => [
                 ExcelSafe::cell($u->name), $u->email,
-                $u->created_at->format('Y-m-d'),
+                site_time($u->created_at)->format('Y-m-d'),
                 $u->orders_count,
                 number_format($u->orders_sum_total ?? 0, 2),
             ]);

@@ -47,6 +47,26 @@ class AccountController extends Controller
             'avatar'        => 'nullable|image|max:2048',
         ]);
 
+        // Stored as 01XXXXXXXXX, and never a number another account already has in any form
+        // (01…, 8801…, +8801…) — guest checkout files orders under the account holding the
+        // phone, so a duplicate would put someone else's orders (and address) in this account.
+        if (($data['phone'] ?? null) === $user->phone) {
+            // unchanged — leave whatever is stored alone
+        } elseif (filled($data['phone'] ?? null)) {
+            $phone = \App\Support\PhoneValidator::normalize($data['phone']);
+            if (! $phone) {
+                return back()->withInput()->withErrors(['phone' => 'Please enter a valid Bangladeshi mobile number (e.g. 01712345678).']);
+            }
+            $taken = \App\Models\User::whereKeyNot($user->id)
+                ->whereIn('phone', [$phone, '88' . $phone, '+88' . $phone, ltrim($phone, '0')])->exists();
+            if ($taken) {
+                return back()->withInput()->withErrors(['phone' => 'This number is already used by another account.']);
+            }
+            $data['phone'] = $phone;
+        } else {
+            $data['phone'] = null;
+        }
+
         if ($request->hasFile('avatar')) {
             if ($user->avatar) Storage::delete($user->avatar);
             $data['avatar'] = $request->file('avatar')->store('avatars', 'public');

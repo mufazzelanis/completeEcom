@@ -19,7 +19,7 @@ class CrmTaskController extends Controller
         match ($view) {
             'all' => $q->open(),
             'overdue' => $q->open()->where('due_at', '<', now()),
-            'today' => $q->open()->whereBetween('due_at', [now()->startOfDay(), now()->endOfDay()]),
+            'today' => $q->open()->whereBetween('due_at', [site_now()->startOfDay()->utc(), site_now()->endOfDay()->utc()]),
             'done' => $q->where('status', 'done')->where('completed_at', '>=', now()->subDays(30)),
             default => $q->open()->where('assigned_to', $request->user()->id),
         };
@@ -34,7 +34,7 @@ class CrmTaskController extends Controller
             'mine' => (clone $base)->where('assigned_to', $request->user()->id)->count(),
             'all' => (clone $base)->count(),
             'overdue' => (clone $base)->where('due_at', '<', now())->count(),
-            'today' => (clone $base)->whereBetween('due_at', [now()->startOfDay(), now()->endOfDay()])->count(),
+            'today' => (clone $base)->whereBetween('due_at', [site_now()->startOfDay()->utc(), site_now()->endOfDay()->utc()])->count(),
         ];
 
         return view('admin.crm.tasks.index', [
@@ -51,7 +51,7 @@ class CrmTaskController extends Controller
         $data = $this->validated($request);
         $task = CrmTask::create($data + ['created_by' => $request->user()->id, 'status' => 'open']);
 
-        return back()->with('success', 'Task added' . ($task->due_at ? ' — due ' . $task->due_at->format('d M, h:i A') : '') . '.');
+        return back()->with('success', 'Task added' . ($task->due_at ? ' — due ' . site_time($task->due_at)->format('d M, h:i A') : '') . '.');
     }
 
     public function update(Request $request, CrmTask $task)
@@ -100,6 +100,8 @@ class CrmTaskController extends Controller
             'contact_id' => 'nullable|integer|exists:crm_contacts,id',
             'lead_id' => 'nullable|integer|exists:crm_leads,id',
         ]);
+
+        $data['due_at'] = from_site_time($data['due_at'] ?? null);
 
         return $data + ['description' => null, 'due_at' => null, 'assigned_to' => null, 'contact_id' => null, 'lead_id' => null];
     }

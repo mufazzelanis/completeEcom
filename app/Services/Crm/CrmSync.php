@@ -88,7 +88,7 @@ class CrmSync
                 'description' => 'Repeat customer (৳' . number_format((float) $c->total_spent) . ' lifetime) with no order for ' . ($c->last_order_at ? $c->last_order_at->diffInDays(now()) : '?') . ' days. Reach out with a personal message or offer.',
                 'type' => 'call',
                 'priority' => $c->total_spent >= 10000 ? 'high' : 'normal',
-                'due_at' => now()->addDay()->setTime(11, 0),
+                'due_at' => site_now()->addDay()->setTime(11, 0)->utc(),
                 'is_auto' => true,
             ]);
             $created++;

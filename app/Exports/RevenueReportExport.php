@@ -40,7 +40,7 @@ class RevenueMonthlySheet implements FromCollection, WithHeadings, WithTitle, Wi
     public function collection()
     {
         return Order::select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+                DB::raw("DATE_FORMAT(CONVERT_TZ(created_at, '+00:00', '" . site_now()->format('P') . "'), '%Y-%m') as month"),
                 DB::raw('COUNT(*) as orders'),
                 DB::raw('SUM(total) as revenue'),
                 DB::raw('SUM(discount) as discounts'),

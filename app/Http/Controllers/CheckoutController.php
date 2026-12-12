@@ -580,8 +580,9 @@ class CheckoutController extends Controller
         $stockError = null;
         $discountError = null;
 
+        $placedId = null;
         try {
-            $order = DB::transaction(function () use (
+            $order = DB::transaction(function () use (&$placedId, 
                 $request, $cartItems, $subtotal, $discount, $shipping, $shippingZone,
                 $paymentCharge, $total, $couponCode, $couponId, $promoCodeId, $pointsRedeemed, $pointsDiscountValue, $paymentMethod, $isBuyNow,
                 $guestToken, $isPreorder, $advance, &$stockError, &$discountError, $orderUser
@@ -725,7 +726,7 @@ class CheckoutController extends Controller
             }
 
             foreach ($cartItems as $item) {
-                OrderItem::create([
+                $orderItem = OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,
                     'product_variant_combination_id' => $item->product_variant_combination_id,
@@ -761,7 +762,11 @@ class CheckoutController extends Controller
 
                 $flashProduct = $item->product->activeFlashSaleProduct;
                 if ($flashProduct && $flashProduct->isAvailable()) {
-                    $flashProduct->recordSale($item->quantity);
+                    // remembered on the line so a cancel gives exactly these units back
+                    $units = $flashProduct->recordSale($item->quantity);
+                    if ($units > 0) {
+                        $orderItem->forceFill(['flash_sale_product_id' => $flashProduct->id, 'flash_units' => $units])->saveQuietly();
+                    }
                 }
             }
 
@@ -793,6 +798,8 @@ class CheckoutController extends Controller
                 Cart::where('session_id', session()->getId())->delete();
             }
 
+            $placedId = $order->id;
+
             return $order;
             });
         } catch (\Throwable $e) {
@@ -801,7 +808,12 @@ class CheckoutController extends Controller
             // details gone — report it for us to investigate, and let them simply try again.
             report($e);
 
-            return back()->withInput()->withErrors(['error' => 'Something went wrong while placing your order. Please try again — nothing was charged.']);
+            // An after-commit observer (Telegram, CRM, alerts…) failing must not tell the
+            // customer their order failed when it was in fact saved — they'd order again.
+            $order = ($placedId && DB::transactionLevel() === 0) ? \App\Models\Order::find($placedId) : null;
+            if (! $order) {
+                return back()->withInput()->withErrors(['error' => 'Something went wrong while placing your order. Please try again — nothing was charged.']);
+            }
         }
 
         if (! $order) {

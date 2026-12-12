@@ -25,14 +25,14 @@ class BatchController extends Controller
         }
         if ($request->filled('status')) {
             if ($request->status === 'expired') {
-                $query->whereNotNull('expiry_date')->whereDate('expiry_date', '<', now());
+                $query->whereNotNull('expiry_date')->whereDate('expiry_date', '<', site_now()->toDateString());
             } elseif ($request->status === 'expiring') {
                 $query->whereNotNull('expiry_date')
-                    ->whereDate('expiry_date', '>=', now())
-                    ->whereDate('expiry_date', '<=', now()->addDays(30));
+                    ->whereDate('expiry_date', '>=', site_now()->toDateString())
+                    ->whereDate('expiry_date', '<=', site_now()->addDays(30)->toDateString());
             } elseif ($request->status === 'active') {
                 $query->where(fn($q) => $q->whereNull('expiry_date')
-                    ->orWhereDate('expiry_date', '>', now()->addDays(30)));
+                    ->orWhereDate('expiry_date', '>', site_now()->addDays(30)->toDateString()));
             }
         }
 
@@ -40,10 +40,10 @@ class BatchController extends Controller
         $products   = Product::where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku']);
         $warehouses = Warehouse::where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
-        $expiredCount  = Batch::whereNotNull('expiry_date')->whereDate('expiry_date', '<', now())->count();
+        $expiredCount  = Batch::whereNotNull('expiry_date')->whereDate('expiry_date', '<', site_now()->toDateString())->count();
         $expiringCount = Batch::whereNotNull('expiry_date')
-            ->whereDate('expiry_date', '>=', now())
-            ->whereDate('expiry_date', '<=', now()->addDays(30))->count();
+            ->whereDate('expiry_date', '>=', site_now()->toDateString())
+            ->whereDate('expiry_date', '<=', site_now()->addDays(30)->toDateString())->count();
 
         return view('admin.batches.index', compact(
             'batches', 'products', 'warehouses', 'expiredCount', 'expiringCount'

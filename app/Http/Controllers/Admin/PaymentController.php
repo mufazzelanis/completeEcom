@@ -31,10 +31,10 @@ class PaymentController extends Controller
         }
 
         if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            $query->where('created_at', '>=', from_site_time($request->date_from));
         }
         if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->where('created_at', '<=', from_site_time($request->date_to, true));
         }
 
         $payments = $query->latest()->paginate(25);
@@ -42,10 +42,11 @@ class PaymentController extends Controller
         $methods = Payment::select('payment_method_slug', 'payment_method_name')
             ->distinct()->orderBy('payment_method_name')->get();
 
+        $today = [site_now()->startOfDay()->utc(), site_now()->endOfDay()->utc()];
         $stats = [
             'pending_verification' => Payment::where('status', 'pending_verification')->count(),
-            'completed_today'      => Payment::where('status', 'completed')->whereDate('verified_at', today())->count(),
-            'total_today'          => Payment::whereDate('created_at', today())->sum('amount'),
+            'completed_today'      => Payment::where('status', 'completed')->whereBetween('verified_at', $today)->count(),
+            'total_today'          => Payment::whereBetween('created_at', $today)->sum('amount'),
         ];
 
         return view('admin.payments.index', compact('payments', 'methods', 'stats'));

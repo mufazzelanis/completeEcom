@@ -85,7 +85,7 @@
         'customer_phone' => old('customer_phone', $invoice->customer_phone),
         'customer_email' => old('customer_email', $invoice->customer_email),
         'customer_address' => old('customer_address', $invoice->customer_address),
-        'issue_date' => old('issue_date', optional($invoice->issue_date)->format('Y-m-d') ?: now()->format('Y-m-d')),
+        'issue_date' => old('issue_date', optional($invoice->issue_date)->format('Y-m-d') ?: site_now()->format('Y-m-d')),
         'due_date' => old('due_date', optional($invoice->due_date)->format('Y-m-d')),
         'items' => $lines->map(fn ($i) => [
             'product_id' => $i['product_id'] ?? null, 'name' => $i['name'] ?? '', 'description' => $i['description'] ?? '',

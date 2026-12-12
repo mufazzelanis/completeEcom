@@ -38,8 +38,11 @@ class SalesReport extends Model
      */
     public static function rebuildForDate(CarbonInterface $date): self
     {
-        $start = $date->copy()->startOfDay();
-        $end   = $date->copy()->endOfDay();
+        // A "day" is the shop's calendar day: an order's UTC timestamp is placed on its
+        // site-time date, and that day is queried back as UTC bounds.
+        $local = $date->copy()->setTimezone(site_tz());
+        $start = $local->copy()->startOfDay()->utc();
+        $end   = $local->copy()->endOfDay()->utc();
 
         $activeOrders = fn () => Order::whereBetween('created_at', [$start, $end])
             ->whereNotIn('status', ['cancelled', 'refunded'])
@@ -76,7 +79,7 @@ class SalesReport extends Model
             ->groupBy('categories.name')->orderByDesc('revenue')->first();
 
         return self::updateOrCreate(
-            ['report_date' => $date->toDateString()],
+            ['report_date' => $local->toDateString()],
             [
                 'total_orders'          => $summary->total_orders ?? 0,
                 'total_revenue'         => $summary->total_revenue ?? 0,

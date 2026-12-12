@@ -26,6 +26,18 @@ class GoogleFeedController extends Controller
 
     public function index()
     {
+        // built at most every 30 min (and again after any product change, via the storefront
+        // cache version): the full feed took ~3 s and 70+ queries, and the URL is public
+        $version = (int) \Illuminate\Support\Facades\Cache::get(\App\Support\StorefrontCache::VERSION_KEY, 0);
+        $body = \Illuminate\Support\Facades\Cache::remember('google_feed:' . $version, 1800, fn () => $this->buildXml());
+
+        return response($body, 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+        ]);
+    }
+
+    private function buildXml(): string
+    {
         $currency = setting('currency_code', 'BDT');
         $shippingRate = ShippingCalculator::calculate(0, ShippingCalculator::ZONE_DHAKA);
 
@@ -55,9 +67,7 @@ class GoogleFeedController extends Controller
         $xml->endElement(); // channel
         $xml->endElement(); // rss
 
-        return response($xml->outputMemory(), 200, [
-            'Content-Type' => 'application/xml; charset=UTF-8',
-        ]);
+        return $xml->outputMemory();
     }
 
     private function writeItem(XMLWriter $xml, Product $product, string $currency, float $shippingRate): void

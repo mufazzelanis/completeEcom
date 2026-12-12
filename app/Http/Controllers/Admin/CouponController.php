@@ -27,7 +27,7 @@ class CouponController extends Controller
             'value'             => $request->type === 'percentage' ? 'required|numeric|min:0|max:100' : 'required|numeric|min:0',
             'min_order_amount'  => 'nullable|numeric|min:0',
             'max_uses'          => 'nullable|integer|min:1',
-            'expires_at'        => 'nullable|date|after:today',
+            'expires_at'        => 'nullable|date|after:' . site_now()->toDateString(),
         ]);
 
         Coupon::create([
@@ -36,7 +36,7 @@ class CouponController extends Controller
             'value'            => $request->value,
             'min_order_amount' => $request->min_order_amount ?? 0,
             'max_uses'         => $request->max_uses,
-            'expires_at'       => $request->expires_at,
+            'expires_at'       => from_site_time($request->input('expires_at'), true),
             'is_active'        => $request->boolean('is_active', true),
         ]);
 
@@ -56,7 +56,7 @@ class CouponController extends Controller
             'value'             => $request->type === 'percentage' ? 'required|numeric|min:0|max:100' : 'required|numeric|min:0',
             'min_order_amount'  => 'nullable|numeric|min:0',
             'max_uses'          => 'nullable|integer|min:1',
-            'expires_at'        => 'nullable|date|after:today',
+            'expires_at'        => 'nullable|date|after:' . site_now()->toDateString(),
         ]);
 
         $coupon->update([
@@ -65,7 +65,7 @@ class CouponController extends Controller
             'value'            => $request->value,
             'min_order_amount' => $request->min_order_amount ?? 0,
             'max_uses'         => $request->max_uses,
-            'expires_at'       => $request->expires_at,
+            'expires_at'       => from_site_time($request->input('expires_at'), true),
             'is_active'        => $request->boolean('is_active'),
         ]);
 

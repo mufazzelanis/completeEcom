@@ -8,6 +8,8 @@ use App\Models\EmailCampaignLog;
 use App\Services\AuditLogger;
 use App\Services\EmailCampaignSender;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class EmailCampaignController extends Controller
 {
@@ -41,10 +43,11 @@ class EmailCampaignController extends Controller
             'from_name'      => 'nullable|string|max:100',
             'from_email'     => 'nullable|email',
             'recipient_type' => 'required|in:all,customers,new_30d,never_ordered',
-            'scheduled_at'   => 'nullable|date|after:now',
+            'scheduled_at'   => 'nullable|date',
         ]);
 
-        $data['status'] = $request->filled('scheduled_at') ? 'scheduled' : 'draft';
+        $data['scheduled_at'] = $this->futureSiteTime($request->input('scheduled_at'));
+        $data['status'] = $data['scheduled_at'] ? 'scheduled' : 'draft';
 
         // Pre-count recipients
         $campaign = new EmailCampaign($data);
@@ -82,10 +85,11 @@ class EmailCampaignController extends Controller
             'from_name'      => 'nullable|string|max:100',
             'from_email'     => 'nullable|email',
             'recipient_type' => 'required|in:all,customers,new_30d,never_ordered',
-            'scheduled_at'   => 'nullable|date|after:now',
+            'scheduled_at'   => 'nullable|date',
         ]);
 
-        $data['status'] = $request->filled('scheduled_at') ? 'scheduled' : 'draft';
+        $data['scheduled_at'] = $this->futureSiteTime($request->input('scheduled_at'));
+        $data['status'] = $data['scheduled_at'] ? 'scheduled' : 'draft';
 
         $campaign = new EmailCampaign($data);
         $data['recipient_count'] = $campaign->resolveRecipients()->count();
@@ -121,5 +125,16 @@ class EmailCampaignController extends Controller
         AuditLogger::log('email_campaign.deleted', "Email campaign \"{$emailCampaign->name}\" deleted");
         $emailCampaign->delete();
         return redirect()->route('admin.email-campaigns.index')->with('success', 'Campaign deleted.');
+    }
+
+    /** The datetime-local value is shop wall-clock time: store it as UTC and insist it is still ahead of us. */
+    private function futureSiteTime($raw): ?Carbon
+    {
+        $at = from_site_time($raw);
+        if ($at && !$at->isFuture()) {
+            throw ValidationException::withMessages(['scheduled_at' => 'The scheduled time must be in the future.']);
+        }
+
+        return $at;
     }
 }

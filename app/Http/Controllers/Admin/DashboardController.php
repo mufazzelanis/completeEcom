@@ -28,10 +28,10 @@ class DashboardController extends Controller
             'cancelled_revenue' => $cancelledRevenue,
             'total_products'    => Product::count(),
             'total_users'       => User::where('role', 'customer')->count(),
-            'new_customers'     => User::where('role', 'customer')->where('created_at', '>=', now()->startOfMonth())->count(),
+            'new_customers'     => User::where('role', 'customer')->where('created_at', '>=', site_now()->startOfMonth()->utc())->count(),
             'total_revenue'     => $totalRevenue,
             'avg_order_value'   => $paidOrders > 0 ? $totalRevenue / $paidOrders : 0,
-            'today_orders'      => Order::whereDate('created_at', today())->count(),
+            'today_orders'      => Order::where('created_at', '>=', site_now()->startOfDay()->utc())->count(),
             'total_categories'  => Category::count(),
             'out_of_stock'      => Product::where('is_active', true)->where('stock', 0)->count(),
         ];
