@@ -36,7 +36,7 @@ class Page extends Model
     // profile) matches what the Summernote editor's toolbar actually produces.
     public function setContentAttribute($value)
     {
-        $this->attributes['content'] = $value !== null ? clean(self::fixLinks($value), 'rich_content') : $value;
+        $this->attributes['content'] = $value !== null ? \App\Support\RichContent::clean(self::fixLinks($value)) : $value;
     }
 
     /**

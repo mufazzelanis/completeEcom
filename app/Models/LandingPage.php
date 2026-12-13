@@ -83,7 +83,7 @@ class LandingPage extends Model
     // with {!! !!} in landing/show.blade.php, so the stored HTML must already be safe).
     public function setContentAttribute($value)
     {
-        $this->attributes['content'] = $value !== null ? clean($value, 'rich_content') : $value;
+        $this->attributes['content'] = $value !== null ? \App\Support\RichContent::clean($value) : $value;
     }
 
     public function product()

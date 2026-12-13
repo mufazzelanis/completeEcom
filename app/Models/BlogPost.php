@@ -47,12 +47,12 @@ class BlogPost extends Model
     // render time. See Page::setContentAttribute() for the same pattern.
     public function setContentAttribute($value)
     {
-        $this->attributes['content'] = $value !== null ? clean($value, 'rich_content') : $value;
+        $this->attributes['content'] = $value !== null ? \App\Support\RichContent::clean($value) : $value;
     }
 
     public function setAltContentAttribute($value)
     {
-        $this->attributes['alt_content'] = $value !== null && trim(strip_tags((string) $value)) !== '' ? clean($value, 'rich_content') : null;
+        $this->attributes['alt_content'] = $value !== null && trim(strip_tags((string) $value)) !== '' ? \App\Support\RichContent::clean($value) : null;
     }
 
     /** The post's main language ('bn' / 'en'). */

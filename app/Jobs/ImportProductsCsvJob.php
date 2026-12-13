@@ -326,7 +326,7 @@ class ImportProductsCsvJob implements ShouldQueue
                 'short_description'   => $get($data, 'short_description') ?: null,
                 // Rows are bulk-inserted, bypassing Product::setDescriptionAttribute(), so the
                 // same sanitizing is applied here — the description is rendered unescaped.
-                'description'         => $description !== '' ? clean($description, 'rich_content') : null,
+                'description'         => $description !== '' ? \App\Support\RichContent::clean($description) : null,
                 'meta_title'          => $get($data, 'meta_title') ?: null,
                 'meta_description'    => $get($data, 'meta_description') ?: null,
                 'is_active'           => $get($data, 'is_active') !== '0' ? 1 : 0,

@@ -43,12 +43,12 @@ class SeoCollection extends Model
     // rendered unescaped — sanitized on write, same as Page::content
     public function setIntroAttribute($v): void
     {
-        $this->attributes["intro"] = $v !== null ? clean($v, "rich_content") : null;
+        $this->attributes["intro"] = $v !== null ? \App\Support\RichContent::clean($v) : null;
     }
 
     public function setContentAttribute($v): void
     {
-        $this->attributes["content"] = $v !== null ? clean($v, "rich_content") : null;
+        $this->attributes["content"] = $v !== null ? \App\Support\RichContent::clean($v) : null;
     }
 
     public function getRouteKeyName(): string

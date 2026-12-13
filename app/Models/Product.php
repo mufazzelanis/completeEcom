@@ -92,7 +92,7 @@ class Product extends Model
     // all before this). See Page::setContentAttribute() for the same pattern.
     public function setDescriptionAttribute($value)
     {
-        $this->attributes['description'] = $value !== null ? clean($value, 'rich_content') : $value;
+        $this->attributes['description'] = $value !== null ? \App\Support\RichContent::clean($value) : $value;
     }
 
     public function category()
