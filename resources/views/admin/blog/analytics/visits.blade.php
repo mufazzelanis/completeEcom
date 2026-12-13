@@ -51,7 +51,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-50">
                     @forelse($visits as $v)
-                        <tr class="{{ $v->verdict['type'] === 'human' ? '' : 'bg-gray-50/40' }}">
+                        <tr class="{{ $v->verdict['type'] === 'human' ? '' : 'bg-gray-50/40 dark:bg-gray-800/40' }}">
                             <td class="px-5 py-2.5 whitespace-nowrap text-gray-500">
                                 {{ $v->created_at->timezone($tz)->format('d M, g:i:s A') }}
                                 @if($v->engaged_at && $v->updated_at->gte(now()->subMinutes(2)))<span class="block text-[10px] font-semibold text-emerald-600">● reading now</span>@endif
@@ -78,7 +78,7 @@
                             <td class="px-5 py-2.5 text-right">@if($v->product_clicks)<span class="font-semibold text-orange-600">🛍 {{ $v->product_clicks }}</span>@else<span class="text-gray-300">—</span>@endif</td>
                         </tr>
                         @if($v->user_agent && $v->verdict['type'] !== 'human')
-                            <tr class="bg-gray-50/40"><td></td><td colspan="{{ $post ? 7 : 8 }}" class="px-3 pb-2 -mt-1 text-[10px] font-mono text-gray-400 break-all">{{ Str::limit($v->user_agent, 220) }}</td></tr>
+                            <tr class="bg-gray-50/40 dark:bg-gray-800/40"><td></td><td colspan="{{ $post ? 7 : 8 }}" class="px-3 pb-2 -mt-1 text-[10px] font-mono text-gray-400 break-all">{{ Str::limit($v->user_agent, 220) }}</td></tr>
                         @endif
                     @empty
                         <tr><td colspan="9" class="px-5 py-12 text-center text-sm text-gray-400">No visits match.</td></tr>

@@ -145,7 +145,7 @@ window.flashDeals = function (rows, searchUrl) {
             </div>
             <div class="max-h-72 overflow-y-auto rounded-xl border border-gray-100 dark:border-gray-800 divide-y divide-gray-100">
                 <template x-for="p in available" :key="p.id">
-                    <label class="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50" :class="picked.includes(p.id) && 'bg-orange-50/60'">
+                    <label class="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50" :class="picked.includes(p.id) && 'bg-orange-50/60 dark:bg-orange-500/10'">
                         <input type="checkbox" :checked="picked.includes(p.id)" @change="toggle(p)" class="rounded text-orange-500">
                         <img :src="p.image || ''" x-show="p.image" class="w-8 h-8 rounded-lg object-cover bg-gray-100" alt="">
                         <span class="flex-1 min-w-0 text-sm text-gray-800 truncate" x-text="p.name"></span>
@@ -218,7 +218,7 @@ window.flashDeals = function (rows, searchUrl) {
             </tr></thead>
             <tbody class="divide-y divide-gray-100">
                 <template x-for="r in rows" :key="r.id">
-                    <tr :class="r.remove ? 'opacity-40 bg-red-50/40' : 'hover:bg-gray-50'">
+                    <tr :class="r.remove ? 'opacity-40 bg-red-50/40 dark:bg-red-500/10' : 'hover:bg-gray-50'">
                         <td class="px-4 py-3">
                             <div class="flex items-center gap-2.5 min-w-[12rem]">
                                 <img :src="r.image || ''" x-show="r.image" class="w-9 h-9 rounded-lg object-cover bg-gray-100" alt="">
@@ -263,7 +263,7 @@ window.flashDeals = function (rows, searchUrl) {
             </tbody>
         </table>
     </div>
-    <div x-show="rows.length" class="sticky bottom-0 flex items-center justify-end gap-3 px-5 py-3 border-t border-gray-100 bg-white/95 backdrop-blur rounded-b-2xl">
+    <div x-show="rows.length" class="sticky bottom-0 flex items-center justify-end gap-3 px-5 py-3 border-t border-gray-100 bg-white/95 dark:bg-gray-900/95 backdrop-blur rounded-b-2xl">
         <span class="text-xs text-gray-500" x-show="dirty || removing">
             <span x-show="dirty">Unsaved changes</span><span x-show="removing"> · <span x-text="removing"></span> will be removed</span>
         </span>

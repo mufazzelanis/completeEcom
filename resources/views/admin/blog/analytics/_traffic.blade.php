@@ -42,7 +42,7 @@
             <p class="text-xs font-semibold text-gray-500 mb-2">Bots and servers by name</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6">
                 @foreach($traffic['names']->take(16) as $b)
-                    <div class="flex items-center justify-between gap-3 py-1.5 border-b border-gray-50">
+                    <div class="flex items-center justify-between gap-3 py-1.5 border-b border-gray-50 dark:border-gray-800">
                         <div class="min-w-0 flex items-center gap-2">
                             <span class="text-sm" aria-hidden="true">{{ $b['icon'] }}</span>
                             <div class="min-w-0">

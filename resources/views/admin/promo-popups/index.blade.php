@@ -40,6 +40,10 @@
     .dark .pl-sum b, .dark .pl-name, .dark .pl-stats b { color: #f9fafb; }
     .dark .pl-tags span { background: #1f2937; color: #d1d5db; }
     .dark .pl-acts a, .dark .pl-acts button { color: #e5e7eb; }
+    .dark .pl-acts .is-danger { color: #f87171; }
+    .dark .pl-acts a:hover, .dark .pl-acts button:hover { border-color: #4b5563; }
+    .dark .pl-thumb { background: #1f2937; }
+    .dark .pl-switch:not(.is-on) { background: #4b5563; }
     @media (max-width: 1023px) { .pl-sum { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 767px) {
         .pl-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -77,6 +77,10 @@
     .dark .pf-drop { background: #0b1220; border-color: #374151; }
     .dark .pf-cats { border-color: #1f2937; } .dark .pf-cats label { color: #d1d5db; } .dark .pf-cats label:hover, .dark .pf-results button:hover { background: #1f2937; }
     .dark .pf-tabs { background: #1f2937; } .dark .pf-tabs button.is-on { background: #374151; color: #fff; }
+    .dark .pf-chip input:checked + span { background: rgba(249,115,22,.14); border-color: #fb923c; color: #fdba74; }
+    .dark .pf-swatch { border-color: #111827; box-shadow: 0 0 0 1px #374151; }
+    .dark .pf-swatch.is-on { box-shadow: 0 0 0 2px #f9fafb; }
+    .dark .pf-prod { background: rgba(99,102,241,.15); color: #c7d2fe; }
     @media (max-width: 1100px) { .pf-grid { grid-template-columns: minmax(0, 1fr); } .pf-preview { position: static; order: -1; } }
     @media (max-width: 640px) { .pf-row { grid-template-columns: minmax(0, 1fr); } .pf-phone { width: 270px; height: 520px; } }
 </style>

@@ -80,8 +80,8 @@
 
     <div class="flex gap-3 overflow-x-auto pb-4 -mx-1 px-1 snap-x">
         <template x-for="s in stages" :key="s.key">
-            <div class="w-72 flex-shrink-0 snap-start flex flex-col rounded-2xl bg-gray-100/70 border border-gray-200/70"
-                 :class="over === s.key ? 'ring-2 ring-orange-400 bg-orange-50/60' : ''"
+            <div class="w-72 flex-shrink-0 snap-start flex flex-col rounded-2xl bg-gray-100/70 dark:bg-gray-800/50 border border-gray-200/70 dark:border-gray-700"
+                 :class="over === s.key ? 'ring-2 ring-orange-400 bg-orange-50/60 dark:bg-orange-500/10' : ''"
                  @dragover.prevent="over = s.key" @dragleave="over === s.key && (over = null)" @drop.prevent="drop(s.key)">
                 <div class="px-3.5 pt-3 pb-2">
                     <div class="flex items-center justify-between">

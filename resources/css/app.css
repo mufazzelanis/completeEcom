@@ -125,9 +125,15 @@ html, body { overflow-x: clip; }
  * `@layer base` is what makes this safe to combine with the ~40 templates
  * that DO already have hand-placed `dark:bg-gray-900`-style classes: Tailwind
  * always emits `@layer base` before `@layer utilities` in the final
- * stylesheet regardless of source order, so any element's own explicit
- * `dark:` utility (a `utilities`-layer rule) naturally wins over these
- * fallbacks for that one property, while everything else still gets covered.
+ * stylesheet regardless of source order — BUT the compiled CSS has no real
+ * cascade layers left, so specificity decides, and these rules WIN over an
+ * element's own `dark:` utility on the same property: `html.dark [class~=x]`
+ * is (0,2,1), `.dark\:bg-gray-800:is(.dark *)` is (0,2,0). (Verified in the
+ * built CSS, Dec 2026.) So `bg-white dark:bg-gray-800` renders gray-900 here;
+ * to give one element its own dark color, put the `dark:` class on a class
+ * this block does NOT touch, or use `dark:hover:` / a scoped `.dark …` rule.
+ * Lowering this block's specificity would let plain `hover:bg-gray-200`-style
+ * utilities show their light color in dark mode site-wide, so it's left as is.
  *
  * The one real trade-off: a few *decorative* light-on-color elements that
  * are meant to read as "a white pill on a colorful banner image" regardless
@@ -1130,3 +1136,22 @@ html:not(.dark) body[data-theme-key="site-theme"] :is(footer, [class~="bg-gray-8
     --tx-green-500: 74 222 128;
     --tx-green-600: 74 222 128;
 }
+
+/*
+ * Dark-mode gaps found in the site-wide audit (Dec 2026).
+ * - color-scheme: without it the browser keeps drawing native parts light — the open <select>
+ *   option list (white, with the retrofit's light text = unreadable on Windows Chrome), scrollbars,
+ *   date/number pickers.
+ * - divide-gray-50: ~97 bright row dividers across the admin tables.
+ * - hover:text-gray-*: the text retrofit above outranks a plain hover utility, so links had no
+ *   hover feedback in dark; give the hover its own light shade. Same specificity as that
+ *   retrofit, so these must stay below it in the file. An element's own dark:hover:text-* still
+ *   wins (higher specificity).
+ */
+html.dark { color-scheme: dark; }
+:where(html.dark) body .divide-gray-50 > :not([hidden]) ~ :not([hidden]) { border-color: theme('colors.gray.800'); }
+:where(html.dark) body .hover\:text-gray-600:hover { color: theme('colors.gray.300'); }
+:where(html.dark) body .hover\:text-gray-700:hover,
+:where(html.dark) body .hover\:text-gray-800:hover { color: theme('colors.gray.200'); }
+:where(html.dark) body .hover\:text-gray-900:hover,
+:where(html.dark) body .group:hover .group-hover\:text-gray-900 { color: theme('colors.gray.100'); }

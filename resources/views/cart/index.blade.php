@@ -226,6 +226,7 @@
     .dark .ct-trust { color: #94a3b8; } .dark .ct-chip { background: rgb(var(--brand-950)); border-color: rgb(var(--brand-800)); color: rgb(var(--brand-300)); }
     .dark .ct-img, .dark .ct-remove, .dark .ct-qty { background: #111827; border-color: #1f2937; }
     .dark .ct-qty input { background: #0b1222; color: #f8fafc; border-color: #1f2937; } .dark .ct-qty button { color: #e2e8f0; }
+    .dark .ct-remove:hover, .dark .ct-remove:active { color: #f87171; background: rgb(220 38 38 / .15); } .dark .ct-qty button:active:not(:disabled) { background: #1f2937; }
     .dark .ct-bar-in { background: rgba(17, 24, 39, .95); border-color: rgba(255, 255, 255, .08); }
 </style>
 @endpush

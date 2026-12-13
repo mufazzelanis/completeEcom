@@ -9,7 +9,7 @@
     {{-- Avatar + quick info --}}
     <div class="bg-white rounded-2xl shadow-sm p-6 text-center">
         <div x-data="{ preview: null }" class="mb-4">
-            <img :src="preview || '{{ $user->avatar_url }}'" class="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-4 border-orange-100" id="avatar-preview">
+            <img alt="{{ $user->name }}" :src="preview || '{{ $user->avatar_url }}'" class="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-4 border-orange-100" id="avatar-preview">
             <p class="font-semibold text-gray-800">{{ $user->name }}</p>
             <p class="text-sm text-gray-400">{{ $user->email }}</p>
             @if($user->created_at)

@@ -146,7 +146,7 @@
                     <a href="{{ route('blog.show', $blogPost) }}" target="_blank" class="block text-center text-xs text-indigo-600 hover:text-indigo-800 font-medium">{{ $blogPost->status === 'published' ? 'View live post →' : 'Preview post →' }}</a>
                     @if($blogPost->review_notes)
                         {{-- AI Blog quality check: why this post was kept as a draft --}}
-                        <div class="rounded-xl bg-amber-50 ring-1 ring-amber-200 p-3 text-xs text-amber-800 space-y-1">
+                        <div class="rounded-xl bg-amber-50 ring-1 ring-amber-200 dark:ring-amber-500/30 p-3 text-xs text-amber-800 space-y-1">
                             <p class="font-semibold">Check before publishing</p>
                             @foreach(preg_split('/\R/', $blogPost->review_notes) as $line)
                                 @if(trim($line) !== '')<p>• {{ $line }}</p>@endif

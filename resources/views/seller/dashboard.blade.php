@@ -71,7 +71,7 @@
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                     @if($product->image)
-                        <img src="{{ Storage::url($product->image) }}" class="w-full h-full object-cover">
+                        <img alt="{{ $product->name }}" src="{{ Storage::url($product->image) }}" class="w-full h-full object-cover">
                     @endif
                 </div>
                 <div class="min-w-0">

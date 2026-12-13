@@ -234,6 +234,11 @@
         .dark .do-row.is-open { background: rgba(249,115,22,.1); }
         .dark .do-name, .dark .do-total { color: #f9fafb; }
         .dark .do-thumbs img, .dark .do-thumbs span { border-color: #111827; background: #1f2937; }
+        .dark .do-tab i.is-hot { background: #f97316; color: #fff; }
+        .dark .do-tab.is-on i { background: rgba(255,255,255,.2); color: #fff; }
+        .dark .do-eye { background: rgba(249,115,22,.12); color: #fb923c; }
+        .dark .do-eye:hover { background: rgba(249,115,22,.22); }
+        .dark .do-live { background: rgba(16,185,129,.12); color: #34d399; }
         @media (max-width: 640px) {
             .do-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "av main side" "av acts acts"; padding: .8rem 1rem; gap: .5rem .7rem; align-items: start; }
             .do-av { grid-area: av; width: 2.1rem; height: 2.1rem; }

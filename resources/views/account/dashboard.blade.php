@@ -37,12 +37,12 @@
             <a href="{{ route('orders.index') }}" class="text-xs text-orange-600 hover:text-orange-700 font-medium">View all</a>
         </div>
         @forelse($recentOrders as $order)
-        <div class="px-5 py-3.5 border-b border-gray-50 hover:bg-gray-50 transition flex items-center gap-4">
+        <div class="px-5 py-3.5 border-b border-gray-50 dark:border-gray-800 hover:bg-gray-50 transition flex items-center gap-4">
             <div class="flex items-center gap-2 overflow-x-auto flex-1 min-w-0">
                 @foreach($order->items->take(2) as $item)
                 <div class="w-10 h-10 bg-gray-100 rounded-lg flex-shrink-0 overflow-hidden p-1">
                     @if($item->product?->image)
-                    <img src="{{ image_thumb($item->product->image, 200) }}" class="w-full h-full object-contain">
+                    <img src="{{ image_thumb($item->product->image, 200) }}" alt="{{ $item->product->name }}" class="w-full h-full object-contain">
                     @endif
                 </div>
                 @endforeach
@@ -72,7 +72,7 @@
                 <a href="{{ route('account.notifications') }}" class="text-xs text-orange-600 hover:text-orange-700 font-medium">View all</a>
             </div>
             @forelse($notifications as $notif)
-            <div class="px-5 py-3 border-b border-gray-50 flex items-start gap-3 {{ !$notif->is_read ? 'bg-orange-50/40' : '' }}">
+            <div class="px-5 py-3 border-b border-gray-50 dark:border-gray-800 flex items-start gap-3 {{ !$notif->is_read ? 'bg-orange-50/40 dark:bg-orange-500/10' : '' }}">
                 <div class="mt-0.5 flex-shrink-0">{!! $notif->icon !!}</div>
                 <div class="flex-1 min-w-0">
                     <p class="text-xs font-medium text-gray-800">{{ $notif->title }}</p>

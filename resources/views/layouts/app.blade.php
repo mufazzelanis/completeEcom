@@ -994,7 +994,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
                         {{-- Underline sweep — grows from the center on hover (or stays grown
                              for the active category), a second "this is clickable" signal
                              beyond the pill alone. --}}
-                        <span class="absolute left-1/2 bottom-1 h-0.5 bg-white rounded-full -translate-x-1/2 transition-all duration-300 ease-out {{ $isActiveCat ? 'w-5' : 'w-0 group-hover:w-5' }}"></span>
+                        <span class="absolute left-1/2 bottom-1 h-0.5 bg-white dark:bg-white rounded-full -translate-x-1/2 transition-all duration-300 ease-out {{ $isActiveCat ? 'w-5' : 'w-0 group-hover:w-5' }}"></span>
                     </a>
                     @if($navCat->children->count() > 0)
                     <template x-teleport="body">
@@ -1085,7 +1085,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
                 </span>
                 <span class="relative group-hover:-translate-y-0.5 transition-transform duration-200 ease-out">{{ t('header.blog', 'Blogs', [], 'header') }}</span>
-                <span class="absolute left-1/2 bottom-1 h-0.5 bg-white rounded-full w-0 -translate-x-1/2 group-hover:w-5 transition-all duration-300 ease-out"></span>
+                <span class="absolute left-1/2 bottom-1 h-0.5 bg-white dark:bg-white rounded-full w-0 -translate-x-1/2 group-hover:w-5 transition-all duration-300 ease-out"></span>
             </a>
             <a href="{{ route('shop.index') }}" class="group relative inline-flex items-center gap-1.5 text-sm text-white whitespace-nowrap px-3 py-2.5 ml-auto font-medium active:scale-95 tap-spring">
                 <span class="absolute inset-x-1 inset-y-1 rounded-lg bg-white/15 scale-0 group-hover:scale-100 transition-transform duration-200 ease-out"></span>

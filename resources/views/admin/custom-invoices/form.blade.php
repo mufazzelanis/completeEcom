@@ -16,6 +16,7 @@
     @media (max-width: 479px) { .ci-line { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .ci-in { width: 100%; border: 1px solid #e5e7eb; border-radius: .6rem; padding: .5rem .7rem; font-size: .875rem; background: transparent; }
     .ci-in:focus { outline: none; box-shadow: 0 0 0 2px #6366f1; border-color: transparent; }
+    .dark .ci-in { border-color: #374151; }
     .ci-flex { display: flex; justify-content: space-between; gap: 8px; }
     .ci-xs { font-size: 11px; } .ci-xxs { font-size: 10px; }
     /* The preview is the PDF drawn to scale: every size is in mm or pt of an A4 sheet (see admin/invoices/_pdf-styles). */
@@ -239,7 +240,7 @@ function invoiceBuilder(state, types, currency, statuses, currencyRight) {
         </div>
         <div class="flex items-center gap-2">
             <span x-show="dirty" x-cloak class="text-xs text-amber-600">● Unsaved changes</span>
-            <button type="button" @click="s.status = 'draft'; save()" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200">Save as draft</button>
+            <button type="button" @click="s.status = 'draft'; save()" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700">Save as draft</button>
             <button type="button" @click="if (s.status === 'draft') s.status = 'unpaid'; save()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm hover:opacity-90 transition" :style="{ background: s.accent_color }">
                 Save <span x-text="types[s.type].label.toLowerCase()"></span> <span class="opacity-70 ci-xs ml-1 hidden sm:inline">Ctrl+S</span>
             </button>

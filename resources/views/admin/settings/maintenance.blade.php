@@ -46,7 +46,7 @@
         <img src="{{ $bannerUrl }}" alt="Banner" class="h-24 rounded-lg mb-2 object-cover">
         @endif
         <input type="file" name="maintenance_banner" accept="image/*"
-               class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
+               class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 dark:file:bg-orange-500/10 file:text-orange-700 dark:file:text-orange-300 hover:file:bg-orange-100 dark:hover:file:bg-orange-500/20">
         <p class="text-xs text-gray-400 mt-1">Recommended: 1200×400px (3:1 ratio).</p>
     </div>
     <div>

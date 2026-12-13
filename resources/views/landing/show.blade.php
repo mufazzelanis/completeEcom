@@ -508,7 +508,7 @@
             <div @scroll.debounce.100ms="active = $el.children[0] ? Math.round($el.scrollLeft / $el.children[0].offsetWidth) : 0" class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
                 @foreach($landingPage->testimonial_images as $img)
                 <div class="snap-center shrink-0 w-[55%]">
-                    <img src="{{ Storage::url($img) }}" class="w-full rounded-xl shadow-lg ring-1 ring-black/5 object-cover">
+                    <img alt="{{ $landingPage->title }}" loading="lazy" src="{{ Storage::url($img) }}" class="w-full rounded-xl shadow-lg ring-1 ring-black/5 object-cover">
                 </div>
                 @endforeach
             </div>
@@ -622,7 +622,7 @@
         <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1 reveal-group">
             @foreach($landingPage->certificates as $img)
             <div class="snap-center shrink-0 w-[45%]">
-                <img src="{{ Storage::url($img) }}" class="w-full rounded-xl shadow-md border border-gray-100 bg-white object-cover hover:scale-[1.03] transition-transform duration-300">
+                <img alt="{{ $landingPage->title }}" loading="lazy" src="{{ Storage::url($img) }}" class="w-full rounded-xl shadow-md border border-gray-100 bg-white object-cover hover:scale-[1.03] transition-transform duration-300">
             </div>
             @endforeach
         </div>

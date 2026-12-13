@@ -51,6 +51,13 @@
     .dark .si-stats div, .dark .si-chip, .dark .si-table th { background: #1f2937; color: #d1d5db; }
     .dark .si-seg { background: #1f2937; } .dark .si-seg a.is-on { background: #374151; color: #fff; }
     .dark .si-tip { color: #d1d5db; }
+    /* the generic .dark .si-btn / .si-fchip rule above would otherwise wipe the main button and the selected chip */
+    .dark .si-btn-main { background: #ea580c; border-color: #ea580c; color: #fff; }
+    .dark .si-btn-main:hover { background: #c2410c; }
+    .dark .si-fchip.is-on { background: #f97316; border-color: #f97316; color: #fff; }
+    .dark .si-btn:hover, .dark .si-fchip:hover { border-color: #4b5563; }
+    .dark .si-tabs, .dark .si-prod + .si-prod, .dark .si-table td { border-color: #1f2937; }
+    .dark .si-thumb { background: #1f2937; border-color: #374151; }
     @media (max-width: 767px) {
         .si-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         .si-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

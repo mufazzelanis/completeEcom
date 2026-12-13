@@ -135,10 +135,10 @@ $fontStack = collect([
          x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full"
          class="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[85vh] flex flex-col shadow-2xl">
         {{-- Handle --}}
-        <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 rounded-full"></div></div>
+        <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 dark:bg-gray-600 rounded-full"></div></div>
         {{-- User Info --}}
         <div class="px-5 py-3 border-b border-gray-100 flex items-center gap-3">
-            <img src="{{ auth()->user()->avatar_url }}" class="w-11 h-11 rounded-full object-cover flex-shrink-0">
+            <img alt="{{ auth()->user()->name }}" src="{{ auth()->user()->avatar_url }}" class="w-11 h-11 rounded-full object-cover flex-shrink-0">
             <div class="min-w-0">
                 <p class="text-sm font-bold text-gray-900 truncate">{{ auth()->user()->name }}</p>
                 <p class="text-xs text-gray-500 truncate mt-0.5">{{ auth()->user()->email }}</p>
@@ -200,7 +200,7 @@ $fontStack = collect([
             <div class="space-y-1 sticky top-20">
                 {{-- User card --}}
                 <div class="bg-white rounded-2xl p-4 mb-3 flex items-center gap-3 shadow-sm">
-                    <img src="{{ auth()->user()->avatar_url }}" class="w-11 h-11 rounded-full object-cover flex-shrink-0">
+                    <img alt="{{ auth()->user()->name }}" src="{{ auth()->user()->avatar_url }}" class="w-11 h-11 rounded-full object-cover flex-shrink-0">
                     <div class="min-w-0">
                         <p class="text-sm font-semibold text-gray-800 truncate">{{ auth()->user()->name }}</p>
                         <p class="text-xs text-gray-400 truncate">{{ auth()->user()->email }}</p>
@@ -240,7 +240,7 @@ $fontStack = collect([
                     @foreach($items as $item)
                         @if(isset($item['group']))
                             @if($inGroup)</div>@endif
-                            <div class="px-3 py-2 border-b border-gray-50">
+                            <div class="px-3 py-2 border-b border-gray-50 dark:border-gray-800">
                                 <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">{{ $item['group'] }}</p>
                             </div>
                             <div>
@@ -250,7 +250,7 @@ $fontStack = collect([
                                 $isActive = request()->routeIs($item['match']);
                             @endphp
                             <a href="{{ route($item['route']) }}"
-                                class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition {{ $isActive ? 'bg-orange-50 text-orange-600 border-r-2 border-orange-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                                class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition {{ $isActive ? 'bg-orange-50 text-orange-600 border-r-2 border-orange-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:hover:text-white' }}">
                                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}"/>
                                 </svg>

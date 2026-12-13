@@ -206,7 +206,7 @@
             </thead>
             <tbody class="divide-y divide-gray-50">
                 @forelse($products as $index => $product)
-                <tr class="hover:bg-gray-50/50 transition" x-data="{ stock: {{ $product->stock }} }">
+                <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition" x-data="{ stock: {{ $product->stock }} }">
                     <input type="hidden" name="products[{{ $index }}][id]" value="{{ $product->id }}">
                     <td class="px-6 py-3">
                         <input type="checkbox" value="{{ $product->id }}"

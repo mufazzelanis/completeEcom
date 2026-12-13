@@ -92,7 +92,7 @@
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
-            <a href="{{ route('admin.notifications.templates') }}" class="px-5 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">Cancel</a>
+            <a href="{{ route('admin.notifications.templates') }}" class="px-5 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-700">Cancel</a>
             <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700">
                 {{ isset($template) ? 'Save Changes' : 'Create Template' }}
             </button>

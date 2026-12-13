@@ -82,7 +82,7 @@
                 'ask' => ['Customer chooses', 'Nothing preselected — every customer picks their area before ordering, so no one pays a rate they didn\'t choose.', null, null],
             ] as $value => [$title, $hint, $chargeKey, $chargeDefault])
             <label class="relative flex flex-col gap-1 border-2 rounded-xl p-4 cursor-pointer transition"
-                   :class="def === '{{ $value }}' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300'">
+                   :class="def === '{{ $value }}' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 hover:border-gray-300 dark:hover:border-gray-600'">
                 <input type="radio" name="shipping_default_zone" value="{{ $value }}" x-model="def" class="absolute top-4 right-4">
                 <span class="text-sm font-semibold text-gray-800 pr-6">{{ $title }}</span>
                 @if($chargeKey)

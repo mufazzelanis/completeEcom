@@ -203,7 +203,7 @@
                 class="fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-2xl shadow-2xl max-h-[85vh] flex flex-col">
                 <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
                     <h3 class="font-bold text-gray-900">Filters</h3>
-                    <button @click="open = false" class="text-gray-400 hover:text-gray-600 p-1" aria-label="Close">
+                    <button @click="open = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1" aria-label="Close">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
@@ -212,7 +212,7 @@
                 </div>
                 <div class="px-5 py-3.5 border-t border-gray-100 flex-shrink-0 flex items-center gap-2 bg-white" style="padding-bottom: max(.875rem, env(safe-area-inset-bottom))">
                     @if($activeFilters > 0)
-                        <a href="{{ route('shop.index') }}" class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-800">Clear ({{ $activeFilters }})</a>
+                        <a href="{{ route('shop.index') }}" class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-800 dark:hover:text-gray-100">Clear ({{ $activeFilters }})</a>
                     @endif
                     <button type="submit" form="filter-form-drawer" class="flex-1 bg-orange-500 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-orange-600 transition">
                         Show Results

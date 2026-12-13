@@ -162,7 +162,7 @@
 <details class="mt-8 bg-white dark:bg-gray-900 rounded-2xl shadow-sm p-5" @if($errors->any()) open @endif>
     <summary class="cursor-pointer font-semibold text-gray-800 dark:text-gray-100">✉️ Automatic reminder SMS</summary>
     @unless($smsReady)
-        <p class="mt-3 text-sm rounded-xl px-4 py-3" style="background:#fef3c7;color:#92400e;">No SMS gateway is set up yet (SMS_DRIVER in .env), so SMS can't be sent — Call and WhatsApp work as usual.</p>
+        <p class="mt-3 text-sm rounded-xl px-4 py-3 bg-amber-100 text-amber-800">No SMS gateway is set up yet (SMS_DRIVER in .env), so SMS can't be sent — Call and WhatsApp work as usual.</p>
     @endunless
     <form method="POST" action="{{ route('admin.checkout-leads.settings') }}" class="mt-4 space-y-4 max-w-2xl">
         @csrf

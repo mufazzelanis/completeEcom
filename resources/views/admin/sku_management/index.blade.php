@@ -82,7 +82,7 @@
                     <form action="{{ route('admin.sku-management.generate') }}" method="POST">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <button type="submit" class="text-xs bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-200 transition">Auto</button>
+                        <button type="submit" class="text-xs bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">Auto</button>
                     </form>
                     @else
                     <span class="text-xs text-green-600">✓</span>

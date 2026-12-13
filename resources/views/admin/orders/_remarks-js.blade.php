@@ -50,6 +50,16 @@
     .dark .rm-body { color: #d1d5db; }
     .dark .rm-item:hover { background: #1f2937; }
     .dark .rm-item.is-pinned { background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.3); }
+    /* the generic .dark button rule above would otherwise also repaint the selected/hovered ones */
+    .dark .rm-types button.is-on { background: var(--c); border-color: var(--c); color: #fff; }
+    .dark .rm-outcomes button:hover, .dark .rm-outcomes button.is-on { background: var(--c); color: #fff; }
+    .dark .rm-count, .dark .rm-quick button { background: rgba(99,102,241,.15); color: #a5b4fc; }
+    .dark .rm-quick button:hover, .dark .rm-more > summary:hover, .dark .rl-add:hover { background: rgba(99,102,241,.25); }
+    .dark .rm-more > summary, .dark .rl-n { color: #a5b4fc; }
+    .dark .rm-later { background: rgba(245,158,11,.1); }
+    .dark .rm-later > button:not(.rm-save) { background: #111827; border-color: rgba(245,158,11,.35); color: #fcd34d; }
+    .dark .rm-acts button:hover { background: #1f2937; }
+    .dark .rm-sep { background: #1f2937; }
     @media (hover: none) { .rm-acts { opacity: .8; } }
     /* last-remark line in the order lists (_remark-line) */
     .rl { margin-top: .4rem; max-width: 19rem; }

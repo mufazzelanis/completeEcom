@@ -129,7 +129,7 @@
                 </svg>
                 <p class="text-sm text-gray-500 mb-3">Select a CSV file to import products</p>
                 <input type="file" name="csv_file" accept=".csv,.txt" required
-                    class="block mx-auto text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                    class="block mx-auto text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-indigo-50 dark:file:bg-indigo-500/10 file:text-indigo-700 dark:file:text-indigo-300 hover:file:bg-indigo-100 dark:hover:file:bg-indigo-500/20 cursor-pointer">
                 <p class="text-xs text-gray-400 mt-2">Max file size: 500MB. CSV format only.</p>
             </div>
 
@@ -139,7 +139,7 @@
                 </svg>
                 <p class="text-sm text-gray-500 mb-3">Optional: ZIP file of product images</p>
                 <input type="file" name="images_zip" accept=".zip"
-                    class="block mx-auto text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                    class="block mx-auto text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-indigo-50 dark:file:bg-indigo-500/10 file:text-indigo-700 dark:file:text-indigo-300 hover:file:bg-indigo-100 dark:hover:file:bg-indigo-500/20 cursor-pointer">
                 <p class="text-xs text-gray-400 mt-2">Only needed if image_filename holds ZIP filenames rather than URLs. Max file size: 500MB.</p>
             </div>
 

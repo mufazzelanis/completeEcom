@@ -53,7 +53,7 @@
                 <label class="{{ $label }}">Logo</label>
                 <div class="flex items-center gap-4">
                     @if ($logoUrl)<img src="{{ $logoUrl }}" alt="Current logo" class="h-12 max-w-[160px] object-contain rounded border p-1 bg-gray-50">@endif
-                    <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
+                    <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="block w-full text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 dark:file:bg-orange-500/10 file:text-orange-700 dark:file:text-orange-300 hover:file:bg-orange-100 dark:hover:file:bg-orange-500/20">
                 </div>
                 <p class="{{ $hint }}">A new file replaces the logo on the website and on invoices. The photo watermark has its own logo in <a href="{{ route('admin.watermark.index') }}" class="underline">Settings → Watermark</a>.</p>
             </div>

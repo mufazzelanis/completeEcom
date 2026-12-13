@@ -30,7 +30,7 @@
         </div>
         <div class="flex gap-2">
             <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-indigo-700 transition">Filter</button>
-            <a href="{{ route('admin.landing-pages.index') }}" class="bg-gray-100 text-gray-600 px-4 py-2 rounded-xl text-sm hover:bg-gray-200 transition">Clear</a>
+            <a href="{{ route('admin.landing-pages.index') }}" class="bg-gray-100 text-gray-600 px-4 py-2 rounded-xl text-sm hover:bg-gray-200 dark:hover:bg-gray-700 transition">Clear</a>
         </div>
     </form>
 </div>
@@ -62,7 +62,7 @@
                 <td class="px-6 py-4 text-center">
                     <form action="{{ route('admin.landing-pages.toggle', $lp) }}" method="POST" class="inline">
                         @csrf @method('PATCH')
-                        <button type="submit" class="px-2 py-1 rounded-full text-xs font-medium transition {{ $lp->status === 'published' ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
+                        <button type="submit" class="px-2 py-1 rounded-full text-xs font-medium transition {{ $lp->status === 'published' ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:hover:bg-gray-700' }}">
                             {{ ucfirst($lp->status) }}
                         </button>
                     </form>

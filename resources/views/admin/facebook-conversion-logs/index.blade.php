@@ -15,7 +15,7 @@
         <p class="text-xs text-gray-400 uppercase tracking-wider font-medium">Sent Today</p>
         <p class="text-2xl font-bold text-green-600 mt-1">{{ $stats['sent_today'] }}</p>
     </div>
-    <div class="bg-white rounded-2xl shadow-sm p-4 {{ $stats['failed_today'] > 0 ? 'ring-1 ring-red-100' : '' }}">
+    <div class="bg-white rounded-2xl shadow-sm p-4 {{ $stats['failed_today'] > 0 ? 'ring-1 ring-red-100 dark:ring-red-500/30' : '' }}">
         <p class="text-xs text-gray-400 uppercase tracking-wider font-medium">Failed Today</p>
         <p class="text-2xl font-bold {{ $stats['failed_today'] > 0 ? 'text-red-600' : 'text-gray-800' }} mt-1">{{ $stats['failed_today'] }}</p>
     </div>
@@ -90,7 +90,7 @@
             @empty
             <tr>
                 <td colspan="6" class="px-5 py-16 text-center">
-                    <svg class="w-12 h-12 text-gray-200 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <svg class="w-12 h-12 text-gray-200 dark:text-gray-700 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     <p class="text-gray-400">No Conversions API events yet.</p>
                 </td>
             </tr>

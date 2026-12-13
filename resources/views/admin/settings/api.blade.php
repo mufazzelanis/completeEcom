@@ -15,7 +15,7 @@
             'QUEUE_CONNECTION' => 'Queue Driver',
             'CACHE_STORE'  => 'Cache Driver',
         ] as $key => $label)
-        <div class="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
+        <div class="flex items-center gap-3 py-2 border-b border-gray-50 dark:border-gray-800 last:border-0">
             <span class="text-sm text-gray-600 w-40">{{ $label }}</span>
             <code class="flex-1 text-xs bg-gray-100 px-3 py-1.5 rounded font-mono text-gray-700 truncate">
                 {{ $key === 'APP_KEY' ? '(hidden)' : env($key, '—') }}
@@ -83,7 +83,7 @@
         'facebook' => 'Facebook',
         'linkedin' => 'LinkedIn',
     ] as $provider => $label)
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 {{ !$loop->last ? 'pb-5 border-b border-gray-50' : '' }}">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 {{ !$loop->last ? 'pb-5 border-b border-gray-50 dark:border-gray-800' : '' }}">
         <div class="md:col-span-2 flex items-center justify-between gap-3">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="hidden" name="{{ $provider }}_login_enabled" value="0">

@@ -109,6 +109,29 @@ document.addEventListener('turbo:load', () => {
     Alpine.store('theme').dark = document.documentElement.classList.contains('dark');
 });
 
+// 2b. Turbo swaps <body> but never touches <html>'s class, and a head <script> that's already
+//     in the document is not run again. So arriving at a light-only layout (seller panel,
+//     landing pages: <body data-theme-lock="light">, no dark styling of their own) from a
+//     dark storefront/account page kept `.dark` — the app.css retrofit then half-darkened a
+//     page that has no theme toggle to undo it. Drop the class for those pages, and put it
+//     back on the way out (the storefront's own pre-paint script won't re-run to do it).
+document.addEventListener('turbo:before-render', (e) => {
+    const body = e.detail.newBody;
+    const html = document.documentElement;
+    if (!body) return;
+    if (body.dataset.themeLock === 'light') {
+        if (html.classList.contains('dark')) html.dataset.themeSuspended = '1';
+        html.classList.remove('dark');
+        return;
+    }
+    if (html.dataset.themeSuspended) {
+        let stored = null;
+        try { stored = localStorage.getItem(body.dataset.themeKey || 'site-theme'); } catch (_) { /* private mode */ }
+        html.classList.toggle('dark', stored ? stored === 'dark' : true);
+        delete html.dataset.themeSuspended;
+    }
+});
+
 // 3. The admin sidebar's mobile drawer-open state is global (see above), so —
 //    unlike a page-scoped x-data — it survives a Turbo body swap untouched.
 //    Without this, tapping a sidebar link while the drawer is open would leave

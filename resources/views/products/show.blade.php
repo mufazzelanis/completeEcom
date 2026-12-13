@@ -262,7 +262,7 @@
                      the whole product at the largest size that fits, whatever the upload's
                      original dimensions — the padding + soft gradient keep it from looking
                      like a bare image floating in an empty box. --}}
-                <div class="aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 mb-3 md:mb-4 relative group cursor-zoom-in p-3 md:p-10"
+                <div class="aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 mb-3 md:mb-4 relative group cursor-zoom-in p-3 md:p-10"
                      @mousemove="zoomX = (($event.offsetX / $event.currentTarget.offsetWidth) * 100).toFixed(2); zoomY = (($event.offsetY / $event.currentTarget.offsetHeight) * 100).toFixed(2)"
                      @mouseleave="zoomX = 50; zoomY = 50">
                     {{-- The main photo is the page's LCP element, so it's in the server HTML with a real
@@ -365,7 +365,7 @@
                 <div class="flex items-center space-x-2 mb-4">
                     <div class="flex">
                         @for($i = 1; $i <= 5; $i++)
-                            <svg class="w-5 h-5 {{ $i <= round($product->average_rating) ? 'text-yellow-400' : 'text-gray-300' }}" fill="currentColor" viewBox="0 0 20 20">
+                            <svg class="w-5 h-5 {{ $i <= round($product->average_rating) ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600' }}" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                             </svg>
                         @endfor
@@ -442,7 +442,7 @@
                 @endif
 
                 @if($product->isBundle() && $product->bundleItems->isNotEmpty())
-                    <div class="mb-6 border border-orange-100 bg-orange-50/50 rounded-xl p-4">
+                    <div class="mb-6 border border-orange-100 bg-orange-50/50 dark:bg-orange-500/10 rounded-xl p-4">
                         <h3 class="font-semibold text-gray-800 mb-3 text-sm">This bundle includes:</h3>
                         <ul class="space-y-2">
                             @foreach($product->bundleItems as $bundleItem)
@@ -496,7 +496,7 @@
                                         :disabled="!sizeAvailable(size.id)"
                                         :class="selectedSizeId === size.id
                                             ? 'border-orange-600 bg-orange-50 text-orange-700'
-                                            : (sizeAvailable(size.id) ? 'border-gray-200 text-gray-700 hover:border-gray-300' : 'border-gray-100 text-gray-300 cursor-not-allowed')"
+                                            : (sizeAvailable(size.id) ? 'border-gray-200 text-gray-700 hover:border-gray-300 dark:hover:border-gray-500' : 'border-gray-100 text-gray-300 cursor-not-allowed')"
                                         class="px-4 py-2 rounded-xl border text-sm font-medium transition"
                                         x-text="size.name"></button>
                                 </template>
@@ -593,10 +593,10 @@
                                  so without this the stepper stretched to the full card width,
                                  spreading "-"/"1"/"+" apart with a huge empty gap between them. --}}
                             <div class="self-start inline-flex items-center bg-gray-50 border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-                                <button type="button" @click="qty = Math.max(1, qty - 1)" class="w-11 h-11 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-700 active:scale-90 transition-all text-lg font-bold">−</button>
+                                <button type="button" @click="qty = Math.max(1, qty - 1)" class="w-11 h-11 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:text-gray-200 active:scale-90 transition-all text-lg font-bold">−</button>
                                 <input type="number" name="quantity" x-model.number="qty" min="1" :max="selectedCombo ? selectedCombo.stock : 1"
                                     class="w-12 text-center bg-transparent border-0 focus:outline-none focus:ring-0 text-sm font-bold text-gray-900">
-                                <button type="button" @click="qty = Math.min(selectedCombo ? selectedCombo.stock : 1, qty + 1)" class="w-11 h-11 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-700 active:scale-90 transition-all text-lg font-bold">+</button>
+                                <button type="button" @click="qty = Math.min(selectedCombo ? selectedCombo.stock : 1, qty + 1)" class="w-11 h-11 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:text-gray-200 active:scale-90 transition-all text-lg font-bold">+</button>
                             </div>
                             <div class="flex-1 flex gap-3">
                                 <button type="submit" formaction="{{ route('cart.add') }}" :disabled="!selectedCombo"
@@ -626,10 +626,10 @@
                                  so without this the stepper stretched to the full card width,
                                  spreading "-"/"1"/"+" apart with a huge empty gap between them. --}}
                             <div class="self-start inline-flex items-center bg-gray-50 border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-                                <button type="button" onclick="updateQty(-1)" class="w-11 h-11 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-700 active:scale-90 transition-all text-lg font-bold">−</button>
+                                <button type="button" onclick="updateQty(-1)" class="w-11 h-11 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:text-gray-200 active:scale-90 transition-all text-lg font-bold">−</button>
                                 <input type="number" name="quantity" id="qty" aria-label="Quantity" value="1" min="1" max="{{ $product->available_stock }}"
                                     class="w-12 text-center bg-transparent border-0 focus:outline-none focus:ring-0 text-sm font-bold text-gray-900">
-                                <button type="button" onclick="updateQty(1)" class="w-11 h-11 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-700 active:scale-90 transition-all text-lg font-bold">+</button>
+                                <button type="button" onclick="updateQty(1)" class="w-11 h-11 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:text-gray-200 active:scale-90 transition-all text-lg font-bold">+</button>
                             </div>
                             <div class="flex-1 flex gap-3">
                                 <button type="submit" formaction="{{ route('cart.add') }}"
@@ -718,7 +718,7 @@
                                     </p>
                                     <div class="flex">
                                         @for($i = 1; $i <= 5; $i++)
-                                            <svg class="w-4 h-4 {{ $i <= $review->rating ? 'text-yellow-400' : 'text-gray-300' }}" fill="currentColor" viewBox="0 0 20 20">
+                                            <svg class="w-4 h-4 {{ $i <= $review->rating ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600' }}" fill="currentColor" viewBox="0 0 20 20">
                                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                             </svg>
                                         @endfor
@@ -741,7 +741,7 @@
                                     @for($i = 1; $i <= 5; $i++)
                                         <label class="cursor-pointer">
                                             <input type="radio" name="rating" value="{{ $i }}" class="sr-only" @change="rating = {{ $i }}">
-                                            <svg class="w-8 h-8" :class="rating >= {{ $i }} ? 'text-yellow-400' : 'text-gray-300'" fill="currentColor" viewBox="0 0 20 20" @click="rating = {{ $i }}">
+                                            <svg class="w-8 h-8" :class="rating >= {{ $i }} ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600'" fill="currentColor" viewBox="0 0 20 20" @click="rating = {{ $i }}">
                                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                             </svg>
                                         </label>

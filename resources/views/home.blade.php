@@ -469,11 +469,11 @@
                         @endif
                     </div>
                     <button type="button" @click="go(-1)" x-show="!atStart" x-transition.opacity aria-label="Previous deals"
-                            class="hidden md:flex absolute left-1 top-1/2 -translate-y-1/2 w-9 h-9 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-gray-100 text-gray-700 hover:scale-105 transition">
+                            class="hidden md:flex absolute left-1 top-1/2 -translate-y-1/2 w-9 h-9 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-gray-100 dark:ring-gray-700 text-gray-700 hover:scale-105 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                     </button>
                     <button type="button" @click="go(1)" x-show="!atEnd" x-transition.opacity aria-label="More deals"
-                            class="hidden md:flex absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-gray-100 text-gray-700 hover:scale-105 transition">
+                            class="hidden md:flex absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 items-center justify-center rounded-full bg-white shadow-lg ring-1 ring-gray-100 dark:ring-gray-700 text-gray-700 hover:scale-105 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                     </button>
                 </div>
@@ -707,20 +707,17 @@ $reviewThemes = [
                                 <svg class="w-4 h-4 {{ $i <= $review->rating ? $theme['star'] : 'text-white/60' }}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.958a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.367 2.447a1 1 0 00-.363 1.118l1.287 3.957c.3.922-.755 1.688-1.539 1.118l-3.367-2.446a1 1 0 00-1.176 0l-3.367 2.446c-.783.57-1.838-.196-1.539-1.118l1.286-3.957a1 1 0 00-.363-1.118L2.373 9.385c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.958z"/></svg>
                             @endfor
                         </div>
-                        {{-- dark:text-* re-asserting the original light-mode color on every one of
-                             these — this card's own background is a fixed light pastel gradient
-                             (never inverted for dark mode, see $reviewThemes above), so letting
-                             the site-wide dark-mode retrofit lighten this text too would make it
-                             nearly invisible against a background that never got darker. --}}
-                        <p class="text-gray-700 dark:text-gray-700 text-sm leading-relaxed line-clamp-4 mb-4 min-h-[4.5rem] font-medium">&ldquo;{{ $review->comment }}&rdquo;</p>
-                        <div class="flex items-center gap-3 pt-3 border-t border-white/60">
+                        {{-- The pastel from-*-50 / to-*-100 gradient in $reviewThemes is itself darkened in
+                             dark mode by app.css's colored-tint rules, so the text needs light dark: shades. --}}
+                        <p class="text-gray-700 dark:text-gray-200 text-sm leading-relaxed line-clamp-4 mb-4 min-h-[4.5rem] font-medium">&ldquo;{{ $review->comment }}&rdquo;</p>
+                        <div class="flex items-center gap-3 pt-3 border-t border-white/60 dark:border-white/10">
                             <div class="w-9 h-9 bg-gradient-to-br {{ $theme['avatar'] }} rounded-full flex items-center justify-center flex-shrink-0 shadow-sm">
                                 <span class="text-white font-bold text-xs">{{ mb_strtoupper(mb_substr($review->author_name, 0, 1)) }}</span>
                             </div>
                             <div class="min-w-0">
-                                <p class="font-semibold text-gray-800 dark:text-gray-800 text-sm truncate">{{ $review->author_name }}</p>
+                                <p class="font-semibold text-gray-800 dark:text-gray-100 text-sm truncate">{{ $review->author_name }}</p>
                                 @if($review->product)
-                                    <p class="text-gray-500 dark:text-gray-500 text-[11px] truncate">on <a href="{{ route('products.show', $review->product->slug) }}" class="hover:text-orange-600 hover:underline transition">{{ $review->product->name }}</a></p>
+                                    <p class="text-gray-500 dark:text-gray-400 text-[11px] truncate">on <a href="{{ route('products.show', $review->product->slug) }}" class="hover:text-orange-600 hover:underline transition">{{ $review->product->name }}</a></p>
                                 @endif
                             </div>
                         </div>

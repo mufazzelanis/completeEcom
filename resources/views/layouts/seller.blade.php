@@ -46,7 +46,7 @@ $sellerNavItems = [
     <style>[x-cloak]{display:none!important}</style>
     @stack('styles')
 </head>
-<body class="bg-gray-50 font-sans antialiased" x-data="{ menuOpen: false }">
+<body data-theme-lock="light" class="bg-gray-50 font-sans antialiased" x-data="{ menuOpen: false }">
 @include('partials.confirm-modal')
 
 {{-- Top Nav --}}

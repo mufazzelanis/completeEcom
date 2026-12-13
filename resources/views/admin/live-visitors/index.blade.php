@@ -71,6 +71,7 @@
     .dark .ta-kpi b { color: #f9fafb; }
     .dark .ta-fun .bar, .dark .ta-meter { background: #1f2937; }
     .dark .ta-row + .ta-row { border-color: #1f2937; }
+    .dark .ta-thumb { background: #1f2937; border-color: #374151; }
     @media (max-width: 1279px) { .ta-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 1023px) { .ta-2, .ta-3 { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 639px) {
@@ -169,9 +170,9 @@
         </form>
     </div>
     @if($s['since'] && \Illuminate\Support\Carbon::parse($s['since'])->gt($s['from']->copy()->utc()))
-        <p class="text-xs mb-3 rounded-lg px-3 py-2" style="background:#fffbeb;color:#92400e">Visit history is recorded from {{ \Illuminate\Support\Carbon::parse($s['since'])->timezone(setting('timezone', 'Asia/Dhaka'))->format('d M Y, g:i A') }} — earlier days show orders only.</p>
+        <p class="text-xs mb-3 rounded-lg px-3 py-2 bg-amber-50 text-amber-800">Visit history is recorded from {{ \Illuminate\Support\Carbon::parse($s['since'])->timezone(setting('timezone', 'Asia/Dhaka'))->format('d M Y, g:i A') }} — earlier days show orders only.</p>
     @elseif(! $s['since'])
-        <p class="text-xs mb-3 rounded-lg px-3 py-2" style="background:#fffbeb;color:#92400e">Visit history starts recording now — the funnel, sources and peak hours fill in as customers browse.</p>
+        <p class="text-xs mb-3 rounded-lg px-3 py-2 bg-amber-50 text-amber-800">Visit history starts recording now — the funnel, sources and peak hours fill in as customers browse.</p>
     @endif
 
     {{-- ───────── KPIs ───────── --}}

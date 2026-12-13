@@ -40,9 +40,9 @@
             @if($activities->isEmpty())
             <div class="px-5 py-8 text-center text-gray-400 text-sm">No login records yet.</div>
             @else
-            <div class="divide-y divide-gray-50">
+            <div class="divide-y divide-gray-50 dark:divide-gray-800">
                 @foreach($activities as $activity)
-                <div class="flex items-center gap-4 px-5 py-3.5 {{ $activity->is_current ? 'bg-green-50/50' : '' }}">
+                <div class="flex items-center gap-4 px-5 py-3.5 {{ $activity->is_current ? 'bg-green-50/50 dark:bg-green-500/10' : '' }}">
                     <div class="w-9 h-9 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0">
                         @if($activity->device === 'Mobile')
                         <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>

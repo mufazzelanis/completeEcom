@@ -62,6 +62,8 @@
     .po-wa { display: flex; align-items: center; justify-content: center; gap: .45rem; width: 100%; padding: .65rem; border-radius: .9rem; font-size: .85rem; font-weight: 700; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; }
     .po-wa:hover { background: #dcfce7; }
     .dark .po-wa { background: rgba(22,163,74,.12); border-color: rgba(22,163,74,.35); color: #4ade80; }
+    .dark .po-wa:hover { background: rgba(22,163,74,.2); }
+    .dark .pos-alert { background: rgba(220,38,38,.12); border-color: rgba(248,113,113,.35); color: #fca5a5; }
 
     /* the sheet */
     .pos-ov { position: fixed; inset: 0; z-index: 120; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(2px); }

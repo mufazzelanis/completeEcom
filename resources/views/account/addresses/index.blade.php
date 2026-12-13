@@ -37,7 +37,7 @@
             @if(!$address->is_default)
             <form action="{{ route('account.addresses.default', $address) }}" method="POST">
                 @csrf @method('PATCH')
-                <button class="text-xs text-gray-500 hover:text-gray-700 font-medium">Set Default</button>
+                <button class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 font-medium">Set Default</button>
             </form>
             <form action="{{ route('account.addresses.destroy', $address) }}" method="POST" onsubmit="return uiConfirm(event, 'Remove this address?')">
                 @csrf @method('DELETE')

@@ -203,7 +203,7 @@
 </head>
 @if($lpThemed)
 {{-- Themed page: full width, a desktop layout of its own, and its palette as CSS variables. --}}
-<body class="lt lt--{{ $lpTheme }}" style="@foreach($lpTokens as $k => $v)--{{ $k }}:{{ $v }};@endforeach">
+<body data-theme-lock="light" class="lt lt--{{ $lpTheme }}" style="@foreach($lpTokens as $k => $v)--{{ $k }}:{{ $v }};@endforeach">
     @if($lpUrgent)
     <div class="lt-urgent" x-data="{
             left: {{ max(1, (int) $landingPage->urgency_bar_minutes * 60 + (int) $landingPage->urgency_bar_seconds) }},
@@ -257,7 +257,7 @@
     </footer>
 </body>
 @else
-<body class="bg-gray-100 text-gray-900 antialiased overflow-x-hidden">
+<body data-theme-lock="light" class="bg-gray-100 text-gray-900 antialiased overflow-x-hidden">
 {{-- Single narrow column at every viewport width — deliberately not a responsive
      multi-column desktop layout. These funnels are built once for mobile ad traffic
      (the overwhelming majority of clicks) and look identical, centered, on desktop

@@ -9,7 +9,7 @@
             <a href="{{ route('admin.notifications.templates.create') }}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700">
                 + New Template
             </a>
-            <a href="{{ route('admin.notifications.index') }}" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200">&larr; Back</a>
+            <a href="{{ route('admin.notifications.index') }}" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-700">&larr; Back</a>
         </div>
     </div>
 

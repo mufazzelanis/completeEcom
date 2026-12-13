@@ -81,7 +81,7 @@
                 <span class="text-xs text-gray-400 ml-1">Shown in cart</span>
             </div>
             @forelse($crossSells as $rec)
-            <div class="flex items-center justify-between px-6 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50">
+            <div class="flex items-center justify-between px-6 py-3 border-b border-gray-50 dark:border-gray-800 last:border-0 hover:bg-gray-50">
                 <div class="flex items-center gap-3">
                     @if($rec->recommended->image)
                     <img src="{{ Storage::url($rec->recommended->image) }}" class="w-9 h-9 rounded-xl object-cover">
@@ -109,7 +109,7 @@
                 <span class="text-xs text-gray-400 ml-1">Shown on product page</span>
             </div>
             @forelse($upsells as $rec)
-            <div class="flex items-center justify-between px-6 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50">
+            <div class="flex items-center justify-between px-6 py-3 border-b border-gray-50 dark:border-gray-800 last:border-0 hover:bg-gray-50">
                 <div class="flex items-center gap-3">
                     @if($rec->recommended->image)
                     <img src="{{ Storage::url($rec->recommended->image) }}" class="w-9 h-9 rounded-xl object-cover">

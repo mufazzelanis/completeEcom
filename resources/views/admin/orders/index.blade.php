@@ -79,6 +79,11 @@
     .dark .ob-row:hover { background: rgba(249,115,22,.06); }
     .dark .ob-row.is-open { background: rgba(249,115,22,.1); }
     .dark .oq-dot { background: #111827; }
+    .dark .ob-row.is-sel { background: rgba(59,130,246,.12); }
+    .dark .ob-eye { background: rgba(249,115,22,.12); color: #fb923c; }
+    .dark .ob-eye:hover { background: rgba(249,115,22,.22); }
+    .dark .ob-thumbs img, .dark .ob-thumbs span { border-color: #111827; background: #1f2937; }
+    .dark .ob-bulk button:hover { border-color: #6b7280; }
 
     @media (max-width: 1023px) { .ob-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 767px) {

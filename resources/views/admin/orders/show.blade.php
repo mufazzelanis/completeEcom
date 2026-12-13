@@ -271,7 +271,7 @@ $rc = $riskColors[$riskLevel];
             <h2 class="font-semibold text-gray-800 mb-4">Update Status</h2>
             <form action="{{ route('admin.orders.status', $order->id) }}" method="POST" @submit.prevent="submit($event)">
                 @csrf @method('PATCH')
-                <select name="status" :disabled="saving" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50">
+                <select name="status" :disabled="saving" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50 dark:disabled:bg-gray-800">
                     @foreach(['pending', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded'] as $s)
                         <option value="{{ $s }}" {{ $order->status === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
                     @endforeach
@@ -289,7 +289,7 @@ $rc = $riskColors[$riskLevel];
             <h2 class="font-semibold text-gray-800 mb-4">Payment Status</h2>
             <form action="{{ route('admin.orders.update', $order->id) }}" method="POST" @submit.prevent="submit($event)">
                 @csrf @method('PUT')
-                <select name="payment_status" :disabled="saving" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50">
+                <select name="payment_status" :disabled="saving" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50 dark:disabled:bg-gray-800">
                     @foreach(['pending', 'paid', 'failed', 'refunded'] as $s)
                         <option value="{{ $s }}" {{ $order->payment_status === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
                     @endforeach

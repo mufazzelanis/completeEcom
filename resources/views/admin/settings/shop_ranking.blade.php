@@ -36,7 +36,7 @@
             'trending' => ['🔥 Trending (recommended)', 'Most-wanted first: recent sales, add-to-carts, wishlists, product views, what people search for and good ratings. New products get a short boost so they are seen too. Updates every hour.'],
             'latest'   => ['🆕 Newest first', 'The most recently added products first — the old behaviour.'],
         ] as $key => [$label, $desc])
-            <label class="flex gap-3 p-4 rounded-xl border cursor-pointer transition has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50/60 hover:border-gray-300">
+            <label class="flex gap-3 p-4 rounded-xl border cursor-pointer transition has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50/60 dark:has-[:checked]:bg-orange-500/10 hover:border-gray-300 dark:hover:border-gray-600">
                 <input type="radio" name="shop_default_sort" value="{{ $key }}" class="mt-1 text-orange-600" @checked($cur === $key)>
                 <span>
                     <span class="block text-sm font-semibold text-gray-900">{{ $label }}</span>

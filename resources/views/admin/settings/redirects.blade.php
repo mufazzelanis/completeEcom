@@ -123,7 +123,7 @@
     <div x-show="tab === 'redirects'" class="bg-white rounded-xl shadow-sm border overflow-hidden">
         <form method="GET" action="{{ route('admin.redirects.index') }}" class="p-4 border-b flex gap-2">
             <input type="text" name="q" value="{{ $search }}" placeholder="Search old or new address…" class="flex-1 border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500">
-            <button type="submit" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">Search</button>
+            <button type="submit" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-700">Search</button>
         </form>
 
         @if($redirects->isEmpty())

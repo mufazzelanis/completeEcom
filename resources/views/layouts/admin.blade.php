@@ -45,6 +45,30 @@
          evaluates it correctly in order, and recognizes the identical src on every
          later admin page instead of re-fetching it. --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    {{-- Chart.js draws on <canvas>, so the app.css dark retrofit can't reach it: most report
+         charts (reports/*) set no colors of their own and kept Chart.js's light-theme defaults
+         in dark mode — #666 labels and white doughnut separators on a gray-900 card. Swap the
+         defaults while <html> is .dark (light mode keeps Chart.js's own values untouched) and
+         redraw any open chart when the theme is toggled. Charts that pass their own colors
+         (crm/*, blog analytics) are unaffected. --}}
+    <script>
+        (function () {
+            if (!window.Chart || window.__adminChartTheme) return;
+            window.__adminChartTheme = true;
+            var d = Chart.defaults, light = { color: d.color, border: d.borderColor, arc: d.elements.arc.borderColor }, last = null;
+            function apply() {
+                var dark = document.documentElement.classList.contains('dark');
+                if (dark === last) return;
+                last = dark;
+                d.color = dark ? '#9ca3af' : light.color;
+                d.borderColor = dark ? 'rgba(255,255,255,0.08)' : light.border;
+                d.elements.arc.borderColor = dark ? '#111827' : light.arc;
+                Object.values(Chart.instances || {}).forEach(function (c) { c.update('none'); });
+            }
+            apply();
+            new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        })();
+    </script>
     {{-- Same reasoning, same fix, for the Summernote rich-text editor (partials/rich-editor)
          used across Products/Pages/Blog/Landing Pages: jQuery+Summernote used to be pushed
          from the partial itself via @push('scripts'), which lands in the BODY — a fresh

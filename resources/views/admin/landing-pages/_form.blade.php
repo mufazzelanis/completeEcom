@@ -210,7 +210,7 @@
                                 class="w-8 h-8 object-contain border border-gray-100 rounded p-0.5 shrink-0">
                             <input type="file" name="tb_image[]" accept="image/*" @change="pickFile(row, $event)"
                                 x-show="!(row.previewUrl || (row.image && !row.removeImage))"
-                                class="flex-1 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:bg-gray-100 file:text-gray-600 file:cursor-pointer">
+                                class="flex-1 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:bg-gray-100 dark:file:bg-gray-800 file:text-gray-600 dark:file:text-gray-300 file:cursor-pointer">
                             <button type="button" x-show="row.previewUrl || (row.image && !row.removeImage)"
                                 @click="row.previewUrl = ''; row.removeImage = true; $el.parentElement.querySelector('input[type=file]').value = ''"
                                 class="text-xs text-red-500 hover:text-red-700 shrink-0">Remove custom icon</button>
@@ -232,7 +232,7 @@
             <p class="text-xs text-gray-400 -mt-2">Free-form description shown right after the trust badges — features, story, whatever else sells this product.</p>
             {{-- What you see in this editor is exactly what customers see: it uses the same
                  .lp-content design as the live page (brand color included). --}}
-            <div class="text-xs text-gray-500 bg-indigo-50/60 border border-indigo-100 rounded-xl px-3 py-2.5 mb-3 leading-relaxed">
+            <div class="text-xs text-gray-500 bg-indigo-50/60 dark:bg-indigo-500/10 border border-indigo-100 rounded-xl px-3 py-2.5 mb-3 leading-relaxed">
                 <span class="font-semibold text-indigo-700">Design tips:</span>
                 <span class="font-semibold">Style ▾</span> → Heading 2/3 for section titles, <span class="font-semibold">Quote</span> for a doctor's/customer's words, and
                 <span class="font-semibold">Highlight / Success / Warning box</span> to make a key point stand out ·
@@ -314,7 +314,7 @@
                                 class="w-8 h-8 object-contain border border-gray-100 rounded p-0.5 shrink-0">
                             <input type="file" name="benefit_image[]" accept="image/*" @change="pickFile(row, $event)"
                                 x-show="!(row.previewUrl || (row.image && !row.removeImage))"
-                                class="flex-1 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:bg-gray-100 file:text-gray-600 file:cursor-pointer">
+                                class="flex-1 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:bg-gray-100 dark:file:bg-gray-800 file:text-gray-600 dark:file:text-gray-300 file:cursor-pointer">
                             <button type="button" x-show="row.previewUrl || (row.image && !row.removeImage)"
                                 @click="row.previewUrl = ''; row.removeImage = true; $el.parentElement.querySelector('input[type=file]').value = ''"
                                 class="text-xs text-red-500 hover:text-red-700 shrink-0">Remove custom icon</button>
@@ -386,7 +386,7 @@
                                 class="w-8 h-8 object-contain border border-gray-100 rounded p-0.5 shrink-0">
                             <input type="file" name="wf_image[]" accept="image/*" @change="pickFile(row, $event)"
                                 x-show="!(row.previewUrl || (row.image && !row.removeImage))"
-                                class="flex-1 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:bg-gray-100 file:text-gray-600 file:cursor-pointer">
+                                class="flex-1 text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-xs file:bg-gray-100 dark:file:bg-gray-800 file:text-gray-600 dark:file:text-gray-300 file:cursor-pointer">
                             <button type="button" x-show="row.previewUrl || (row.image && !row.removeImage)"
                                 @click="row.previewUrl = ''; row.removeImage = true; $el.parentElement.querySelector('input[type=file]').value = ''"
                                 class="text-xs text-red-500 hover:text-red-700 shrink-0">Remove custom icon</button>
@@ -614,7 +614,7 @@
                     'none' => ['No delivery charge', 'No area picker; the total is the product price only (free delivery, or charge settled on the phone call).'],
                 ] as $value => [$title, $hint])
                 <label class="relative block border-2 rounded-xl p-3 cursor-pointer transition"
-                       :class="mode === '{{ $value }}' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-100 hover:border-gray-300'">
+                       :class="mode === '{{ $value }}' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-100 hover:border-gray-300 dark:hover:border-gray-600'">
                     <input type="radio" name="delivery_mode" value="{{ $value }}" x-model="mode" class="absolute top-3 right-3 text-indigo-600">
                     <span class="block text-sm font-semibold text-gray-800 pr-6">{{ $title }}</span>
                     <span class="block text-xs text-gray-500 mt-1 leading-relaxed">{{ $hint }}</span>
@@ -640,7 +640,7 @@
                         value="{{ old('free_delivery_minutes', $lp->free_delivery_minutes ?? '') }}"
                         {{ (int) old('free_delivery_minutes', $lp->free_delivery_minutes ?? 0) > 0 ? '' : 'disabled' }}
                         placeholder="e.g. 10"
-                        class="w-24 border border-amber-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:bg-amber-100/50 disabled:text-amber-300">
+                        class="w-24 border border-amber-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:bg-amber-100/50 dark:disabled:bg-amber-500/10 disabled:text-amber-300">
                     <span class="text-sm text-amber-700">minutes</span>
                 </div>
             </div>
@@ -849,7 +849,7 @@
                     @foreach(\App\Support\LandingThemes::all() as $key => $t)
                     @php [$bg, $brand, $third] = $t['swatch']; $dark = in_array($key, ['offer', 'premium'], true); @endphp
                     <label class="relative block cursor-pointer rounded-xl border-2 p-1.5 transition"
-                           :class="theme === '{{ $key }}' ? 'border-indigo-500 shadow-md' : 'border-gray-100 hover:border-gray-300'">
+                           :class="theme === '{{ $key }}' ? 'border-indigo-500 shadow-md' : 'border-gray-100 hover:border-gray-300 dark:hover:border-gray-600'">
                         <input type="radio" name="theme" value="{{ $key }}" x-model="theme" class="sr-only">
                         <span class="block rounded-lg overflow-hidden" style="background: {{ $bg }}; height: 74px; position: relative;">
                             <span style="position:absolute;left:6px;right:6px;top:6px;height:6px;border-radius:3px;background:{{ $dark ? 'rgba(255,255,255,.18)' : 'rgba(0,0,0,.08)' }}"></span>

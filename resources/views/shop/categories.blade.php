@@ -34,7 +34,7 @@
                     <div class="h-1 bg-gradient-to-r from-orange-500 via-pink-500 to-orange-400"></div>
                     <div class="p-5">
                         <a href="{{ route('shop.category', $c['slug']) }}" class="flex items-center gap-4">
-                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden text-3xl" style="background: color-mix(in srgb, {{ $c['color'] }} 14%, #fff)">
+                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden text-3xl dark:!bg-gray-700" style="background: color-mix(in srgb, {{ $c['color'] }} 14%, #fff)">
                                 @if($c['image'])
                                     <img src="{{ image_thumb($c['image'], 200) }}" alt="{{ $c['name'] }}" loading="lazy" decoding="async" class="w-full h-full object-cover">
                                 @else

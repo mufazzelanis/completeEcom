@@ -7,18 +7,21 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     /**
      * Display the user's profile form.
      */
-    public function edit(Request $request): View
+    public function edit(Request $request): RedirectResponse
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
+        // The old Breeze page (profile.edit view, <x-app-layout>) rendered an empty body inside
+        // the storefront layout, which has no $slot. The account panel's profile page is the real
+        // one; keep this URL working (admin "manage your own account" redirects land here) and
+        // carry its flash message along.
+        session()->reflash();
+
+        return redirect()->route('account.profile');
     }
 
     /**

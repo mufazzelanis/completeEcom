@@ -195,5 +195,11 @@
     .cd-prev--chips { display: flex; flex-wrap: wrap; align-content: center; gap: 5px; }
     .cd-prev--chips i { height: 14px; border-radius: 999px; background: rgb(var(--brand-100)); box-shadow: inset 0 0 0 1px rgb(var(--brand-300)); }
     .cd-prev--chips i:nth-child(odd) { width: 34%; } .cd-prev--chips i:nth-child(even) { width: 24%; }
+    .dark .cd-opt { border-color: #374151; }
+    .dark .cd-opt.is-on { border-color: rgb(var(--brand-500)); }
+    .dark .cd-dot { border-color: #4b5563; }
+    .dark .cd-opt.is-on .cd-dot { border-color: rgb(var(--brand-600)); }
+    .dark .cd-prev { background: #1f2937; }
+    .dark .cd-prev--cards i { background: #111827; box-shadow: inset 0 0 0 1px #374151; }
 </style>
 @endsection

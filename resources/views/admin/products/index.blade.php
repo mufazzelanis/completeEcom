@@ -499,7 +499,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-1.5 mt-2">
             <button type="button" @click="bulk('activate')" class="pl-bbtn" style="color:#047857">Activate</button>
-            <button type="button" @click="bulk('deactivate')" class="pl-bbtn" style="color:#4b5563">Deactivate</button>
+            <button type="button" @click="bulk('deactivate')" class="pl-bbtn text-gray-600">Deactivate</button>
             <button type="button" @click="bulk('mark_available')" class="pl-bbtn" style="color:#059669">Show Available</button>
             <button type="button" @click="bulk('mark_out')" class="pl-bbtn" style="color:#dc2626">Show Out of Stock</button>
             <button type="button" @click="bulk('feature')" class="pl-bbtn" style="color:#a16207">★ Featured</button>

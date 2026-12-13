@@ -151,7 +151,7 @@
         <div class="flex gap-1.5">
             @foreach(['' => 'All', 'high' => 'High Risk', 'medium' => 'Risky', 'low' => 'Safe', 'unknown' => 'Unknown'] as $val => $label)
             <a href="{{ route('admin.fraud-checker.index', array_filter(['risk' => $val])) }}"
-               class="text-xs px-3 py-1.5 rounded-full font-medium transition {{ request('risk', '') === $val ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200' }}">
+               class="text-xs px-3 py-1.5 rounded-full font-medium transition {{ request('risk', '') === $val ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700' }}">
                 {{ $label }}
             </a>
             @endforeach

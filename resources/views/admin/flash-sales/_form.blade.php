@@ -140,7 +140,7 @@ window.flashSaleForm = function (init) {
                 <div class="grid grid-cols-3 sm:grid-cols-7 gap-2">
                     <template x-for="(t, key) in themes" :key="key">
                         <button type="button" @click="theme = key" class="group text-center">
-                            <span class="block h-11 rounded-xl ring-2 ring-offset-2 transition" :class="theme === key ? 'ring-gray-900 dark:ring-white' : 'ring-transparent group-hover:ring-gray-300'"
+                            <span class="block h-11 rounded-xl ring-2 ring-offset-2 dark:ring-offset-gray-900 transition" :class="theme === key ? 'ring-gray-900 dark:ring-white' : 'ring-transparent group-hover:ring-gray-300 dark:group-hover:ring-gray-600'"
                                   :style="'background:' + grad(key)"></span>
                             <span class="mt-1 block text-[11px] font-semibold text-gray-600" x-text="t.label"></span>
                         </button>
@@ -198,14 +198,14 @@ window.flashSaleForm = function (init) {
             <button type="submit" class="rounded-xl px-6 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-orange-500 to-rose-500 hover:opacity-95 shadow-sm">
                 {{ $flashSale->exists ? 'Save settings' : 'Create & add products' }}
             </button>
-            <a href="{{ route('admin.flash-sales.index') }}" class="rounded-xl px-6 py-2.5 text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200">Cancel</a>
+            <a href="{{ route('admin.flash-sales.index') }}" class="rounded-xl px-6 py-2.5 text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 dark:hover:bg-gray-700">Cancel</a>
         </div>
     </div>
 
     {{-- Live preview --}}
     <div class="xl:sticky xl:top-4 space-y-3">
         <p class="text-xs font-bold uppercase tracking-wider text-gray-400">Live preview</p>
-        <div class="rounded-2xl overflow-hidden shadow-sm ring-1 ring-gray-100 bg-white">
+        <div class="rounded-2xl overflow-hidden shadow-sm ring-1 ring-gray-100 dark:ring-gray-800 bg-white">
             <div class="relative px-4 py-3.5 text-white flex items-center justify-between gap-3" :style="'background:' + grad(theme)">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30">
@@ -224,7 +224,7 @@ window.flashSaleForm = function (init) {
             </div>
             <div class="p-3 grid grid-cols-3 gap-2">
                 <template x-for="i in 3" :key="i">
-                    <div class="rounded-xl ring-1 ring-gray-100 overflow-hidden">
+                    <div class="rounded-xl ring-1 ring-gray-100 dark:ring-gray-800 overflow-hidden">
                         <div class="relative aspect-square bg-gray-50">
                             <span class="absolute top-0 left-0 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-br-lg" :style="'background:' + grad(theme)" x-text="'-' + (10 + i * 7) + '%'"></span>
                         </div>

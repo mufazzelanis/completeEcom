@@ -164,7 +164,7 @@
             @endforeach
             <label class="cursor-pointer">
                 <input type="radio" name="tag" value="" {{ !request('tag') ? 'checked' : '' }} @change="submitNow()" class="sr-only peer">
-                <span class="inline-block px-2.5 py-1 rounded-full text-xs border border-gray-200 text-gray-500 peer-checked:bg-gray-700 peer-checked:text-white peer-checked:border-gray-700 hover:border-gray-400 transition cursor-pointer">All</span>
+                <span class="inline-block px-2.5 py-1 rounded-full text-xs border border-gray-200 text-gray-500 peer-checked:bg-gray-700 peer-checked:text-white peer-checked:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500 transition cursor-pointer">All</span>
             </label>
         </div>
     </div>
@@ -190,7 +190,7 @@
         Apply Filters
     </button>
     @if($activeFilters > 0)
-        <a href="{{ route('shop.index') }}" class="block text-center text-sm text-gray-500 mt-2 hover:text-gray-700">Clear All Filters</a>
+        <a href="{{ route('shop.index') }}" class="block text-center text-sm text-gray-500 mt-2 hover:text-gray-700 dark:hover:text-gray-200">Clear All Filters</a>
     @endif
     @endunless
 </form>

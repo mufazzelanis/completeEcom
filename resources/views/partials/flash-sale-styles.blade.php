@@ -5,6 +5,7 @@
 <style>
     .fs-grad { background: linear-gradient(120deg, var(--fs-from), var(--fs-via) 55%, var(--fs-to)); }
     .fs-accent { color: var(--fs-ink, var(--fs-accent)); } /* ink: the accent deepened to read on white */
+    .dark .fs-accent:not(.bg-white\/95) { color: var(--fs-accent); } /* the deepened ink is too dark on a dark card; the white pill over the photo keeps it */
     .fs-band { position: relative; overflow: hidden; isolation: isolate; }
     .fs-band::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .18;
         background-image: radial-gradient(rgba(255,255,255,.9) 1px, transparent 1.2px); background-size: 14px 14px;

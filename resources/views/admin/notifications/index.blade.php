@@ -9,7 +9,7 @@
             <a href="{{ route('admin.notifications.templates') }}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700">
                 Manage Templates
             </a>
-            <a href="{{ route('admin.notifications.settings') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-300">
+            <a href="{{ route('admin.notifications.settings') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-300 dark:hover:bg-gray-600">
                 Settings
             </a>
         </div>

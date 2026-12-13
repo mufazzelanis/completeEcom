@@ -113,9 +113,9 @@ window.blogProducts = function (init, searchUrl) {
                placeholder="Search products by name or SKU to add…"
                class="w-full border border-gray-200 rounded-xl pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
         <svg x-show="loading" x-cloak class="w-4 h-4 text-orange-500 animate-spin absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg>
-        <div x-show="open" x-cloak class="absolute z-30 mt-1.5 w-full max-h-80 overflow-y-auto bg-white rounded-xl shadow-xl ring-1 ring-gray-100 divide-y divide-gray-50">
+        <div x-show="open" x-cloak class="absolute z-30 mt-1.5 w-full max-h-80 overflow-y-auto bg-white rounded-xl shadow-xl ring-1 ring-gray-100 dark:ring-gray-800 divide-y divide-gray-50">
             <template x-for="p in results" :key="'r' + p.id">
-                <button type="button" @click="add(p)" :disabled="has(p.id)" class="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-orange-50/60 disabled:opacity-60 disabled:hover:bg-transparent transition">
+                <button type="button" @click="add(p)" :disabled="has(p.id)" class="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-orange-50/60 dark:hover:bg-orange-500/10 disabled:opacity-60 disabled:hover:bg-transparent transition">
                     <span class="w-10 h-10 rounded-lg bg-gray-50 flex-shrink-0 overflow-hidden"><img x-show="p.image" :src="p.image" alt="" class="w-full h-full object-contain"></span>
                     <span class="flex-1 min-w-0">
                         <span class="block text-sm font-medium text-gray-800 truncate" x-text="p.name"></span>
@@ -131,12 +131,12 @@ window.blogProducts = function (init, searchUrl) {
     {{-- attached list --}}
     <div x-show="items.length" class="space-y-2">
         <template x-for="(it, i) in items" :key="'i' + it.id">
-            <div class="flex gap-3 p-2.5 rounded-xl ring-1 ring-gray-100 bg-gray-50/60">
+            <div class="flex gap-3 p-2.5 rounded-xl ring-1 ring-gray-100 dark:ring-gray-800 bg-gray-50/60 dark:bg-gray-800/60">
                 <div class="flex flex-col justify-center gap-0.5">
-                    <button type="button" @click="move(i, -1)" :disabled="i === 0" class="w-6 h-6 rounded-md text-gray-400 hover:text-gray-700 hover:bg-white disabled:opacity-30 flex items-center justify-center" title="Move up"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg></button>
-                    <button type="button" @click="move(i, 1)" :disabled="i === items.length - 1" class="w-6 h-6 rounded-md text-gray-400 hover:text-gray-700 hover:bg-white disabled:opacity-30 flex items-center justify-center" title="Move down"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg></button>
+                    <button type="button" @click="move(i, -1)" :disabled="i === 0" class="w-6 h-6 rounded-md text-gray-400 hover:text-gray-700 hover:bg-white dark:hover:bg-gray-700 disabled:opacity-30 flex items-center justify-center" title="Move up"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg></button>
+                    <button type="button" @click="move(i, 1)" :disabled="i === items.length - 1" class="w-6 h-6 rounded-md text-gray-400 hover:text-gray-700 hover:bg-white dark:hover:bg-gray-700 disabled:opacity-30 flex items-center justify-center" title="Move down"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg></button>
                 </div>
-                <span class="w-14 h-14 rounded-lg bg-white ring-1 ring-gray-100 flex-shrink-0 overflow-hidden"><img x-show="it.image" :src="it.image" alt="" class="w-full h-full object-contain"></span>
+                <span class="w-14 h-14 rounded-lg bg-white ring-1 ring-gray-100 dark:ring-gray-800 flex-shrink-0 overflow-hidden"><img x-show="it.image" :src="it.image" alt="" class="w-full h-full object-contain"></span>
                 <div class="flex-1 min-w-0 space-y-1.5">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
@@ -150,7 +150,7 @@ window.blogProducts = function (init, searchUrl) {
                         </div>
                         <div class="flex items-center gap-1 flex-shrink-0">
                             <button type="button" @click="insert([it], 'spotlight')" class="text-xs font-semibold text-orange-700 hover:text-white hover:bg-orange-600 border border-orange-200 rounded-lg px-2 py-1 transition" title="Insert a spotlight card for this product at the cursor">Insert</button>
-                            <a :href="it.url" target="_blank" class="w-7 h-7 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-white flex items-center justify-center" title="Open product"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>
+                            <a :href="it.url" target="_blank" class="w-7 h-7 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-white dark:hover:bg-gray-700 flex items-center justify-center" title="Open product"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>
                             <button type="button" @click="remove(i)" class="w-7 h-7 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center" title="Remove"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                         </div>
                     </div>
@@ -210,11 +210,11 @@ window.blogProducts = function (init, searchUrl) {
                     <p x-show="!ploading && !presults.length" class="px-5 py-8 text-sm text-gray-400 text-center">No products found.</p>
                 </div>
 
-                <div class="px-5 py-4 border-t border-gray-100 bg-gray-50/70 space-y-3">
+                <div class="px-5 py-4 border-t border-gray-100 bg-gray-50/70 dark:bg-gray-800/70 space-y-3">
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <template x-for="l in layouts" :key="'l' + l.k">
                             <button type="button" @click="layout = l.k; layoutTouched = true"
-                                    class="text-left rounded-xl border-2 px-3 py-2 transition" :class="layout === l.k ? 'border-orange-500 bg-white' : 'border-transparent bg-white/60 hover:border-gray-200'">
+                                    class="text-left rounded-xl border-2 px-3 py-2 transition" :class="layout === l.k ? 'border-orange-500 bg-white' : 'border-transparent bg-white/60 dark:bg-gray-800/60 hover:border-gray-200 dark:hover:border-gray-700'">
                                 <span class="block text-xs font-bold text-gray-800" x-text="l.t"></span>
                                 <span class="block text-[10px] text-gray-500 leading-snug mt-0.5" x-text="l.d"></span>
                             </button>
@@ -223,7 +223,7 @@ window.blogProducts = function (init, searchUrl) {
                     <div class="flex items-center justify-between gap-3">
                         <p class="text-xs text-gray-500"><span class="font-semibold text-gray-800" x-text="picked.length"></span> selected</p>
                         <div class="flex gap-2">
-                            <button type="button" @click="picker = false" class="px-4 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:bg-white transition">Cancel</button>
+                            <button type="button" @click="picker = false" class="px-4 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:bg-white dark:hover:bg-gray-700 transition">Cancel</button>
                             <button type="button" @click="confirmPick()" :disabled="!picked.length" class="px-4 py-2 text-sm rounded-lg bg-orange-600 text-white font-semibold hover:bg-orange-700 transition disabled:opacity-40">Insert into article</button>
                         </div>
                     </div>

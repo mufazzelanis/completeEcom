@@ -29,7 +29,7 @@
                 {{-- depth 0 = a top-level row (plain background); every level under it is tinted
                      and indented 1.5rem further, so a 4th-level row reads at a glance as "deep"
                      without needing a vertical guideline/connector drawn in CSS. --}}
-                <tr class="hover:bg-gray-50 transition {{ $category->depth > 0 ? 'bg-gray-50/50' : '' }}">
+                <tr class="hover:bg-gray-50 transition {{ $category->depth > 0 ? 'bg-gray-50/50 dark:bg-gray-800/50' : '' }}">
                     <td class="px-6 py-4">
                         <div class="flex flex-col gap-1">
                             <form action="{{ route('admin.categories.move-up', $category) }}" method="POST">

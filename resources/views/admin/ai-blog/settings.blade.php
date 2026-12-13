@@ -21,7 +21,7 @@
 
             <div class="grid sm:grid-cols-2 gap-3">
                 @foreach(S::PROVIDERS as $key => $label)
-                    <label class="flex items-center gap-3 rounded-xl ring-1 p-3 cursor-pointer" :class="provider === '{{ $key }}' ? 'ring-indigo-500 bg-indigo-50/50' : 'ring-gray-200'">
+                    <label class="flex items-center gap-3 rounded-xl ring-1 p-3 cursor-pointer" :class="provider === '{{ $key }}' ? 'ring-indigo-500 bg-indigo-50/50 dark:bg-indigo-500/10' : 'ring-gray-200 dark:ring-gray-700'">
                         <input type="radio" name="ai_blog_provider" value="{{ $key }}" x-model="provider" class="text-indigo-600">
                         <span class="text-sm font-medium">{{ $label }}</span>
                         @if(S::keyHint($key))<span class="ml-auto text-xs text-green-600">key saved</span>@endif
@@ -136,7 +136,7 @@
                 <span class="block text-sm font-medium text-gray-700 mb-2">When a post is written</span>
                 <div class="grid sm:grid-cols-2 gap-3">
                     @foreach(['draft' => ['Keep as draft (recommended)', 'You read it, adjust a few lines, then publish.'], 'auto' => ['Publish automatically', 'Only when every quality check passes and the topic has a Mitavin Note; anything else stays a draft.']] as $val => [$title, $desc])
-                        <label class="flex items-start gap-3 rounded-xl ring-1 ring-gray-200 p-3 cursor-pointer has-[:checked]:ring-indigo-500">
+                        <label class="flex items-start gap-3 rounded-xl ring-1 ring-gray-200 dark:ring-gray-700 p-3 cursor-pointer has-[:checked]:ring-indigo-500">
                             <input type="radio" name="ai_blog_publish_mode" value="{{ $val }}" @checked(old('ai_blog_publish_mode', S::publishMode()) === $val) class="mt-0.5 text-indigo-600">
                             <span class="text-sm"><span class="font-medium">{{ $title }}</span><span class="block text-xs text-gray-500">{{ $desc }}</span></span>
                         </label>

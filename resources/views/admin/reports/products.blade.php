@@ -117,7 +117,7 @@
         <h3 class="font-semibold text-gray-800 mb-1">Never Sold (Active + In Stock)</h3>
         <p class="text-xs text-gray-400 mb-4">Products with stock that have never had an order</p>
         @forelse($neverSold as $p)
-        <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+        <div class="flex items-center justify-between py-2 border-b border-gray-50 dark:border-gray-800 last:border-0">
             <div class="min-w-0">
                 <a href="{{ route('admin.products.edit', $p) }}" class="text-sm text-gray-700 hover:text-indigo-600 truncate block">{{ $p->name }}</a>
                 <p class="text-xs text-gray-400">{{ $p->category?->name }} · stock: {{ $p->stock }}</p>

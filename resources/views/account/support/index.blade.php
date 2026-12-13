@@ -28,7 +28,7 @@
             <th class="px-5 py-3 text-center">Replies</th>
             <th class="px-5 py-3 text-right">Date</th>
         </tr></thead>
-        <tbody class="divide-y divide-gray-50">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
             @foreach($tickets as $ticket)
             <tr class="hover:bg-gray-50 cursor-pointer" onclick="location.href='{{ route('account.support.show', $ticket) }}'">
                 <td class="px-5 py-3.5">

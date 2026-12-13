@@ -42,7 +42,7 @@
 @endphp
 {{-- data-track-item: this product as a GA4 item, read by the analytics tracker in the layout
      (list impressions, card clicks, quick add/remove) — one attribute, no extra elements. --}}
-<div data-track-item="{{ json_encode(tracking_item($product), JSON_UNESCAPED_UNICODE) }}" class="h-full flex flex-col bg-white rounded-xl shadow-sm hover:shadow-xl hover:shadow-gray-200/60 transition-all duration-300 group overflow-hidden ring-1 ring-gray-100 hover:ring-orange-200 hover:-translate-y-1 relative">
+<div data-track-item="{{ json_encode(tracking_item($product), JSON_UNESCAPED_UNICODE) }}" class="h-full flex flex-col bg-white rounded-xl shadow-sm hover:shadow-xl hover:shadow-gray-200/60 dark:hover:shadow-black/40 transition-all duration-300 group overflow-hidden ring-1 ring-gray-100 dark:ring-gray-800 hover:ring-orange-200 hover:-translate-y-1 relative">
     <a href="{{ route('products.show', $product->slug) }}" class="block relative">
         {{-- object-contain + padding (not cover) — a product photo can be any shape or have
              any amount of its own white-background padding baked in (most do), and cropping
@@ -60,7 +60,7 @@
                      alt="{{ $product->name }}" width="400" height="400" loading="{{ ($imgEager ?? false) ? 'eager' : 'lazy' }}" @if($imgPriority ?? false) fetchpriority="high" @endif decoding="async"
                     class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500">
             @else
-                <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700">
                     <svg class="w-16 h-16 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
@@ -101,7 +101,7 @@
                  app badge rather than a strip of icons — sits bottom-left of the photo so it
                  never competes with the discount/flash/new badge in the opposite corner. --}}
             @if($rating > 0)
-                <span class="absolute bottom-2 left-2 inline-flex items-center gap-0.5 bg-white/95 backdrop-blur-sm text-gray-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-sm">
+                <span class="absolute bottom-2 left-2 inline-flex items-center gap-0.5 bg-white/95 dark:bg-gray-900/90 backdrop-blur-sm text-gray-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-sm">
                     <svg class="w-3 h-3 text-orange-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                     {{ number_format($rating, 1) }}
                 </span>

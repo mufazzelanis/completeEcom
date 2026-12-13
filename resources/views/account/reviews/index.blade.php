@@ -17,7 +17,7 @@
     <div class="bg-white rounded-2xl shadow-sm p-5 flex items-start gap-4">
         @if($review->product?->image)
         <a href="{{ route('products.show', $review->product) }}">
-            <img src="{{ \Illuminate\Support\Facades\Storage::url($review->product->image) }}" class="w-16 h-16 object-contain bg-gray-100 rounded-xl flex-shrink-0 p-1.5">
+            <img alt="{{ $review->product->name }}" src="{{ \Illuminate\Support\Facades\Storage::url($review->product->image) }}" class="w-16 h-16 object-contain bg-gray-100 rounded-xl flex-shrink-0 p-1.5">
         </a>
         @else
         <div class="w-16 h-16 bg-gray-100 rounded-xl flex-shrink-0"></div>
@@ -28,7 +28,7 @@
             </a>
             <div class="flex items-center gap-1 my-1">
                 @for($i = 1; $i <= 5; $i++)
-                <svg class="w-4 h-4 {{ $i <= $review->rating ? 'text-yellow-400' : 'text-gray-200' }}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                <svg class="w-4 h-4 {{ $i <= $review->rating ? 'text-yellow-400' : 'text-gray-200 dark:text-gray-600' }}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                 @endfor
                 <span class="text-xs text-gray-400 ml-1">{{ $review->created_at->format('M d, Y') }}</span>
                 <span class="ml-2 text-xs px-2 py-0.5 rounded-full {{ $review->is_approved ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' }} font-medium">

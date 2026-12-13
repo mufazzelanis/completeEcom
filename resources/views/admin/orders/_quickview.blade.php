@@ -89,6 +89,22 @@
     .dark .oq-stats div, .dark .oq-act, .dark .oq-thumb, .dark .oq-seg { background: #1f2937; border-color: #374151; color: #e5e7eb; }
     .dark .oq-seg button.is-on { background: #374151; }
     .dark .oq-dot { background: #111827; }
+    .dark .ob-bar button { color: #9ca3af; }
+    .dark .ob-bar button:hover:not(:disabled) { background: #1f2937; }
+    .dark .ob-skel { background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%); background-size: 200% 100%; }
+    .dark .oq-step:not(.is-done)::before, .dark .oq-bar { background: #374151; }
+    .dark .oq-step.is-now .oq-step-l { color: #34d399; }
+    .dark .oq-btn:hover:not(:disabled) { border-color: #6b7280; }
+    .dark .oq-act:hover, .dark .oq-hist:hover { background: #1f2937; }
+    .dark .oq-sum div { color: #9ca3af; }
+    .dark .oq-courier, .dark .oq-sum, .dark .oq-sum .oq-total { border-color: #374151; }
+    .dark .oq-tl { border-left-color: #1f2937; }
+    .dark .oq-tl-dot { border-color: #111827; }
+    .dark .oq-mini { background: rgba(99, 102, 241, .15); color: #a5b4fc; }
+    .dark .oq-mini:hover { background: rgba(99, 102, 241, .25); }
+    .dark .oq-note-c { background: rgba(245, 158, 11, .12); color: #fcd34d; }
+    .dark .oq-collect { background: rgba(249, 115, 22, .12); color: #fdba74; }
+    .dark .oq-seg .is-refunded { color: #d1d5db; }
     .ob-loading { opacity: .5; pointer-events: none; }
     @media (max-width: 767px) {
         .ob-ov { align-items: flex-end; }

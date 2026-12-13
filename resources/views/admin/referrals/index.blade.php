@@ -34,7 +34,7 @@
             <form action="{{ route('admin.referrals.index') }}" method="GET" class="flex items-center gap-2">
                 <input type="text" name="activity_search" value="{{ request('activity_search') }}" placeholder="Search by customer name/email..."
                     class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-56">
-                <button type="submit" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-xl text-xs hover:bg-gray-200 transition">Search</button>
+                <button type="submit" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-xl text-xs hover:bg-gray-200 dark:hover:bg-gray-700 transition">Search</button>
             </form>
         </div>
         <table class="w-full text-sm">
@@ -82,7 +82,7 @@
             <form action="{{ route('admin.referrals.index') }}" method="GET" class="flex items-center gap-2">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name/email/code..."
                     class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-52">
-                <button type="submit" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-xl text-xs hover:bg-gray-200 transition">Search</button>
+                <button type="submit" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-xl text-xs hover:bg-gray-200 dark:hover:bg-gray-700 transition">Search</button>
             </form>
         </div>
         <table class="w-full text-sm">

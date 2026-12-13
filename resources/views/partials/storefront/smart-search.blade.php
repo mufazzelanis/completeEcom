@@ -47,7 +47,7 @@
                 {{-- spinner while fetching / clear button once there's text --}}
                 <span x-show="loading" x-cloak class="w-4 h-4 mr-1 rounded-full border-2 border-orange-200 border-t-orange-500 animate-spin flex-shrink-0" aria-hidden="true"></span>
                 <button type="button" x-show="query && !loading" x-cloak @click="clear()" aria-label="Clear search"
-                        class="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 flex-shrink-0">
+                        class="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 flex-shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
                 @if($isHeader)
@@ -84,7 +84,7 @@
                                         <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         <span class="truncate" x-text="r"></span>
                                     </a>
-                                    <button type="button" @click="forget(r)" class="w-7 h-7 mr-1 flex items-center justify-center rounded-full text-gray-300 hover:text-gray-600 opacity-100 md:opacity-0 group-hover:opacity-100" aria-label="Remove">
+                                    <button type="button" @click="forget(r)" class="w-7 h-7 mr-1 flex items-center justify-center rounded-full text-gray-300 hover:text-gray-600 dark:hover:text-gray-300 opacity-100 md:opacity-0 group-hover:opacity-100" aria-label="Remove">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>
                                 </div>

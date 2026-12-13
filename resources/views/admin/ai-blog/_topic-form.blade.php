@@ -51,7 +51,7 @@
         <div class="relative">
             <input type="search" x-model="q" @input="search()" placeholder="Search products by name or SKU…"
                 class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <div x-show="results.length" x-cloak @click.outside="results = []" class="absolute z-20 mt-1 w-full max-h-72 overflow-y-auto rounded-xl bg-white shadow-lg ring-1 ring-gray-200">
+            <div x-show="results.length" x-cloak @click.outside="results = []" class="absolute z-20 mt-1 w-full max-h-72 overflow-y-auto rounded-xl bg-white shadow-lg ring-1 ring-gray-200 dark:ring-gray-700">
                 <template x-for="p in results" :key="p.id">
                     <button type="button" @click="add(p)" class="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-indigo-50">
                         <img :src="p.image" x-show="p.image" class="w-8 h-8 rounded object-cover" alt="">

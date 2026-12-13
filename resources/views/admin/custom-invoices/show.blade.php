@@ -7,6 +7,7 @@
     @media (min-width: 1200px) { .ci-grid { grid-template-columns: minmax(0, 1fr) 22rem; } }
     .ci-pdf { width: 100%; height: 78vh; min-height: 560px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 10px 40px -12px rgba(15, 23, 42, .25); }
     .ci-in { width: 100%; border: 1px solid #e5e7eb; border-radius: .6rem; padding: .5rem .7rem; font-size: .875rem; background: transparent; }
+    .dark .ci-in { border-color: #374151; }
     .ci-xs { font-size: 11px; }
 </style>
 @php

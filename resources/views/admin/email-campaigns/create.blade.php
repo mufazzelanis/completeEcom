@@ -101,7 +101,7 @@
             <button type="submit" class="w-full bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-medium hover:bg-indigo-700 transition">
                 Save Campaign
             </button>
-            <a href="{{ route('admin.email-campaigns.index') }}" class="block w-full text-center bg-gray-100 text-gray-600 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-200 transition">Cancel</a>
+            <a href="{{ route('admin.email-campaigns.index') }}" class="block w-full text-center bg-gray-100 text-gray-600 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition">Cancel</a>
         </div>
     </div>
 </form>

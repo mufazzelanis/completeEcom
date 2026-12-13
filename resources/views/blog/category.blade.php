@@ -9,7 +9,7 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-3 sm:px-4 py-6 sm:py-10">
     <div class="mb-6">
-        <a href="{{ route('blog.index') }}" class="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1 mb-4">
+        <a href="{{ route('blog.index') }}" class="text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-200 flex items-center gap-1 mb-4">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             All Posts
         </a>

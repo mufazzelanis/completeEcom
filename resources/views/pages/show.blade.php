@@ -24,7 +24,7 @@
 @section('content')
 <div class="max-w-4xl mx-auto px-4 py-12">
     @if($page->image)
-    <img src="{{ Storage::url($page->image) }}" class="w-full h-64 object-cover rounded-2xl mb-8">
+    <img alt="{{ $page->title }}" src="{{ Storage::url($page->image) }}" class="w-full h-64 object-cover rounded-2xl mb-8">
     @endif
     <h1 class="text-3xl font-bold text-gray-900 mb-6">{{ $page->title }}</h1>
     @if($page->excerpt)<p class="text-lg text-gray-600 mb-8 leading-relaxed">{{ $page->excerpt }}</p>@endif

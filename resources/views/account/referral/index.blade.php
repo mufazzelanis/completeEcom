@@ -58,7 +58,7 @@
             <th class="px-5 py-3 text-center">Order</th>
             <th class="px-5 py-3 text-center">Date</th>
         </tr></thead>
-        <tbody class="divide-y divide-gray-50">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
             @foreach($pointTransactions as $tx)
             <tr class="hover:bg-gray-50">
                 <td class="px-5 py-3">

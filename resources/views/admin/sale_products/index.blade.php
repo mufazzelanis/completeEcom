@@ -81,7 +81,7 @@
         </thead>
         <tbody class="divide-y divide-gray-50">
             @forelse($products as $product)
-            <tr class="hover:bg-gray-50/50 transition" x-data="{ editing: false, salePrice: '{{ $product->sale_price ?? '' }}' }">
+            <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition" x-data="{ editing: false, salePrice: '{{ $product->sale_price ?? '' }}' }">
                 <td class="px-4 py-3">
                     <input type="checkbox" class="rounded" :value="{{ $product->id }}"
                         @change="$event.target.checked ? selected.push({{ $product->id }}) : selected.splice(selected.indexOf({{ $product->id }}),1)">

@@ -169,7 +169,7 @@
                 @foreach([['🌅 Morning', '06:00', '11:59'], ['☀️ Afternoon', '12:00', '16:59'], ['🌇 Evening', '17:00', '20:59'], ['🌙 Night', '21:00', '05:59']] as [$name, $tf, $tt])
                     <button type="button" @click="setTime('{{ $tf }}', '{{ $tt }}')"
                         class="rounded-full px-2 py-0.5 text-xs transition"
-                        :class="timeIs('{{ $tf }}', '{{ $tt }}') ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">{{ $name }}</button>
+                        :class="timeIs('{{ $tf }}', '{{ $tt }}') ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:hover:bg-gray-700'">{{ $name }}</button>
                 @endforeach
                 <button type="button" x-show="hasTime()" x-cloak @click="setTime('', '')" class="rounded-full px-2 py-0.5 text-xs text-red-500 hover:bg-red-50">✕ Any time</button>
             </div>
@@ -180,7 +180,7 @@
                 <span x-text="loading ? 'Loading…' : 'Filter'">Filter</span>
             </button>
             <button type="button" @click="$refs.form.reset(); $refs.form.querySelectorAll('[name]').forEach(i => i.value = ''); period = ''; load('{{ route('admin.activity-logs.index') }}', true)"
-                class="bg-gray-100 text-gray-600 px-4 py-2 rounded-xl text-sm hover:bg-gray-200 transition">Clear</button>
+                class="bg-gray-100 text-gray-600 px-4 py-2 rounded-xl text-sm hover:bg-gray-200 dark:hover:bg-gray-700 transition">Clear</button>
         </div>
     </form>
 </div>

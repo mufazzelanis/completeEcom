@@ -184,6 +184,7 @@
         .dark #checkout-form .co-card :is(input[type="text"], input[type="tel"], input[type="email"], input[type="number"], textarea, select):not([readonly]) { background: #0f172a; border-color: #334155; color: #f1f5f9; }
         .dark #checkout-form .co-card :is(input, textarea, select):not([type="radio"]):not([type="checkbox"]):focus { background: #111827; }
         .dark #checkout-form .co-card :is(input[type="text"], input[type="tel"], input[type="email"]):required:valid:not(:placeholder-shown):not(:focus):not(.border-red-400) { background-color: #052e16; border-color: #16a34a; }
+        .dark #checkout-form .co-card :is(input, textarea).border-red-400 { background-color: rgb(220 38 38 / .12) !important; }
         .dark #checkout-form .co-hint { background: rgb(var(--brand-950)); border-color: rgb(var(--brand-800)); color: rgb(var(--brand-300)); }
     </style>
     @endpush

@@ -43,7 +43,7 @@
     <div class="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
         @if(request('search'))<span>Results for "<strong class="text-gray-700 dark:text-gray-300">{{ request('search') }}</strong>"</span>@endif
         @if(request('tag'))<span class="bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 px-2.5 py-1 rounded-full text-xs font-medium">#{{ request('tag') }}</span>@endif
-        <a href="{{ route('blog.index') }}" class="text-gray-400 hover:text-gray-600 hover:underline text-xs">Clear filters</a>
+        <a href="{{ route('blog.index') }}" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:underline text-xs">Clear filters</a>
     </div>
     @endif
 

@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="flex items-center gap-3 mb-6">
-    <a href="{{ route('account.returns.index') }}" class="text-gray-400 hover:text-gray-600">
+    <a href="{{ route('account.returns.index') }}" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
     </a>
     <div>
@@ -23,7 +23,7 @@
                     <div class="flex items-center gap-4">
                         <div class="w-14 h-14 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0 p-1.5">
                             @if($item->product?->image)
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($item->product->image) }}" class="w-full h-full object-contain">
+                                <img alt="{{ $item->product->name }}" src="{{ \Illuminate\Support\Facades\Storage::url($item->product->image) }}" class="w-full h-full object-contain">
                             @endif
                         </div>
                         <div class="flex-1 min-w-0">

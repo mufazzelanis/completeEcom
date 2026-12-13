@@ -38,7 +38,7 @@
             </select>
         </div>
         <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700">Filter</button>
-        <a href="{{ route('admin.notifications.logs') }}" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200">Reset</a>
+        <a href="{{ route('admin.notifications.logs') }}" class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-700">Reset</a>
     </form>
 
     <div class="bg-white rounded-xl shadow-sm border overflow-hidden">

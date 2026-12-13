@@ -28,7 +28,7 @@
                     {{ $live['total'] }} reading now
                 </span>
                 @if($live['posts']->isNotEmpty())
-                    <div class="hidden group-hover:block absolute right-0 top-full mt-1.5 z-20 w-72 bg-white rounded-xl shadow-xl ring-1 ring-gray-100 p-3 space-y-1.5">
+                    <div class="hidden group-hover:block absolute right-0 top-full mt-1.5 z-20 w-72 bg-white rounded-xl shadow-xl ring-1 ring-gray-100 dark:ring-gray-800 p-3 space-y-1.5">
                         @foreach($live['posts'] as $lp)
                             <a href="{{ route('admin.blog.analytics.show', $lp['slug']) }}" class="flex items-center justify-between gap-2 text-xs hover:text-indigo-600">
                                 <span class="truncate text-gray-700">{{ $lp['title'] }}</span><span class="font-bold text-emerald-600">{{ $lp['n'] }}</span>
@@ -79,7 +79,7 @@
                         @php
                             $chg = $row->prev ? round(($row->readers - $row->prev) / $row->prev * 100) : null;
                         @endphp
-                        <tr class="hover:bg-gray-50/60">
+                        <tr class="hover:bg-gray-50/60 dark:hover:bg-gray-800/60">
                             <td class="px-5 py-3 min-w-[16rem]">
                                 <a href="{{ route('admin.blog.analytics.show', [$row->post] + array_filter(['period' => $r['period'] === 'today' ? null : $r['period']])) }}" class="flex items-center gap-3 group">
                                     @if($row->post->image)
@@ -133,7 +133,7 @@
         <div class="bg-white rounded-2xl shadow-sm p-5">
             <h3 class="font-semibold text-gray-800 mb-3">Most-clicked products in posts</h3>
             @forelse($topProducts as $tp)
-                <div class="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
+                <div class="flex items-center gap-3 py-2 border-b border-gray-50 dark:border-gray-800 last:border-0">
                     <span class="w-9 h-9 rounded-lg bg-gray-50 overflow-hidden flex-shrink-0">@if($tp->product->image)<img src="{{ image_thumb($tp->product->image, 96) }}" alt="" class="w-full h-full object-contain">@endif</span>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-medium text-gray-800 truncate">{{ $tp->product->name }}</p>

@@ -56,13 +56,13 @@
                     <div class="grid grid-cols-2 gap-3">
                         <button type="button" @click="setMode('single')"
                             class="text-left rounded-xl border-2 px-4 py-3 transition"
-                            :class="mode === 'single' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:border-gray-300'">
+                            :class="mode === 'single' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:border-gray-300 dark:hover:border-gray-600'">
                             <p class="text-sm font-medium" :class="mode === 'single' ? 'text-indigo-700' : 'text-gray-700'">My own code</p>
                             <p class="text-xs text-gray-400 mt-0.5">Type one exact code, e.g. "BF26"</p>
                         </button>
                         <button type="button" @click="setMode('bulk')"
                             class="text-left rounded-xl border-2 px-4 py-3 transition"
-                            :class="mode === 'bulk' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:border-gray-300'">
+                            :class="mode === 'bulk' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:border-gray-300 dark:hover:border-gray-600'">
                             <p class="text-sm font-medium" :class="mode === 'bulk' ? 'text-indigo-700' : 'text-gray-700'">Bulk generate</p>
                             <p class="text-xs text-gray-400 mt-0.5">Many unique random codes</p>
                         </button>
@@ -127,12 +127,12 @@
             <div class="grid grid-cols-2 gap-3 mb-4">
                 <button type="button" @click="discountType = 'percentage'"
                     class="flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition"
-                    :class="discountType === 'percentage' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-500 hover:border-gray-300'">
+                    :class="discountType === 'percentage' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-500 hover:border-gray-300 dark:hover:border-gray-600'">
                     <span class="text-base font-bold">%</span> Percentage
                 </button>
                 <button type="button" @click="discountType = 'fixed'"
                     class="flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition"
-                    :class="discountType === 'fixed' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-500 hover:border-gray-300'">
+                    :class="discountType === 'fixed' ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-500 hover:border-gray-300 dark:hover:border-gray-600'">
                     <span class="text-base font-bold">৳</span> Fixed Amount
                 </button>
             </div>
@@ -197,7 +197,7 @@
                 <svg x-show="submitting" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                 <span x-text="submitting ? (mode === 'single' ? 'Creating…' : 'Generating…') : (mode === 'single' ? 'Create Code' : 'Generate Codes')"></span>
             </button>
-            <a href="{{ route('admin.promo-codes.index') }}" class="bg-gray-100 text-gray-600 px-6 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-200 transition">Cancel</a>
+            <a href="{{ route('admin.promo-codes.index') }}" class="bg-gray-100 text-gray-600 px-6 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition">Cancel</a>
         </div>
     </form>
 

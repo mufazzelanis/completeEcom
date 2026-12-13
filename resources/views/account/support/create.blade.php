@@ -64,7 +64,7 @@
 
         <div class="flex gap-3 pt-2">
             <button type="submit" class="bg-orange-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-700 transition">Submit Ticket</button>
-            <a href="{{ route('account.support.index') }}" class="bg-gray-100 text-gray-600 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-200 transition">Cancel</a>
+            <a href="{{ route('account.support.index') }}" class="bg-gray-100 text-gray-600 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-200 dark:hover:bg-gray-800 transition">Cancel</a>
         </div>
     </form>
 </div>

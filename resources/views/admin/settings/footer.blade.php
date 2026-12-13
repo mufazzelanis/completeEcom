@@ -135,7 +135,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         @foreach($iconSlots as $key => $label)
             @php $current = setting($key); @endphp
-            <div class="flex items-center gap-3 border rounded-lg px-3 py-2 bg-gray-50/50">
+            <div class="flex items-center gap-3 border rounded-lg px-3 py-2 bg-gray-50/50 dark:bg-gray-800/50">
                 <div class="w-14 h-8 flex items-center justify-center bg-white border rounded overflow-hidden flex-shrink-0">
                     @if($current)
                         <img src="{{ setting_file_url($key) }}" class="max-w-full max-h-full object-contain">

@@ -254,7 +254,7 @@
             @empty
             <tr>
                 <td colspan="8" class="px-5 py-16 text-center">
-                    <svg class="w-12 h-12 text-gray-200 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <svg class="w-12 h-12 text-gray-200 dark:text-gray-700 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     <p class="text-gray-400">No activity matches these filters.</p>
                     @if($activeFilters)<a href="{{ route('admin.activity-logs.index') }}" data-al-link class="inline-block mt-2 text-sm text-indigo-600 hover:underline">Clear all filters</a>@endif
                 </td>
