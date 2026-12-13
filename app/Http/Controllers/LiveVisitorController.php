@@ -10,8 +10,10 @@ use App\Models\LiveVisitor;
 use App\Services\AccessGuard;
 use App\Models\Product;
 use App\Models\VisitorSession;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -96,8 +98,18 @@ class LiveVisitorController extends Controller
         if (AccessGuard::ready()) {
             $visitor->fill(\Illuminate\Support\Arr::only(AccessGuard::identify($request), ['visitor_id', 'device_fp']));
         }
-        $this->trackSession($visitor, $newSession, $pageChanged, $type, $url, $now);
-        $visitor->save();
+        // Two heartbeats from the same new browser can arrive together (page load + first ping):
+        // both see no row and both insert, so one hits the visitor_key unique index. The other
+        // request already recorded this visit, so drop this one (rolling back its visit session
+        // too) — the next heartbeat ~20 s later updates the row as usual.
+        try {
+            DB::transaction(function () use ($visitor, $newSession, $pageChanged, $type, $url, $now) {
+                $this->trackSession($visitor, $newSession, $pageChanged, $type, $url, $now);
+                $visitor->save();
+            });
+        } catch (UniqueConstraintViolationException) {
+            return response()->noContent();
+        }
 
         $this->lookupGeo((string) $request->ip());
 

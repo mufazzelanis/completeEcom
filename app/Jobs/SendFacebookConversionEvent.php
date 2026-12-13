@@ -7,6 +7,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -24,7 +25,8 @@ class SendFacebookConversionEvent implements ShouldQueue
 
     public int $tries = 3;
 
-    public int $timeout = 15;
+    // two HTTP tries (10 s each) + the 1 s pause between them must fit, or the worker kills the job mid-send
+    public int $timeout = 30;
 
     public function __construct(
         private readonly string $graphVersion,
@@ -66,8 +68,27 @@ class SendFacebookConversionEvent implements ShouldQueue
             $payload['test_event_code'] = $this->testEventCode;
         }
 
-        $response = Http::timeout(10)
-            ->post("https://graph.facebook.com/{$this->graphVersion}/{$this->pixelId}/events", $payload);
+        try {
+            // a dropped connection (cURL 35 "connection reset", 28 timeout…) is usually gone a
+            // second later: retry it right here before giving the attempt up
+            $response = Http::connectTimeout(5)->timeout(10)
+                ->retry(2, 1000, fn ($e) => $e instanceof ConnectionException, throw: false)
+                ->post("https://graph.facebook.com/{$this->graphVersion}/{$this->pixelId}/events", $payload);
+        } catch (ConnectionException $e) {
+            // still unreachable: try the whole job again later (backoff) without filling the
+            // error log with a network blip; only the last attempt leaves a warning
+            if ($this->job && $this->attempts() < $this->tries) {
+                $this->release($this->backoff()[$this->attempts() - 1] ?? 60);
+
+                return;
+            }
+            Log::warning('Facebook Conversions API unreachable', [
+                'event_name' => $event['event_name'] ?? null,
+                'error' => $e->getMessage(),
+            ]);
+
+            return;
+        }
 
         // what the event was about — shown (and linked) in Admin → Live & Traffic
         $ids = array_values((array) ($event['custom_data']['content_ids'] ?? []));
