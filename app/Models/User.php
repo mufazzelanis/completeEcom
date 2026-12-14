@@ -31,6 +31,7 @@ class User extends Authenticatable
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
+            'admin_last_active_at' => 'datetime',
         ];
     }
 

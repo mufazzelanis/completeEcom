@@ -51,6 +51,13 @@
                    min="1"
                    class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500">
         </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Admin Auto Logout (hours of inactivity)</label>
+            <input type="number" name="admin_idle_logout_hours" value="{{ setting('admin_idle_logout_hours', '24') }}"
+                   min="0" max="720"
+                   class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500">
+            <p class="text-xs text-gray-400 mt-1">Staff who don't use the admin panel for this many hours are signed out. Every visit resets the timer. 0 = never.</p>
+        </div>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <label class="flex items-center gap-2 cursor-pointer">

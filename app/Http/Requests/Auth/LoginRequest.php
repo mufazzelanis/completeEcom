@@ -73,6 +73,13 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Staff stay signed in for the admin idle window (Settings → Security, default 24 h) even
+        // though the session itself lasts only SESSION_LIFETIME: the remember cookie bridges the
+        // gap, and AdminIdleLogout ends it once the panel hasn't been used for that long.
+        if (\App\Http\Middleware\AdminIdleLogout::hours() > 0 && $user->canAccessAdmin()) {
+            $remember = true;
+        }
+
         // The global toggle is a true kill switch: even an account that already
         // completed 2FA setup skips the challenge while it's off, not just accounts
         // that never set it up — otherwise turning it "off" would silently do nothing

@@ -113,6 +113,15 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(Login::class, RecordLoginActivityListener::class);
         Event::listen(Logout::class, RecordLogoutActivityListener::class);
+        // a real sign-in starts the admin idle window afresh; a remember-cookie sign-in must NOT
+        // (that's exactly what happens after an idle gap, and AdminIdleLogout has to see the gap)
+        Event::listen(Login::class, function (Login $event) {
+            if ($event->user && !\Illuminate\Support\Facades\Auth::guard($event->guard)->viaRemember()
+                && method_exists($event->user, 'canAccessAdmin') && $event->user->canAccessAdmin()) {
+                \App\Http\Middleware\AdminIdleLogout::touch($event->user->getAuthIdentifier());
+                $event->user->admin_last_active_at = now(); // the signed-in instance too, not only the row
+            }
+        });
 
         // Google and Facebook are built into Socialite itself; LinkedIn isn't (LinkedIn
         // retired the old API Socialite's core driver used), so socialiteproviders/linkedin

@@ -396,7 +396,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Admin Routes
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware\AdminIdleLogout::class, 'admin'])->group(function () {
     // dashboard.view existed as a permission since this project's RBAC was first built
     // but was never actually checked anywhere — every account with plain admin-panel
     // access saw full site revenue/order stats regardless of what was granted to its role.
