@@ -50,8 +50,12 @@ class LoginRequest extends FormRequest
         if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
             $user = \App\Models\User::where('email', $identifier)->first();
         } else {
-            $phone = preg_replace('/[^0-9]/', '', normalize_digits($identifier));
-            $user = \App\Models\User::where('phone', $phone)->first();
+            // Same matching as checkout's account lookup: a customer who ordered as 01712… must get
+            // in typing +8801712… (and the other way round), and older accounts may hold 8801… / +8801….
+            $digits = preg_replace('/[^0-9]/', '', normalize_digits($identifier));
+            $local = \App\Support\PhoneValidator::normalize($identifier) ?? $digits;
+            $variants = array_values(array_unique(array_filter([$digits, $local, '88' . $local, '+88' . $local, ltrim($local, '0')])));
+            $user = $digits === '' ? null : \App\Models\User::whereIn('phone', $variants)->orderBy('id')->first();
         }
 
         if (! $user || ! \Illuminate\Support\Facades\Hash::check($password, $user->getAuthPassword())) {
