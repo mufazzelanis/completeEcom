@@ -18,7 +18,9 @@
         header.chx-header { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 0 #eef2f6; }
         .dark header.chx-header { background: #111827; box-shadow: 0 1px 0 #1f2937; }
     }
-    .chm-top { display: flex; align-items: center; gap: .5rem; height: 3.6rem; padding: 0 .75rem; }
+    .chm-top { display: flex; align-items: center; gap: .5rem; height: 3.9rem; padding: 0 .75rem; }
+    @media (min-width: 480px) { .chm-top { height: 4.4rem; padding: 0 1rem; } }
+    .chm-top > a { flex-shrink: 0; }
     @media (min-width: 768px) { .chm-top, .chm-rows { display: none !important; } }
     .chm-top .chx-two small { display: block; }
     .chm-top .chx-area { min-width: 0; }
@@ -26,7 +28,8 @@
     .chm-top .chx-area-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
     .chm-top .chx-two small { font-size: .62rem; }
     .chm-top .chx-two b { font-size: .76rem; overflow: hidden; text-overflow: ellipsis; }
-    .chx-area--m .chx-menu { position: fixed; left: .75rem; right: .75rem; top: 3.5rem; min-width: 0; }
+    .chx-area--m .chx-menu { position: fixed; left: .75rem; right: .75rem; top: 3.8rem; min-width: 0; }
+    @media (min-width: 480px) { .chx-area--m .chx-menu { top: 4.3rem; } }
     .chm-acts { margin-left: auto; display: flex; align-items: center; gap: .3rem; flex-shrink: 0; }
     @media (max-width: 359px) { .chm-theme { display: none; } }
     .chm-btn { width: 2.4rem; height: 2.4rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #334155; }

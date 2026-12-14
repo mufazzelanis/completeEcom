@@ -31,9 +31,19 @@
          widths (320-375px) genuinely didn't have enough space: the row overflowed, and with
          no overflow-x:hidden safety net (added alongside this), that overflow turned into the
          entire page shifting sideways on scroll — not just the header looking cramped. --}}
+    {{-- Phones + tablets (< md): the logo scales with the screen instead of a fixed h-9/130px,
+         which read as tiny on every phone. Width tracks the viewport (40vw) between a floor
+         that still leaves room for the area picker + menu on 320px phones and a ceiling for
+         tablets; height follows the same curve so wide and square logos both grow. --}}
+    @once
+    <style>
+        .mv-logo-m { height: clamp(2.5rem, 10.5vw, 3.4rem); width: auto; max-width: clamp(128px, 40vw, 210px); object-fit: contain; object-position: left center; }
+        @media (min-width: 480px) { .mv-logo-m { max-width: clamp(170px, 36vw, 230px); } }
+    </style>
+    @endonce
     <div class="md:hidden flex items-center gap-2">
         @if($mobileLogo)
-            <img src="{{ $mobileLogo['src'] }}" srcset="{{ $mobileLogo['srcset'] }}" sizes="{{ $mobileLogo['w'] ? (int) ceil(min(130, 36 * $mobileLogo['w'] / max(1, $mobileLogo['h']))) : 130 }}px" alt="" class="h-9 max-w-[130px] object-contain" style="width:auto"
+            <img src="{{ $mobileLogo['src'] }}" srcset="{{ $mobileLogo['srcset'] }}" sizes="(min-width: 480px) 230px, 40vw" alt="" class="mv-logo-m"
                  @if($mobileLogo['w']) width="{{ $mobileLogo['w'] }}" height="{{ $mobileLogo['h'] }}" @endif decoding="async">
         @else
             <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
