@@ -22,12 +22,21 @@
     @media (min-width: 480px) { .chm-top { height: 4.4rem; padding: 0 1rem; } }
     .chm-top > a { flex-shrink: 0; }
     @media (min-width: 768px) { .chm-top, .chm-rows { display: none !important; } }
-    .chm-top .chx-two small { display: block; }
-    .chm-top .chx-area { min-width: 0; }
-    .chm-top .chx-area-btn { padding: .3rem .4rem; gap: .3rem; }
+    /* "Delivery to" pill: it may only take the room left between the logo and the action
+       buttons — it shrinks (name ends in "…") and never spills over the theme toggle. Where
+       even that's too tight it becomes a round location button the same size as the others. */
+    .chm-top .chx-area { flex: 0 1 auto; min-width: 0; }
+    .chm-top .chx-area-btn { max-width: 100%; min-width: 0; height: 2.4rem; padding: 0 .7rem 0 .55rem; gap: .3rem; border-radius: 999px; overflow: hidden;
+        background: rgb(var(--brand-50)); box-shadow: inset 0 0 0 1px rgb(var(--brand-100)); }
+    .dark .chm-top .chx-area-btn { background: rgb(var(--brand-600) / .15); box-shadow: inset 0 0 0 1px rgb(var(--brand-600) / .3); }
     .chm-top .chx-area-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
-    .chm-top .chx-two small { font-size: .62rem; }
-    .chm-top .chx-two b { font-size: .76rem; overflow: hidden; text-overflow: ellipsis; }
+    .chm-top .chx-two { min-width: 0; overflow: hidden; }
+    .chm-top .chx-two small { display: none; }
+    .chm-top .chx-two b { display: block; font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chm-top .chx-two b i { margin-left: .1rem; }
+    @media (max-width: 349px) { .chm-top .chx-two { display: none; } .chm-top .chx-area-btn { width: 2.4rem; padding: 0; justify-content: center; } }
+    @media (max-width: 419px) { .chm-top--focus .chx-two { display: none; } .chm-top--focus .chx-area-btn { width: 2.4rem; padding: 0; justify-content: center; } }
+    @media (max-width: 359px) { .chm-top--focus .chm-theme { display: none; } }
     .chx-area--m .chx-menu { position: fixed; left: .75rem; right: .75rem; top: 3.8rem; min-width: 0; }
     @media (min-width: 480px) { .chx-area--m .chx-menu { top: 4.3rem; } }
     .chm-acts { margin-left: auto; display: flex; align-items: center; gap: .3rem; flex-shrink: 0; }
@@ -57,7 +66,7 @@
     .dark .chm-quick a, .dark .chm-cats a { color: #cbd5e1; }
     .dark .chm-quick a.is-on, .dark .chm-quick a.is-on svg, .dark .chm-cats a.is-on { color: rgb(var(--brand-300)); }
 </style>
-<div class="md:hidden chm-top">
+<div @class(['md:hidden chm-top', 'chm-top--focus' => $chmFocus])>
     @include('partials.storefront.header-logo')
     @include('partials.storefront.header-area', ['compact' => true])
     <div class="chm-acts">

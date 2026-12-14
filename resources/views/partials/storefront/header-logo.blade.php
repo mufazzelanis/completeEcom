@@ -37,7 +37,7 @@
          tablets; height follows the same curve so wide and square logos both grow. --}}
     @once
     <style>
-        .mv-logo-m { height: clamp(2.5rem, 10.5vw, 3.4rem); width: auto; max-width: clamp(128px, 40vw, 210px); object-fit: contain; object-position: left center; }
+        .mv-logo-m { height: clamp(2.5rem, 10.5vw, 3.4rem); width: auto; max-width: clamp(118px, 37vw, 210px); object-fit: contain; object-position: left center; }
         @media (min-width: 480px) { .mv-logo-m { max-width: clamp(170px, 36vw, 230px); } }
     </style>
     @endonce
