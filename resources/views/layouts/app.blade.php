@@ -449,7 +449,6 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
         html:not(.mv-live) .icon-float, html:not(.mv-live) .category-ring::before,
         html:not(.mv-live) .btn-glow::after, html:not(.mv-live) .animate-marquee { animation-play-state: paused; }
         html:not(.mv-live) .btn-glow::after { opacity: 0; }
-        html:not(.mv-live) .hero-kb { transform: none !important; }
 
         /* Shared "acknowledged" micro-interaction for the wishlist heart and quick-add-
            to-cart button — a quick overshoot pop on activation rather than a flat color

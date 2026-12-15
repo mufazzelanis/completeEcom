@@ -185,8 +185,8 @@
                      x-show hasn't hidden them yet, so they sat visible in the viewport and their
                      lazy images downloaded immediately, competing with the LCP slide. --}}
                 <div x-show="current === {{ $i }}" @if($i > 0) style="display: none" @endif
-                     x-transition:enter="transition ease-[cubic-bezier(.16,1,.3,1)] duration-700" x-transition:enter-start="opacity-0 scale-105" x-transition:enter-end="opacity-100 scale-100"
-                     x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-105"
+                     x-transition:enter="transition ease-[cubic-bezier(.16,1,.3,1)] duration-700" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                     x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
                      class="absolute inset-0 overflow-hidden">
                     @if($banner->image)
                         @php
@@ -210,17 +210,17 @@
                             {{-- Every slide is in the DOM at once (x-show just toggles visibility,
                                  not presence) — without hints, the browser fetches all of them
                                  immediately and the actual LCP image (slide 0, the only one visible
-                                 on load) competes for bandwidth with slides nobody's looking at yet.
-                                 The slow scale (Ken Burns) only plays while a slide is the active
-                                 one, restarting fresh each time it comes back around. --}}
+                                 on load) competes for bandwidth with slides nobody's looking at yet. --}}
                             <img src="{{ Storage::url($banner->image) }}"
                                 srcset="{{ image_thumb($banner->image, 800) }} 800w, {{ image_thumb($banner->image, 1200) }} 1200w, {{ Storage::url($banner->image) }} 1920w"
                                 sizes="(max-width: 1200px) 100vw, 1200px" width="1920" height="600"
                                 {{-- With text overlaid, the title is already read out — repeating it as alt
                                      makes screen readers say it twice (PageSpeed "redundant alt"). --}}
                                 alt="{{ $hasOverlayText ? '' : ($banner->title ?: $banner->subtitle ?: setting('site_name', 'Banner')) }}"
-                                class="hero-kb w-full h-full object-cover object-center transition-transform duration-[6000ms] ease-linear"
-                                :class="current === {{ $i }} ? 'scale-110' : 'scale-100'"
+                                {{-- No zoom (the old Ken Burns scale-110): banners are designed edge to edge at
+                                     1920×600, and a 10% zoom sliced ~5% off every side — text/logos near the
+                                     edge got cut. The image is shown exactly as uploaded. --}}
+                                class="w-full h-full object-cover object-center"
                                 @if($i === 0) fetchpriority="high" @else loading="lazy" @endif>
                             @if($hasOverlayText)
                             <div class="absolute inset-0 bg-gradient-to-r from-black/65 via-black/25 to-transparent"></div>
