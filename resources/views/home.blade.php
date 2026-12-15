@@ -134,36 +134,71 @@
          page's own overflow so it never creates a horizontal scrollbar. --}}
     <div class="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 w-[90%] h-[80%] bg-gradient-to-r from-orange-300/30 via-pink-300/20 to-orange-300/30 blur-3xl rounded-full"></div>
 
+    {{-- Slide carousel: the next banner slides in from the right while the current one leaves to the
+         left (prev/swipe-right runs it the other way). Each slide is absolutely stacked and placed with a
+         transform: the active one at 0, the one leaving at -100%, the rest parked off-screen on the side
+         the next one will come in from. go() parks them (no transition) a frame before it starts the
+         move, so a slide always enters from the correct side, whichever way the visitor goes.
+         Autoplay is driven by the progress bar on the active dot: its 5.5s CSS fill ends → next slide.
+         It starts on the first scroll/tap/key (nothing moves on a page nobody has touched — WCAG 2.2.2,
+         and PageSpeed's Speed Index), pauses while hovered or scrolled out of view, and is off for
+         reduced-motion visitors (they still get instant arrow/dot/swipe changes). --}}
     <div class="relative" x-data="{
         current: 0,
-        rotated: false, // true after the first auto-advance — see the slide text animation below
+        prev: -1,
+        dir: 1,
+        ready: false,    // false until first interaction: slides after the first stay display:none, so
+                         // their lazy images don't compete with the LCP image on load
+        playing: false,
+        paused: false,
+        away: false,
+        rotated: false,  // true after the first change — slide text animates in from then on
         total: {{ max($banners->count(), 1) }},
+        reduce: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         touchX: null,
+        touchY: null,
         init() {
             @if($banners->count() > 1)
-            // Auto-advance starts on the visitor's first scroll/tap/keypress, not on page load:
-            // nothing moves until someone is actually engaging with the page (WCAG 2.2.2 motion),
-            // and a slide caught mid-crossfade by an automated audit no longer reads as
-            // low-contrast text. Visitors who ask their OS for reduced motion get no autoplay.
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const evs = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
             const start = () => {
                 evs.forEach(ev => window.removeEventListener(ev, start));
-                // not while the banner is scrolled out of sight — a crossfade nobody sees still costs a repaint
-                this.timer = setInterval(() => { if (window.scrollY > innerHeight) return; this.rotated = true; this.current = (this.current + 1) % this.total }, 5000);
+                this.ready = true;
+                if (!this.reduce) this.playing = true;
             };
             evs.forEach(ev => window.addEventListener(ev, start, { passive: true, once: true }));
+            this.io = new IntersectionObserver(([e]) => { this.away = !e.isIntersecting; });
+            this.io.observe(this.$el);
             @endif
         },
-        destroy() { clearInterval(this.timer); },   // Turbo page change — stop the autoplay
-        onTouchStart(e) { this.touchX = e.changedTouches[0].clientX; },
+        destroy() { this.io && this.io.disconnect(); },   // Turbo page change
+        go(n, d) {
+            n = (n + this.total) % this.total;
+            if (n === this.current) return;
+            this.ready = true;
+            this.rotated = true;
+            this.dir = d || (n > this.current ? 1 : -1);
+            this.prev = -1;   // park everything on the incoming side first…
+            requestAnimationFrame(() => requestAnimationFrame(() => {   // …then move, once that is painted
+                this.prev = this.current;
+                this.current = n;
+            }));
+        },
+        next() { this.go(this.current + 1, 1); },
+        back() { this.go(this.current - 1, -1); },
+        slide(i) {
+            if (!this.ready) return i === 0 ? '' : 'display:none';
+            const t = this.reduce ? 'transition:none' : 'transition:transform .8s cubic-bezier(.65,0,.25,1)';
+            if (i === this.current) return 'transform:translate3d(0,0,0);z-index:2;' + t;
+            if (i === this.prev) return 'transform:translate3d(' + (-this.dir * 100) + '%,0,0);z-index:1;' + t;
+            return 'transform:translate3d(' + (this.dir * 100) + '%,0,0);z-index:0;transition:none';
+        },
+        onTouchStart(e) { this.touchX = e.changedTouches[0].clientX; this.touchY = e.changedTouches[0].clientY; },
         onTouchEnd(e) {
             if (this.touchX === null) return;
-            const dx = e.changedTouches[0].clientX - this.touchX;
+            const dx = e.changedTouches[0].clientX - this.touchX, dy = e.changedTouches[0].clientY - this.touchY;
             this.touchX = null;
-            if (Math.abs(dx) < 40) return;  // a tap/scroll, not a swipe
-            this.rotated = true;
-            this.current = dx < 0 ? (this.current + 1) % this.total : (this.current - 1 + this.total) % this.total;
+            if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;  // a tap or a vertical scroll, not a swipe
+            dx < 0 ? this.next() : this.back();
         }
     }" @touchstart.passive="onTouchStart($event)" @touchend.passive="onTouchEnd($event)">
         {{-- One fixed 16:5 ratio at EVERY breakpoint, no exceptions — matches the 1920×600
@@ -178,16 +213,15 @@
              cropped on mobile even after the server-side crop fix. Dropped entirely; the
              overlay's own spacing (tightened below) now carries the narrow-screen case
              instead of a competing height rule. --}}
-        <div class="relative rounded-2xl overflow-hidden bg-gray-200 aspect-[16/5] shadow-lg sm:shadow-xl shadow-orange-900/5">
+        <div class="group/hero relative rounded-2xl overflow-hidden bg-gray-200 aspect-[16/5] shadow-lg sm:shadow-xl shadow-orange-900/5 [isolation:isolate]"
+             @mouseenter="paused = true" @mouseleave="paused = false" @focusin="paused = true" @focusout="paused = false">
             @if($banners->count() > 0)
                 @foreach($banners as $i => $banner)
-                {{-- Slides after the first start hidden in the HTML itself: until Alpine boots,
-                     x-show hasn't hidden them yet, so they sat visible in the viewport and their
-                     lazy images downloaded immediately, competing with the LCP slide. --}}
-                <div x-show="current === {{ $i }}" @if($i > 0) style="display: none" @endif
-                     x-transition:enter="transition ease-[cubic-bezier(.16,1,.3,1)] duration-700" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-                     x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-                     class="absolute inset-0 overflow-hidden">
+                {{-- Slides after the first start hidden in the HTML itself (and stay so until the first
+                     interaction, see `ready`), so their lazy images don't compete with the LCP slide. --}}
+                <div @if($i > 0) style="display: none" @endif :style="slide({{ $i }})"
+                     :aria-hidden="current !== {{ $i }}" :inert="current !== {{ $i }}"
+                     class="absolute inset-0 overflow-hidden will-change-transform [backface-visibility:hidden]">
                     @if($banner->image)
                         @php
                             // Title is optional — an image that already carries its own headline
@@ -229,7 +263,7 @@
                                 {{-- No fade-in on first paint: the first slide is the LCP area, and text caught mid-fade
                                      (semi-transparent) fails PageSpeed's contrast check on a slow run. Slides
                                      shown by the rotation still animate in. --}}
-                                <div class="max-w-lg" :class="rotated && 'animate-fade-in-up'">
+                                <div class="max-w-lg" :class="rotated && current === {{ $i }} && 'animate-fade-in-up'">
                                     {{-- Margins trimmed (mb-3→mb-1.5, mb-2→mb-1) now that the box
                                          can be as short as ~90px on the narrowest phones (no more
                                          min-h floor forcing extra height) — the content itself needs
@@ -282,11 +316,11 @@
                  were overlapping (reported: "Shop Now" reading as "op Now", its "Sh" covered
                  by the arrow). Desktop has no touch gestures, so it keeps the clickable arrows. --}}
             @if($banners->count() > 1)
-            <button @click="current = (current - 1 + total) % total" class="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/10 hover:bg-white/25 text-white rounded-full items-center justify-center transition backdrop-blur-md ring-1 ring-white/30" aria-label="Previous">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <button type="button" @click="back()" class="hidden md:flex absolute z-10 left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full items-center justify-center bg-white/85 text-gray-800 shadow-lg shadow-black/10 ring-1 ring-black/5 backdrop-blur-md opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-white hover:scale-110 active:scale-95 transition duration-300" aria-label="Previous slide">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
             </button>
-            <button @click="current = (current + 1) % total" class="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/10 hover:bg-white/25 text-white rounded-full items-center justify-center transition backdrop-blur-md ring-1 ring-white/30" aria-label="Next">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <button type="button" @click="next()" class="hidden md:flex absolute z-10 right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full items-center justify-center bg-white/85 text-gray-800 shadow-lg shadow-black/10 ring-1 ring-black/5 backdrop-blur-md opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-white hover:scale-110 active:scale-95 transition duration-300" aria-label="Next slide">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
             </button>
             @endif
         </div>
@@ -300,9 +334,18 @@
             @foreach($banners as $i => $banner)
             {{-- The dot stays small; the button around it is a 24px-tall tap target, with the
                  padding keeping 24px between dot centers (PageSpeed "touch targets too small"). --}}
-            <button @click="rotated = true; current = {{ $i }}" class="h-6 flex items-center" style="padding: 0 9px" aria-label="Go to slide {{ $i + 1 }}">
-                <span class="block h-1.5 rounded-full transition-all duration-300"
-                      :class="current === {{ $i }} ? 'bg-gray-800 dark:bg-gray-200 w-6' : 'bg-gray-300 dark:bg-gray-600 w-1.5 hover:bg-gray-400 dark:hover:bg-gray-500'"></span>
+            <button type="button" @click="go({{ $i }})" class="group/dot h-6 flex items-center" style="padding: 0 9px" aria-label="Go to slide {{ $i + 1 }}" :aria-current="current === {{ $i }}">
+                <span class="relative block h-1.5 rounded-full overflow-hidden transition-all duration-500 ease-out"
+                      :class="current === {{ $i }} ? 'w-8 bg-gray-300 dark:bg-gray-600' : 'w-1.5 bg-gray-300 dark:bg-gray-600 group-hover/dot:bg-gray-400 dark:group-hover/dot:bg-gray-500'">
+                    {{-- Active dot = autoplay timer: the fill running out is what advances the slide.
+                         Recreated on each change (x-if), so it always starts from empty. --}}
+                    <template x-if="current === {{ $i }}">
+                        <span class="absolute inset-y-0 left-0 rounded-full bg-gray-800 dark:bg-gray-200"
+                              :class="playing ? 'hero-prog' : 'w-full'"
+                              :style="(paused || away) && 'animation-play-state:paused'"
+                              @animationend="next()"></span>
+                    </template>
+                </span>
             </button>
             @endforeach
         </div>

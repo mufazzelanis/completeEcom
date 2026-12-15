@@ -450,6 +450,10 @@ $pageTwitterImage = $meta('twitter_image', $pageOgImage);
         html:not(.mv-live) .btn-glow::after, html:not(.mv-live) .animate-marquee { animation-play-state: paused; }
         html:not(.mv-live) .btn-glow::after { opacity: 0; }
 
+        /* Home hero: the active dot's fill is the autoplay timer (its animationend advances the slide). */
+        .hero-prog { width: 0; animation: heroProg 5.5s linear forwards; }
+        @keyframes heroProg { to { width: 100%; } }
+
         /* Shared "acknowledged" micro-interaction for the wishlist heart and quick-add-
            to-cart button — a quick overshoot pop on activation rather than a flat color
            swap, so the click feels registered. */
