@@ -17,7 +17,7 @@
     $hkList = in_array($hkStyle, ['cards', 'bento'], true) && $categories->count() > 4 ? $categories->take($categories->count() - 1) : $categories;
     $hkItems = fn ($n) => number_format($n) . ' ' . ($n === 1 ? 'item' : 'items');
 @endphp
-<section class="hk hk--{{ $hkStyle }} mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="hk-title" @if($hkAnim) data-hk-anim @endif>
+<section class="hk hk--{{ $hkStyle }} mx-3 home-card mt-3 md:mt-4" aria-labelledby="hk-title" @if($hkAnim) data-hk-anim @endif>
     <div class="max-w-[1200px] mx-auto px-4 py-5">
         <div class="flex items-end justify-between gap-3 mb-3.5">
             <div class="min-w-0">
@@ -124,7 +124,6 @@
 @push('head-styles')
 <style data-turbo-track="dynamic">
     .hk { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
-    @media (min-width: 768px) { .hk { border-radius: 0; box-shadow: none; } }
     .dark .hk { background: #111827; }
     .hk-bn { font-size: .8rem; color: #6b7280; margin-top: .15rem; }
     .dark .hk-bn { color: #9ca3af; }

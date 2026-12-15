@@ -8,7 +8,7 @@
         ['🔒', 'Sealed & in date', 'সিল করা প্যাকেট, মেয়াদ দেখে পাঠানো', 'Every order leaves sealed, with the expiry date checked — open it and see for yourself.'],
     ];
 @endphp
-<section style="contain-intrinsic-size:auto 380px" class="cv-auto vo-wrap mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="vo-title">
+<section style="contain-intrinsic-size:auto 380px" class="cv-auto vo-wrap mx-3 home-card mt-3 md:mt-4" aria-labelledby="vo-title">
     <div class="max-w-[1200px] mx-auto px-4 py-6 md:py-8">
         <div class="vo-head">
             <span class="vo-seal" aria-hidden="true">
@@ -35,7 +35,6 @@
 @push('head-styles')
 <style data-turbo-track="dynamic">
     .vo-wrap { border-radius: 1rem; background: linear-gradient(135deg, rgb(var(--brand-50)), #fff 55%, rgb(var(--secondary-50, 255 241 242))); box-shadow: inset 0 0 0 1px rgb(var(--brand-100)); }
-    @media (min-width: 768px) { .vo-wrap { border-radius: 0; } }
     .dark .vo-wrap { background: linear-gradient(135deg, rgb(var(--brand-950)), #111827 60%); box-shadow: inset 0 0 0 1px rgb(var(--brand-900)); }
     .vo-head { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; }
     .vo-seal { width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #fff;

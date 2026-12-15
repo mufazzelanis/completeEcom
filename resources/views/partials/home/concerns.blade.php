@@ -15,7 +15,7 @@
         ['🩸', 'Diabetes Care', 'ডায়াবেটিস কেয়ার', route('shop.index', ['search' => 'diabetes']), '#f43f5e'],
     ];
 @endphp
-<section style="contain-intrinsic-size:auto 340px" class="cv-auto hc-wrap mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="hc-title">
+<section style="contain-intrinsic-size:auto 340px" class="cv-auto hc-wrap mx-3 home-card mt-3 md:mt-4" aria-labelledby="hc-title">
     <div class="max-w-[1200px] mx-auto px-4 py-5">
         <div class="flex items-end justify-between gap-3 mb-3">
             <div>
@@ -36,7 +36,6 @@
 @push('head-styles')
 <style data-turbo-track="dynamic">
     .hc-wrap { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
-    @media (min-width: 768px) { .hc-wrap { border-radius: 0; box-shadow: none; } }
     .dark .hc-wrap { background: #111827; }
     .hc-bn { font-size: .8rem; color: #6b7280; margin-top: .15rem; }
     .hc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }

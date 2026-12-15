@@ -2,7 +2,7 @@
      compact row of links instead of a full shelf each: the home page stays short, every
      category is still one tap away. --}}
 @if($moreSections->isNotEmpty())
-<section style="contain-intrinsic-size:auto 420px" class="cv-auto xm-wrap mx-3 md:mx-0 mt-3 md:mt-4" aria-labelledby="xm-title">
+<section style="contain-intrinsic-size:auto 420px" class="cv-auto xm-wrap mx-3 home-card mt-3 md:mt-4" aria-labelledby="xm-title">
     <div class="max-w-[1200px] mx-auto px-4 py-5">
         <h2 id="xm-title" class="text-base md:text-xl font-extrabold text-gray-900 dark:text-gray-100">Explore more</h2>
         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-3">আরও ক্যাটাগরি দেখুন</p>
@@ -20,7 +20,6 @@
 @push('head-styles')
 <style data-turbo-track="dynamic">
     .xm-wrap { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
-    @media (min-width: 768px) { .xm-wrap { border-radius: 0; box-shadow: none; } }
     .dark .xm-wrap { background: #111827; }
     .xm-list { display: flex; flex-wrap: wrap; gap: .5rem; }
     .xm-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem .6rem .55rem .9rem; border-radius: 999px; font-size: .85rem; font-weight: 700; text-decoration: none;

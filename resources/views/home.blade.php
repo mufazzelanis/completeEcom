@@ -104,6 +104,20 @@
 </script>
 @endpush
 
+@push('head-styles')
+<style data-turbo-track="dynamic">
+    /* Desktop: every home section is a card exactly as wide as the hero banner (1200px container minus
+       its 16px gutters = 1168px), on the plain page background — no more full-width white/grey/orange
+       bands whose edges showed as stripes in the empty margins of a wide screen. Phones already had
+       this (mx-3 + rounded-2xl); the same look now continues on desktop. */
+    @media (min-width: 768px) {
+        .home-card { margin-left: max(1rem, calc((100% - 1168px) / 2)); margin-right: max(1rem, calc((100% - 1168px) / 2));
+                     border-radius: 1rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 0 0 1px rgba(15, 23, 42, .04); }
+        .dark .home-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, .05); }
+    }
+</style>
+@endpush
+
 @section('content')
 {{-- The page's single H1 — visually the hero banner carries the message, so this stays
      screen-reader/crawler-only rather than adding a heading bar above the carousel. --}}
@@ -398,7 +412,7 @@
      gray page background instead of a flat, edge-to-edge white band butting up against a
      hard gray gap (what made the feed look "unfinished" rather than app-like); desktop's
      look is untouched (mx-0/rounded-none/shadow-none resets it back to full-bleed there). --}}
-<div class="mx-3 md:mx-0 mt-3 md:mt-4 bg-white dark:bg-gray-900 rounded-2xl md:rounded-none shadow-sm md:shadow-none">
+<div class="mx-3 home-card mt-3 md:mt-4 bg-white dark:bg-gray-900 rounded-2xl shadow-sm">
     <div class="max-w-[1200px] mx-auto px-4 py-3">
         @php
             $highlightGradients = ['from-orange-400 to-red-500', 'from-emerald-400 to-teal-500', 'from-orange-400 to-blue-500', 'from-pink-400 to-fuchsia-500'];
@@ -561,8 +575,10 @@
 
 {{-- ═══════════ RECENTLY VIEWED (returning visitors only — 2+ products in their history) ═══════════ --}}
 @if($recentlyViewed->count() >= 2)
-<div class="max-w-[1200px] mx-auto px-4 mt-6">
+<div class="mx-3 home-card mt-3 md:mt-4 bg-white dark:bg-gray-900 rounded-2xl shadow-sm">
+<div class="max-w-[1200px] mx-auto px-4 py-4 md:py-5">
     @include('partials.recently-viewed', ['items' => $recentlyViewed, 'title' => 'Continue shopping', 'min' => 2])
+</div>
 </div>
 @endif
 
@@ -590,7 +606,7 @@
     {{-- Only the first product_limit cards are rendered; the overflow (up to the section's
          fetched batch) is pulled from home.section-products a batch at a time on "See More",
          instead of shipping every hidden card in the initial HTML. --}}
-    <div class="cv-auto relative overflow-hidden mx-3 md:mx-0 mt-3 md:mt-4 rounded-2xl md:rounded-none shadow-sm md:shadow-none {{ $sec->theme === 'sale' ? 'bg-gradient-to-r from-red-500 to-orange-500' : 'bg-white dark:bg-gray-900' }}"
+    <div class="cv-auto relative overflow-hidden mx-3 home-card mt-3 md:mt-4 rounded-2xl shadow-sm {{ $sec->theme === 'sale' ? 'bg-gradient-to-r from-red-500 to-orange-500' : 'bg-white dark:bg-gray-900' }}"
          data-track-list="{{ $sec->source_type === 'personalized' ? 'Home: Recommended for you' : 'Home: ' . $sec->title }}"
          x-data="{
             expanded: false, loading: false,
@@ -729,7 +745,7 @@ $reviewThemes = [
     ['bg' => 'from-purple-50 to-fuchsia-100', 'ring' => 'ring-purple-200', 'avatar' => 'from-purple-500 to-fuchsia-500', 'quote' => 'text-purple-300', 'star' => 'text-purple-500', 'bar' => 'from-purple-400 to-fuchsia-500'],
 ];
 @endphp
-<div class="cv-auto mx-3 md:mx-0 mt-3 md:mt-4 py-8 bg-gradient-to-r from-orange-50 via-white to-orange-50 overflow-hidden rounded-2xl md:rounded-none shadow-sm md:shadow-none">
+<div class="cv-auto mx-3 home-card mt-3 md:mt-4 py-8 bg-gradient-to-r from-orange-50 via-white to-orange-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 overflow-hidden rounded-2xl shadow-sm">
     <div class="max-w-[1200px] mx-auto px-4 mb-6 text-center reveal">
         <h2 class="text-lg md:text-2xl font-extrabold bg-gradient-to-r from-pink-500 via-orange-500 to-orange-500 bg-clip-text text-transparent inline-block">What Our Customers Say</h2>
         <p class="text-gray-500 dark:text-gray-500 text-xs md:text-sm mt-1">Real reviews from real, happy buyers</p>
@@ -774,7 +790,7 @@ $reviewThemes = [
 
 {{-- ═══════════ BRANDS ═══════════ --}}
 @if($brands->count() > 0)
-<div class="cv-auto mx-3 md:mx-0 mt-3 md:mt-4 bg-white dark:bg-gray-900 rounded-2xl md:rounded-none shadow-sm md:shadow-none">
+<div class="cv-auto mx-3 home-card mt-3 md:mt-4 bg-white dark:bg-gray-900 rounded-2xl shadow-sm">
     <div class="max-w-[1200px] mx-auto px-4 py-6">
         <x-storefront.section-header title="Top Brands" :view-all-url="route('brands.index')" />
         {{-- carousel-container was a plain overflow-x-auto strip with no way to tell it
@@ -855,7 +871,7 @@ $reviewThemes = [
 
 {{-- ═══════════ JUST FOR YOU (personalized feel — overflow from the New Arrivals section) ═══════════ --}}
 @if($justForYou->isNotEmpty())
-<div class="cv-auto mx-3 md:mx-0 mt-3 md:mt-4 bg-white dark:bg-gray-900 rounded-2xl md:rounded-none shadow-sm md:shadow-none">
+<div class="cv-auto mx-3 home-card mt-3 md:mt-4 bg-white dark:bg-gray-900 rounded-2xl shadow-sm">
     <div class="max-w-[1200px] mx-auto px-4 py-6">
         <div class="flex items-center justify-center mb-5">
             <div class="h-px bg-gray-200 flex-1"></div>
