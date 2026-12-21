@@ -4,11 +4,31 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 
 class Setting extends Model
 {
     private const CACHE_KEY = 'app_settings_all';
+
+    /**
+     * Passwords, API keys and tokens: stored encrypted with APP_KEY, in the database and in the
+     * settings cache file alike (storage/framework/cache held them as plain text — readable by
+     * anything that can read the account's files). setting() returns them decrypted, so no
+     * caller changes. A copy of the database or of storage/ is useless without the .env key.
+     * (AI Blog keys are encrypted by AiBlog\Settings already and are not listed here.)
+     */
+    public const SECRET_KEYS = [
+        'mail_password', 'recaptcha_secret_key', 'telegram_bot_token', 'facebook_capi_access_token',
+        'courier_steadfast_api_key', 'courier_steadfast_secret_key', 'courier_bdcourier_api_key',
+        'courier_paperfly_api_key', 'courier_ecourier_api_key',
+        'mailchimp_api_key', 'meta_whatsapp_token', 'twilio_token', 'webhook_secret',
+        'google_client_secret', 'facebook_client_secret', 'linkedin_client_secret',
+        'bkash_app_secret', 'bkash_password', 'nagad_private_key', 'sslcommerz_store_password',
+        'stripe_secret_key', 'stripe_webhook_secret', 'paypal_secret',
+    ];
+
+    private const SEALED = 'enc:';
 
     protected $fillable = ['key', 'value', 'group'];
 
@@ -22,8 +42,16 @@ class Setting extends Model
      */
     protected static ?array $requestCache = null;
 
+    /** Secrets already decrypted during this request. */
+    protected static array $opened = [];
+
     protected static function booted(): void
     {
+        static::saving(function (Setting $setting) {
+            if (static::isSecret((string) $setting->key)) {
+                $setting->attributes['value'] = static::seal($setting->attributes['value'] ?? null);
+            }
+        });
         static::created(fn () => static::bust());
         static::updated(fn () => static::bust());
         static::deleted(fn () => static::bust());
@@ -31,7 +59,63 @@ class Setting extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        return static::allFresh()[$key] ?? $default;
+        $value = static::allFresh()[$key] ?? null;
+        if ($value !== null && static::isSecret($key)) {
+            $value = static::$opened[$key] ??= static::unseal($value);
+        }
+
+        return $value ?? $default;
+    }
+
+    public static function isSecret(string $key): bool
+    {
+        return in_array($key, self::SECRET_KEYS, true);
+    }
+
+    /** Eloquent reads ($setting->value) see the plain secret too. */
+    public function getValueAttribute($value)
+    {
+        return $value !== null && static::isSecret((string) ($this->attributes['key'] ?? '')) ? static::unseal($value) : $value;
+    }
+
+    /** "enc:" + APP_KEY ciphertext; empty values and already-sealed ones stay as they are. */
+    public static function seal(mixed $value): mixed
+    {
+        if ($value === null || $value === '' || static::isSealed((string) $value)) {
+            return $value;
+        }
+
+        return self::SEALED . Crypt::encryptString((string) $value);
+    }
+
+    /** The plain secret; a value saved before encryption is returned as it is; null when APP_KEY changed. */
+    public static function unseal(mixed $value): ?string
+    {
+        $value = (string) $value;
+        if (!str_starts_with($value, self::SEALED)) {
+            return $value;
+        }
+        try {
+            return Crypt::decryptString(substr($value, strlen(self::SEALED)));
+        } catch (\Throwable) {
+            report(new \RuntimeException('A secret setting could not be decrypted — was APP_KEY changed? Save it again in the admin panel.'));
+
+            return null;
+        }
+    }
+
+    private static function isSealed(string $value): bool
+    {
+        if (!str_starts_with($value, self::SEALED)) {
+            return false;
+        }
+        try {
+            Crypt::decryptString(substr($value, strlen(self::SEALED)));
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     public static function set(string $key, mixed $value, string $group = 'general'): void
@@ -49,6 +133,7 @@ class Setting extends Model
     public static function bust(): void
     {
         static::$requestCache = null;
+        static::$opened = [];
         Cache::forget(self::CACHE_KEY);
     }
 
@@ -66,7 +151,7 @@ class Setting extends Model
         if (static::$requestCache === null) {
             static::$requestCache = Cache::rememberForever(
                 self::CACHE_KEY,
-                fn () => static::query()->pluck('value', 'key')->all()
+                fn () => static::query()->toBase()->pluck('value', 'key')->all() // secrets stay sealed in the cache
             );
         }
 
