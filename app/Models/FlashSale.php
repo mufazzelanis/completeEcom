@@ -114,7 +114,9 @@ class FlashSale extends Model
      * Light themes (Inferno's orange, Emerald, a pale custom colour) failed Lighthouse's contrast
      * check without this; already-dark ones come out unchanged.
      *
-     * @return array{from:string, via:string, to:string, accent:string, ink:string}
+     * `glow` is the accent lightened until it reads as small text on a dark-mode card (#111827).
+     *
+     * @return array{from:string, via:string, to:string, accent:string, ink:string, glow:string}
      */
     public function getPaletteAttribute(): array
     {
@@ -131,6 +133,7 @@ class FlashSale extends Model
             'to'     => self::readable($theme['to'], 5.0),
             'accent' => $theme['accent'],
             'ink'    => self::readable($theme['accent'], 4.6),
+            'glow'   => self::glow($theme['accent']),
         ];
     }
 
@@ -139,7 +142,7 @@ class FlashSale extends Model
     {
         $p = $this->palette;
 
-        return "--fs-from:{$p['from']};--fs-via:{$p['via']};--fs-to:{$p['to']};--fs-accent:{$p['accent']};--fs-ink:{$p['ink']};";
+        return "--fs-from:{$p['from']};--fs-via:{$p['via']};--fs-to:{$p['to']};--fs-accent:{$p['accent']};--fs-ink:{$p['ink']};--fs-glow:{$p['glow']};";
     }
 
     /** $hex, deepened in small steps (hue kept) until white on it — or it on white — reaches $ratio. */
@@ -147,6 +150,17 @@ class FlashSale extends Model
     {
         for ($i = 0; $i < 30 && self::contrastWithWhite($hex) < $ratio; $i++) {
             $hex = self::shade($hex, -0.06);
+        }
+
+        return $hex;
+    }
+
+    /** $hex, lightened in small steps until it reaches 4.6:1 on the dark-mode card (#111827). */
+    private static function glow(string $hex): string
+    {
+        // #111827 has luminance ≈ 0.0103, so 4.6:1 needs the text's own luminance ≥ 0.2274
+        for ($i = 0; $i < 30 && (1.05 / self::contrastWithWhite($hex) - 0.05) < 0.2274; $i++) {
+            $hex = self::shade($hex, 0.08);
         }
 
         return $hex;

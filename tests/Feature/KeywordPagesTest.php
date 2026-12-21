@@ -93,7 +93,8 @@ class KeywordPagesTest extends TestCase
 
         SeoCollection::create(['title' => 'Draft', 'slug' => 'draft', 'rule_search' => 'x', 'is_active' => false]);
         $this->get('/collections/draft')->assertNotFound();
-        $this->get('/sitemap.xml')->assertDontSee('/collections/draft', false);
+        $this->get('/sitemap.xml')->assertDontSee('/collections/draft', false)
+            ->assertDontSee('/collections/nothing-yet', false); // noindex pages stay out of the sitemap
     }
 
     public function test_admin_sees_keyword_ideas_and_live_preview(): void

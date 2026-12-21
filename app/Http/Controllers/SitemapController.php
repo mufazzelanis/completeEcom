@@ -87,7 +87,12 @@ class SitemapController extends Controller
         });
 
         // keyword pages (Admin → Keyword Pages)
-        foreach (\App\Models\SeoCollection::active()->get(['slug', 'updated_at']) as $sc) {
+        foreach (\App\Models\SeoCollection::active()->get() as $sc) {
+            // an empty collection page is noindex (collections/show) — listing it here sent Google
+            // "Submitted URL marked noindex" for every one of them
+            if ($sc->products([])->isEmpty()) {
+                continue;
+            }
             $urls[] = ['loc' => route('collections.show', $sc->slug), 'lastmod' => $sc->updated_at->toAtomString(), 'changefreq' => 'weekly', 'priority' => '0.8'];
         }
 

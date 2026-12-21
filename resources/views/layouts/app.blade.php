@@ -165,7 +165,7 @@ $defaultDescription = match (true) {
         ?? "{$siteName} — shop original products online in Bangladesh with the best prices, cash on delivery and fast delivery nationwide.",
 };
 // Google cuts snippets at about 160 characters; an admin's or blog post's longer text ends on a whole word here.
-$pageDescription = \Illuminate\Support\Str::limit($meta('meta_description', $defaultDescription), 160, '…', true);
+$pageDescription = \Illuminate\Support\Str::limit($meta('meta_description', $defaultDescription), 159, '…', true); // 159 + the ellipsis = Google's 160
 $pageKeywords    = $meta('meta_keywords', setting('seo_keywords', ''));
 // paginated lists keep their page number (page 2's canonical is page 2 — Google's own guidance)
 // query() only — request('page') falls back to a {page} route parameter (the Page model on /pages/{page})
@@ -830,7 +830,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
         <span class="ann-track" :class="ticker && 'is-ticker'" x-ref="track">{!! $announcementText !!}</span>
     </div>
     @if($annCode)
-        <button type="button" class="ann-code" x-ref="chip" @click="copy(@js($annCode))" :aria-label="copied ? 'Copied' : 'Copy coupon code {{ $annCode }}'">
+        <button type="button" class="ann-code" x-ref="chip" @click="copy(@js($annCode))">{{-- named by its own visible text ("SAVE02 Tap to copy"): an aria-label that didn't start with it failed Lighthouse --}}
             <span class="ann-code-val" x-text="copied ? '✓ Copied' : @js($annCode)">{{ $annCode }}</span>
             <span class="ann-code-tip" x-text="copied ? 'Auto-filled at checkout' : 'Tap to copy'">Tap to copy</span>
         </button>
