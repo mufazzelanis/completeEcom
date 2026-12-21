@@ -19,6 +19,18 @@ class SiteChecklistFixesTest extends TestCase
         $this->get('/terms-conditions')->assertRedirect('/terms');
         $this->get('/privacy-policy')->assertRedirect('/privacy');
         $this->get('/return-policy')->assertRedirect('/pages/return-policy');
+        // the old WordPress theme's contact pages (still in Google's index)
+        $this->get('/our-contacts')->assertStatus(301)->assertRedirect('/contact');
+        $this->get('/contact-us')->assertStatus(301)->assertRedirect('/contact');
+    }
+
+    public function test_woocommerce_underscore_category_urls_reach_the_category(): void
+    {
+        $category = \App\Models\Category::forceCreate(['name' => "Men's Collection", 'slug' => 'mens-collection', 'is_active' => true]);
+
+        $this->get('/product_category/mens-collection')->assertStatus(301)->assertRedirect(route('shop.category', $category));
+        $this->get('/product_category/gone-forever-xyz')->assertStatus(410);
+        $this->get('/product_tag/gone-forever-xyz')->assertStatus(410);
     }
 
     public function test_escaped_links_in_page_content_are_repaired(): void

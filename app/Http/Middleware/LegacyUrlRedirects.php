@@ -41,9 +41,9 @@ class LegacyUrlRedirects
 
     /** WordPress-only paths with no equivalent here → 410 Gone. */
     private const GONE_PATTERNS = [
-        '#^feed(?:/|$)#', '#^comments/feed#', '#^(?:product-category|product-tag|tag|category|author)/.+/feed$#',
+        '#^feed(?:/|$)#', '#^comments/feed#', '#^(?:product[-_]category|product[-_]tag|tag|category|author)/.+/feed$#',
         '#^wp-json(?:/|$)#', '#^xmlrpc\.php$#', '#^wp-(?:content|includes)/#', '#^my-account(?:/|$)#',
-        '#^product-tag/#', '#^tag/#', '#^author/#', '#^category/#',
+        '#^product[-_]tag/#', '#^tag/#', '#^author/#', '#^category/#',
         '#^\d{4}/\d{2}(?:/|$)#',
     ];
 
@@ -77,7 +77,7 @@ class LegacyUrlRedirects
         if (preg_match('#^(?:shop/)?page/\d+$#', $path)) {
             return redirect()->to(route('shop.index'), 301);
         }
-        if (preg_match('#^product-tag/([^/]+)$#', $path, $t)) {
+        if (preg_match('#^product[-_]tag/([^/]+)$#', $path, $t)) {
             $target = ($c = SlugMatcher::category($t[1])) ? route('shop.category', $c)
                 : (($b = SlugMatcher::brand($t[1])) ? route('shop.brand', $b) : null);
             if ($target) {
@@ -112,9 +112,11 @@ class LegacyUrlRedirects
     /** Matching product/category/brand URL for an old WooCommerce path, or null. Unknown ones are gone. */
     private function counterpart(string $path): ?string
     {
-        if (!preg_match('#^(product|product-category|product-brand|brand)/(.+)$#', $path, $m)) {
+        // WooCommerce themes also use underscores (/product_category/mens-collection — still in Google's index)
+        if (!preg_match('#^(product|product[-_]category|product[-_]brand|brand)/(.+)$#', $path, $m)) {
             return null;
         }
+        $m[1] = str_replace('_', '-', $m[1]);
         $slug = basename($m[2]);
 
         // exact slug first, then the closest live match (SlugMatcher — strict, sizes must agree)

@@ -20,25 +20,25 @@
             <form action="{{ route('contact.send') }}" method="POST" class="space-y-5">
                 @csrf
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Name <span class="text-red-500">*</span></label>
-                    <input type="text" name="name" value="{{ old('name') }}" required
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="contact-name">Name <span class="text-red-500">*</span></label>
+                    <input type="text" id="contact-name" name="name" autocomplete="name" value="{{ old('name') }}" required
                         class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 @error('name') border-red-400 @enderror">
                     @error('name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
-                    <input type="email" name="email" value="{{ old('email') }}" required
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="contact-email">Email <span class="text-red-500">*</span></label>
+                    <input type="email" id="contact-email" name="email" autocomplete="email" value="{{ old('email') }}" required
                         class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 @error('email') border-red-400 @enderror">
                     @error('email')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Subject <span class="text-red-500">*</span></label>
-                    <input type="text" name="subject" value="{{ old('subject') }}" required
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="contact-subject">Subject <span class="text-red-500">*</span></label>
+                    <input type="text" id="contact-subject" name="subject" value="{{ old('subject') }}" required
                         class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Message <span class="text-red-500">*</span></label>
-                    <textarea name="message" rows="5" required
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="contact-message">Message <span class="text-red-500">*</span></label>
+                    <textarea id="contact-message" name="message" rows="5" required
                         class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none @error('message') border-red-400 @enderror">{{ old('message') }}</textarea>
                     @error('message')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>

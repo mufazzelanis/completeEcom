@@ -312,7 +312,7 @@
             <!-- Product Info -->
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-orange-600 text-sm font-medium">
+                    <span class="text-orange-700 dark:text-orange-400 text-sm font-medium">
                         {{ $product->category->name }}
                         @if($product->brand)
                             <span class="text-gray-300 mx-1">•</span>
@@ -603,7 +603,7 @@
                                     data-loader-message="Adding to cart&hellip;"
                                     :class="!selectedCombo ? 'opacity-40 cursor-not-allowed' : ''"
                                     style="border-color: {{ $addToCartColor }}; color: {{ $addToCartText }}; --atc-hover-bg: {{ $addToCartHoverBg }};"
-                                    class="flex-1 bg-white hover:bg-[var(--atc-hover-bg)] border-2 py-3 rounded-xl font-semibold transition flex items-center justify-center space-x-2">
+                                    class="flex-1 bg-[#fff] hover:bg-[var(--atc-hover-bg)] border-2 py-3 rounded-xl font-semibold transition flex items-center justify-center space-x-2">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                                     <span>Add to Cart</span>
                                 </button>
@@ -635,7 +635,7 @@
                                 <button type="submit" formaction="{{ route('cart.add') }}"
                                     data-loader-message="Adding to cart&hellip;"
                                     style="border-color: {{ $addToCartColor }}; color: {{ $addToCartText }}; --atc-hover-bg: {{ $addToCartHoverBg }};"
-                                    class="flex-1 bg-white hover:bg-[var(--atc-hover-bg)] border-2 py-3 rounded-xl font-semibold transition flex items-center justify-center space-x-2">
+                                    class="flex-1 bg-[#fff] hover:bg-[var(--atc-hover-bg)] border-2 py-3 rounded-xl font-semibold transition flex items-center justify-center space-x-2">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                                     <span>Add to Cart</span>
                                 </button>
@@ -685,14 +685,14 @@
         <!-- Description + Reviews Tabs -->
         <div class="border-t border-gray-100 p-4 md:p-8" x-data="{ tab: 'description' }">
             <div class="flex space-x-6 border-b border-gray-200 mb-6">
-                <button @click="tab = 'description'" :class="tab === 'description' ? 'border-b-2 border-orange-600 text-orange-600' : 'text-gray-500'" class="pb-3 font-medium text-sm">
+                <button @click="tab = 'description'" :class="tab === 'description' ? 'border-b-2 border-orange-600 text-orange-600 dark:text-orange-400' : 'text-gray-500'" class="pb-3 font-medium text-sm">
                     Description
                 </button>
-                <button @click="tab = 'reviews'" :class="tab === 'reviews' ? 'border-b-2 border-orange-600 text-orange-600' : 'text-gray-500'" class="pb-3 font-medium text-sm">
+                <button @click="tab = 'reviews'" :class="tab === 'reviews' ? 'border-b-2 border-orange-600 text-orange-600 dark:text-orange-400' : 'text-gray-500'" class="pb-3 font-medium text-sm">
                     Reviews ({{ $product->reviews->count() }})
                 </button>
                 @if($product->faqs->count() > 0)
-                    <button @click="tab = 'faq'" :class="tab === 'faq' ? 'border-b-2 border-orange-600 text-orange-600' : 'text-gray-500'" class="pb-3 font-medium text-sm">
+                    <button @click="tab = 'faq'" :class="tab === 'faq' ? 'border-b-2 border-orange-600 text-orange-600 dark:text-orange-400' : 'text-gray-500'" class="pb-3 font-medium text-sm">
                         FAQs ({{ $product->faqs->count() }})
                     </button>
                 @endif

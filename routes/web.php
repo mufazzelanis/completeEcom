@@ -157,6 +157,9 @@ Route::permanentRedirect('/about-us', '/about');
 Route::permanentRedirect('/terms-conditions', '/terms');
 Route::permanentRedirect('/privacy-policy', '/privacy');
 Route::permanentRedirect('/return-policy', '/pages/return-policy');
+// the old WordPress theme's contact pages (/our-contacts/ is still in Google's index with template text)
+Route::permanentRedirect('/our-contacts', '/contact');
+Route::permanentRedirect('/contact-us', '/contact');
 Route::get('/pages/{page}', [PageController::class, 'show'])->name('pages.show');
 
 // Keyword pages (Admin → Keyword Pages) — see App\Models\SeoCollection

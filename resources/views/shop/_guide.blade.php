@@ -8,7 +8,7 @@
     .lg-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: 1rem; }
     .lg-facts div { background: #f9fafb; border-radius: .9rem; padding: .7rem .85rem; }
     .lg-facts b { display: block; font-size: 1rem; font-weight: 800; color: #111827; }
-    .lg-facts span { font-size: .72rem; color: #6b7280; }
+    .lg-facts span { font-size: .72rem; color: #4b5563; } /* gray-600: gray-500 on #f9fafb failed contrast at this size */
     .lg h3 { margin-top: 1.4rem; margin-bottom: .55rem; font-size: .95rem; font-weight: 800; color: #111827; }
     .lg-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
     .lg-chips a { font-size: .8rem; font-weight: 600; padding: .35rem .75rem; border-radius: 999px; border: 1px solid #e5e7eb; color: #374151; background: #fff; }
@@ -28,6 +28,7 @@
     .dark .lg h2, .dark .lg h3, .dark .lg-facts b, .dark .lg-pop a b, .dark .lg-faq summary { color: #f9fafb; }
     .dark .lg-lead, .dark .lg-faq p, .dark .lg-pop a, .dark .lg-chips a { color: #d1d5db; }
     .dark .lg-facts div { background: #1f2937; }
+    .dark .lg-facts span { color: #9ca3af; }
     .dark .lg-chips a { background: #111827; border-color: #374151; }
     .dark .lg-pop a, .dark .lg-faq details { border-color: #1f2937; }
     @media (max-width: 640px) {
