@@ -86,7 +86,11 @@ class GoogleFeedController extends Controller
             preg_match_all('/\d+/', setting('preorder_days', '7-15'), $days);
             $availableOn = now()->addDays(max(array_map('intval', $days[0]) ?: [15]))->startOfDay()->toIso8601String();
         }
-        $description = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($product->description ?: $product->short_description))))
+        // plain text for Merchant Center: a space where a line/paragraph/list item ended (strip_tags
+        // alone ran them together — "scentsWith soothing") and entities decoded (&nbsp; went out as
+        // the literal text "&amp;nbsp;")
+        $html = preg_replace('#<(?:br|/?p|/?div|/?li|/?ul|/?ol|/?h[1-6]|/?tr|/?td)\b[^>]*>#i', ' $0 ', (string) ($product->description ?: $product->short_description));
+        $description = trim(preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'))))
             ?: $product->name;
 
         $xml->startElement('item');
