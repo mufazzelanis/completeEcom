@@ -56,7 +56,22 @@ if (!window.mvAfterPaint) (function (w, d) {
         var afterLoad = function () { setTimeout(trigger, 3000); };
         if (d.readyState === 'complete') afterLoad(); else w.addEventListener('load', afterLoad);
     }
-    w.mvLoadLater = function (fn) {
+    // wait (ms, optional): when nobody has scrolled/tapped yet, queue fn only that long after load
+    // instead of the usual 3 s — Clarity passes 10 s (its clarity.ms cookie costs PageSpeed's Best
+    // Practices whenever it loads inside the test). Any input still queues it at once.
+    w.mvLoadLater = function (fn, wait) {
+        if (wait && !lastInput) {
+            var done = false, go = function () {
+                if (done) return;
+                done = true;
+                evs.forEach(function (ev) { w.removeEventListener(ev, go, true); });
+                w.mvLoadLater(fn);
+            };
+            evs.forEach(function (ev) { w.addEventListener(ev, go, { passive: true, capture: true }); });
+            var timer = function () { setTimeout(go, wait); };
+            if (d.readyState === 'complete') timer(); else w.addEventListener('load', timer);
+            return;
+        }
         later.push(fn);
         arm();
         if (triggered) start();

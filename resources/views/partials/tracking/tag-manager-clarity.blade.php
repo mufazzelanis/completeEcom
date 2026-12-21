@@ -21,7 +21,7 @@
     w.__mvTagsQueued = true;
     // one at a time with the other trackers, in idle time, never right after a tap
     // (partials/after-paint: mvLoadLater) — Clarity is queued last, being the heaviest
-    var whenReady = function (fn) { w.mvLoadLater(fn); };
+    var whenReady = function (fn, wait) { w.mvLoadLater(fn, wait); }; // wait was dropped here before — Clarity loaded at ~6 s, inside PageSpeed's test
     @if($gtmId)
     whenReady(function () {
         w.dataLayer = w.dataLayer || [];
