@@ -90,7 +90,7 @@ class GoogleFeedController extends Controller
         // alone ran them together — "scentsWith soothing") and entities decoded (&nbsp; went out as
         // the literal text "&amp;nbsp;")
         $html = preg_replace('#<(?:br|/?p|/?div|/?li|/?ul|/?ol|/?h[1-6]|/?tr|/?td)\b[^>]*>#i', ' $0 ', (string) ($product->description ?: $product->short_description));
-        $description = trim(preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'))))
+        $description = trim(preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', html_entity_decode(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES | ENT_HTML5, 'UTF-8') /* twice: some pasted descriptions hold "&amp;nbsp;" */)))
             ?: $product->name;
 
         $xml->startElement('item');
