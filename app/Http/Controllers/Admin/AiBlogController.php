@@ -217,7 +217,8 @@ class AiBlogController extends Controller
         }
 
         foreach (array_keys(Settings::PROVIDERS) as $provider) {
-            $key = trim((string) ($data[$provider . '_key'] ?? ''));
+            // keys never contain spaces or quotes: drop what a copy-paste drags along (line breaks, "…")
+            $key = preg_replace('/[\s"\'`]+/u', '', (string) ($data[$provider . '_key'] ?? ''));
             if ($request->boolean('forget_' . $provider . '_key')) {
                 Settings::saveApiKey($provider, '');
             } elseif ($key !== '') {

@@ -179,6 +179,38 @@ class AiClient
             (string) ($res['modelVersion'] ?? $model)];
     }
 
+    /**
+     * Why Google refused the key, in words that say what to do — or null if it isn't a key problem.
+     * A bare "rejected" hid the real cause: since May 2026 AI Studio keys are "auth keys" (AQ.…),
+     * and they fail for project reasons (API disabled/blocked, not active yet) as often as for typos.
+     */
+    private function geminiKeyProblem(\Illuminate\Http\Client\Response $response, string $msg): ?string
+    {
+        $status = $response->status();
+        $reasons = collect((array) $response->json('error.details'))->pluck('reason')->filter()->implode(', ');
+        $all = $msg . ' ' . $reasons . ' ' . $response->json('error.status');
+        if (!in_array($status, [400, 401, 403], true) || !preg_match('/API.?key|API_KEY|UNAUTHENTICATED|PERMISSION_DENIED|SERVICE_DISABLED|ACCESS_TOKEN|credential/i', $all)) {
+            return null;
+        }
+
+        $hint = match (true) {
+            (bool) preg_match('/SERVICE_DISABLED|has not been used in project|is disabled/i', $all)
+                => 'The Gemini API is switched off for this key\'s Google Cloud project — open console.cloud.google.com → APIs & Services → Library → "Generative Language API" → Enable, wait 2 minutes, then test again.',
+            (bool) preg_match('/API_KEY_SERVICE_BLOCKED|blocked/i', $all)
+                => 'This key is not allowed to use the Gemini API (its restrictions block it). In AI Studio → API keys, create a new key (or set the key\'s restriction to "Gemini API only"), paste it here and test again.',
+            (bool) preg_match('/ACCESS_TOKEN_TYPE_UNSUPPORTED/i', $all)
+                => 'Google did not accept this key type. Create a fresh key in AI Studio → API keys (copy the whole key, it is long), paste it here and test again.',
+            (bool) preg_match('/API key expired/i', $all)
+                => 'The key has expired — create a new one in AI Studio → API keys.',
+            $status === 401
+                => 'Google did not accept the key. A brand-new key can take about a minute to start working — wait a minute and test again. If it still fails, check the whole key was copied (no spaces) or create a new one.',
+            default
+                => 'Google did not accept the key — check the whole key was copied (no spaces), or create a new one in AI Studio → API keys.',
+        };
+
+        return 'The API key was rejected. ' . $hint . ' (Google said: ' . mb_strimwidth($msg, 0, 160, '…') . ($reasons !== '' ? ' — ' . $reasons : '') . ')';
+    }
+
     private function send(string $url, array $headers, array $body): array
     {
         try {
@@ -195,6 +227,9 @@ class AiClient
         if ($response->failed()) {
             $msg = $response->json('error.message') ?? $response->json('error') ?? $response->body();
             $msg = is_string($msg) ? $msg : json_encode($msg);
+            if ($this->provider === 'gemini' && ($why = $this->geminiKeyProblem($response, $msg))) {
+                throw new AiBlogException($why);
+            }
             // Gemini answers a bad key with 400 (not 401), and an unknown model with 404
             if (preg_match('/API key not valid|API_KEY_INVALID|API key expired/i', $msg)) {
                 throw new AiBlogException('The API key was rejected — check it in AI Blog → Settings.');

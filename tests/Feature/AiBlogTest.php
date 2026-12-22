@@ -191,12 +191,46 @@ class AiBlogTest extends TestCase
             $this->assertStringContainsString('cut off', $e->getMessage());
         }
 
+
         // → the same request again with responseFormat
         $data = \App\Services\AiBlog\AiClient::make(light: true)->json('sys', 'hi', $schema, 1024, 'test');
         $this->assertSame('হ্যালো', $data['hello']);
         Http::assertSent(fn ($r) => str_contains($r->url(), 'gemini-3.5-flash-lite') // small jobs use Flash-Lite
             && ($r['generationConfig']['responseFormat']['text']['mimeType'] ?? null) === 'APPLICATION_JSON'
             && !isset($r['generationConfig']['responseJsonSchema']));
+    }
+
+    public function test_a_refused_gemini_key_says_why_and_what_to_do(): void
+    {
+        $schema = ['type' => 'object', 'properties' => ['hello' => ['type' => 'string']], 'required' => ['hello']];
+        $cases = [
+            [403, 'PERMISSION_DENIED', 'Generative Language API has not been used in project 123 before or it is disabled.', 'SERVICE_DISABLED', 'Enable'],
+            [401, 'UNAUTHENTICATED', 'Request had invalid authentication credentials.', 'API_KEY_SERVICE_BLOCKED', 'Gemini API only'],
+            [401, 'UNAUTHENTICATED', 'Request had invalid authentication credentials.', 'ACCESS_TOKEN_TYPE_UNSUPPORTED', 'fresh key'],
+            [401, 'UNAUTHENTICATED', 'Request had invalid authentication credentials.', null, 'wait a minute'],
+        ];
+        $seq = Http::sequence();
+        foreach ($cases as [$code, $status, $message, $reason]) {
+            $error = ['code' => $code, 'status' => $status, 'message' => $message];
+            if ($reason) {
+                $error['details'] = [['@type' => 'type.googleapis.com/google.rpc.ErrorInfo', 'reason' => $reason]];
+            }
+            $seq->push(['error' => $error], $code);
+        }
+        Http::fake(['generativelanguage.googleapis.com/*' => $seq]);
+
+        foreach ($cases as [, , , $reason, $expect]) {
+            try {
+                (new \App\Services\AiBlog\AiClient('gemini', 'gemini-3.8-flash', 'AQ.test'))->json('sys', 'hi', $schema, 1024, 'test');
+                $this->fail('expected an error');
+            } catch (\App\Services\AiBlog\AiBlogException $e) {
+                $this->assertStringContainsString('rejected', $e->getMessage());
+                $this->assertStringContainsString($expect, $e->getMessage());
+                if ($reason) {
+                    $this->assertStringContainsString($reason, $e->getMessage()); // Google's own reason is shown
+                }
+            }
+        }
     }
 
     public function test_gemini_settings_save_and_custom_model(): void
@@ -206,7 +240,7 @@ class AiBlogTest extends TestCase
             'ai_blog_posts_per_day' => '1', 'ai_blog_slots' => '10:00', 'ai_blog_default_lang' => 'bn',
             'ai_blog_bilingual' => '1', 'ai_blog_publish_mode' => 'draft', 'ai_blog_monthly_budget' => '15', 'ai_blog_words' => '1100'];
 
-        $this->post(route('admin.ai-blog.settings.save'), $base + ['ai_blog_gemini_model' => 'gemini-4-carbon', 'gemini_key' => 'AIzaSy-secret-4242'])
+        $this->post(route('admin.ai-blog.settings.save'), $base + ['ai_blog_gemini_model' => 'gemini-4-carbon', 'gemini_key' => " \"AIzaSy-secret-\n4242\" "])
             ->assertSessionHasNoErrors();
         $this->assertSame('gemini', Settings::provider());
         $this->assertSame('gemini-4-carbon', Settings::model());
