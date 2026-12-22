@@ -124,6 +124,7 @@ class EmailCampaignSender
 
         Mail::html($built['html'], function ($m) use ($email, $name, $fromEmail, $fromName, $replyTo, $subject, $built, $campaign) {
             $m->to($email, $name ?: null)->subject($subject)->from($fromEmail, $fromName);
+            $m->getSymfonyMessage()->html(self::embedOwnImages($m, $built['html']));
             if ($replyTo) {
                 $m->replyTo($replyTo);
             }
@@ -134,6 +135,37 @@ class EmailCampaignSender
             $headers->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
             $headers->addTextHeader('X-Campaign-ID', (string) ($campaign->id ?? 'test'));
         });
+    }
+
+    /**
+     * Put the shop's own pictures (logo, WhatsApp icon, product photos) inside the email instead
+     * of linking them. The live host answers anything that isn't a browser with a "One moment,
+     * please…" bot check, so Outlook, Yahoo and Apple Mail got a broken image; embedded, every
+     * mail app shows them with nothing to download. Big files stay linked to keep mail small.
+     */
+    public static function embedOwnImages($message, string $html): string
+    {
+        $base = preg_quote(\App\Services\EmailCampaigns\SiteUrl::base(), '~');
+        $budget = 1_500_000; // bytes of pictures per email, at most
+        $done = [];
+
+        return preg_replace_callback('~(<img\b[^>]*?\bsrc=")(' . $base . '/([^"?#]+))(")~i', function ($m) use ($message, &$budget, &$done) {
+            $url = html_entity_decode($m[2]);
+            if (isset($done[$url])) {
+                return $m[1] . $done[$url] . $m[4];
+            }
+            $rel = rawurldecode($m[3]);
+            $file = str_starts_with($rel, 'storage/') ? storage_path('app/public/' . substr($rel, 8)) : public_path($rel);
+            $real = realpath($file);
+            $roots = array_filter([realpath(storage_path('app/public')), realpath(public_path())]);
+            $inside = $real && collect($roots)->contains(fn ($r) => str_starts_with($real, $r . DIRECTORY_SEPARATOR));
+            if (!$inside || !preg_match('~\.(png|jpe?g|gif|webp)$~i', $real) || ($size = filesize($real)) > 400_000 || $size > $budget) {
+                return $m[0]; // not ours, not a picture, or too big: leave the link
+            }
+            $budget -= $size;
+
+            return $m[1] . ($done[$url] = $message->embed($real)) . $m[4];
+        }, $html) ?? $html;
     }
 
     /** Why an address can't take mail — checked before sending, so it never costs a bounce. */

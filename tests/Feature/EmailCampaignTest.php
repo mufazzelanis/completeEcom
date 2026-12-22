@@ -150,8 +150,15 @@ class EmailCampaignTest extends TestCase
         $this->assertStringContainsString('Hi Rahim!', $html);
         $this->assertStringContainsString('/email/o/', $html);          // open pixel
         $this->assertStringContainsString('/email/c/', $html);          // tracked links
-        $this->assertStringNotContainsString('href="https://wa.me', $html); // â€¦WhatsApp included
+        $this->assertStringNotContainsString('href="https://wa.me', $html); // …WhatsApp included
         $this->assertStringContainsString('Hi Rahim!', $mail->getTextBody());
+        // the WhatsApp icon travels inside the email (the live host bot-checks image downloads)…
+        $this->assertStringNotContainsString('whatsapp-icon.png"', $html);
+        $this->assertMatchesRegularExpression('~<img[^>]+src="cid:[^"]+"[^>]+width="22"~', $html);
+        $this->assertCount(1, $mail->getAttachments());
+        $this->assertTrue($mail->getAttachments()[0]->hasContentId());
+        // …while the open pixel has to stay a link
+        $this->assertMatchesRegularExpression('~src="[^"]*/email/o/[a-zA-Z0-9]{32}\.gif"~', $html);
 
         // retry never re-sends to a domain that can't take mail
         $this->assertSame(0, EmailCampaignSender::retryFailed($campaign));
@@ -181,10 +188,10 @@ class EmailCampaignTest extends TestCase
         $this->get($forged)->assertRedirect(route('home'));
         $this->assertSame(1, EmailCampaignClick::count());
 
-        // opening the link (or a scanner doing so) does not unsubscribeâ€¦
+        // opening the link (or a scanner doing so) does not unsubscribe…
         $this->get(route('email.campaign.unsubscribe', $log->token))->assertOk();
         $this->assertNull($log->fresh()->unsubscribed_at);
-        // â€¦the mail app's one-click POST does â€” with no CSRF token
+        // …the mail app's one-click POST does — with no CSRF token
         $this->post(route('email.campaign.unsubscribe.confirm', $log->token), ['List-Unsubscribe' => 'One-Click'])->assertNoContent();
         $this->assertNotNull($log->fresh()->unsubscribed_at);
         $this->assertTrue(EmailSuppression::where('email', 'rahim@example.com')->where('reason', 'unsubscribed')->exists());
