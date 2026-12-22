@@ -8,7 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Asks Claude or ChatGPT for a JSON answer that matches a schema, and logs what it cost.
+ * Asks Claude, ChatGPT or Gemini for a JSON answer that matches a schema, and logs what it cost.
  *
  * Plain HTTP (Laravel's client) instead of the vendors' PHP SDKs on purpose: deploys here are
  * `git pull` without `composer install`, so a new Composer package would break the live site.
@@ -44,9 +44,11 @@ class AiClient
         $run = ['ai_blog_topic_id' => $topic?->id, 'purpose' => $purpose, 'provider' => $this->provider, 'model' => $this->model];
 
         try {
-            [$text, $in, $out, $model] = $this->provider === 'openai'
-                ? $this->openai($system, $prompt, $schema, $maxTokens)
-                : $this->anthropic($system, $prompt, $schema, $maxTokens, $effort);
+            [$text, $in, $out, $model] = match ($this->provider) {
+                'openai' => $this->openai($system, $prompt, $schema, $maxTokens),
+                'gemini' => $this->gemini($system, $prompt, $schema, $maxTokens),
+                default  => $this->anthropic($system, $prompt, $schema, $maxTokens, $effort),
+            };
 
             [$pIn, $pOut] = Settings::prices($this->provider, $model);
             AiBlogRun::create($run + [
@@ -55,7 +57,8 @@ class AiClient
                 'duration_ms' => (int) ((microtime(true) - $started) * 1000),
             ]);
 
-            $data = json_decode($text, true);
+            // JSON mode answers are bare JSON, but a ```json fence now and then costs nothing to strip
+            $data = json_decode(preg_replace('/^\s*```(?:json)?\s*|\s*```\s*$/i', '', $text), true);
             if (!is_array($data)) {
                 throw new AiBlogException('The AI answer was not valid JSON.');
             }
@@ -121,6 +124,61 @@ class AiClient
             (int) ($res['usage']['completion_tokens'] ?? 0), (string) ($res['model'] ?? $this->model)];
     }
 
+    /**
+     * Gemini generateContent (Google AI Studio key) with a JSON schema for the answer.
+     * generateContent is the API Google still fully supports next to its newer Interactions API.
+     */
+    private function gemini(string $system, string $prompt, array $schema, int $maxTokens): array
+    {
+        $model = preg_replace('#^models/#', '', $this->model); // accept the "models/…" form the docs print
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
+        $body = [
+            'systemInstruction' => ['parts' => [['text' => $system]]],
+            'contents'          => [['role' => 'user', 'parts' => [['text' => $prompt]]]],
+            'generationConfig'  => [
+                'responseMimeType'   => 'application/json',
+                'responseJsonSchema' => $schema,
+                // Gemini's "thinking" is counted inside this limit, so leave it room on top of the
+                // answer itself (billed only for what is actually used); 65,536 is the models' ceiling
+                'maxOutputTokens'    => min(65536, max(8192, $maxTokens * 3)),
+            ],
+        ];
+        $headers = ['x-goog-api-key' => $this->key];
+
+        try {
+            $res = $this->send($url, $headers, $body);
+        } catch (AiBlogException $e) {
+            // a model/API version that doesn't know responseJsonSchema: same request in the REST
+            // form Google's newer docs show (generationConfig.responseFormat)
+            if (!preg_match('/responseJsonSchema|Unknown name|Invalid JSON payload/i', $e->getMessage())) {
+                throw $e;
+            }
+            unset($body['generationConfig']['responseMimeType'], $body['generationConfig']['responseJsonSchema']);
+            $body['generationConfig']['responseFormat'] = ['text' => ['mimeType' => 'APPLICATION_JSON', 'schema' => $schema]];
+            $res = $this->send($url, $headers, $body);
+        }
+
+        if (!empty($res['promptFeedback']['blockReason'])) {
+            throw new AiBlogException('The AI declined to write this topic (' . $res['promptFeedback']['blockReason'] . '). Try rewording it.');
+        }
+        $candidate = $res['candidates'][0] ?? [];
+        $finish = (string) ($candidate['finishReason'] ?? '');
+        if ($finish === 'MAX_TOKENS') {
+            throw new AiBlogException('The article was cut off (too long). Lower "Article length" in Settings.');
+        }
+        if (in_array($finish, ['SAFETY', 'RECITATION', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII', 'LANGUAGE'], true)) {
+            throw new AiBlogException('The AI declined to write this topic (' . $finish . '). Try rewording it.');
+        }
+        // thought summaries (if any) are marked thought: true — only the answer counts
+        $text = collect($candidate['content']['parts'] ?? [])->reject(fn ($p) => !empty($p['thought']))->pluck('text')->implode('');
+        $usage = $res['usageMetadata'] ?? [];
+
+        return [$text, (int) ($usage['promptTokenCount'] ?? 0),
+            // thinking tokens are billed at the output price
+            (int) ($usage['candidatesTokenCount'] ?? 0) + (int) ($usage['thoughtsTokenCount'] ?? 0),
+            (string) ($res['modelVersion'] ?? $model)];
+    }
+
     private function send(string $url, array $headers, array $body): array
     {
         try {
@@ -137,6 +195,16 @@ class AiClient
         if ($response->failed()) {
             $msg = $response->json('error.message') ?? $response->json('error') ?? $response->body();
             $msg = is_string($msg) ? $msg : json_encode($msg);
+            // Gemini answers a bad key with 400 (not 401), and an unknown model with 404
+            if (preg_match('/API key not valid|API_KEY_INVALID|API key expired/i', $msg)) {
+                throw new AiBlogException('The API key was rejected — check it in AI Blog → Settings.');
+            }
+            if ($this->provider === 'gemini' && $response->status() === 404) {
+                throw new AiBlogException('Gemini doesn\'t know the model "' . $this->model . '" — pick another in AI Blog → Settings (Google renames models now and then).');
+            }
+            if ($this->provider === 'gemini' && $response->status() === 429) {
+                throw new AiBlogException('Gemini limit reached (a free key allows only a few requests a minute/day). It will try again later — or turn on billing for the key in Google AI Studio.');
+            }
             throw new AiBlogException(match ($response->status()) {
                 401, 403 => 'The API key was rejected — check it in AI Blog → Settings.',
                 402      => 'The AI account has no credit left — add credit on the provider\'s billing page.',

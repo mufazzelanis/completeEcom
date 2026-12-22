@@ -117,6 +117,118 @@ class AiBlogTest extends TestCase
         $this->assertEqualsWithDelta(0.264, AiBlogRun::monthSpend(), 0.0001);
     }
 
+    /** A fake Gemini generateContent answer (JSON mode = the JSON as the text part). */
+    private function gemini(array $json, string $model = 'gemini-3.8-flash-001'): array
+    {
+        return ['candidates' => [['content' => ['role' => 'model', 'parts' => [
+                ['text' => 'Planning the article…', 'thought' => true],
+                ['text' => json_encode($json, JSON_UNESCAPED_UNICODE)],
+            ]], 'finishReason' => 'STOP']],
+            'usageMetadata' => ['promptTokenCount' => 3000, 'candidatesTokenCount' => 5000, 'thoughtsTokenCount' => 1000, 'totalTokenCount' => 9000],
+            'modelVersion' => $model];
+    }
+
+    private function useGemini(): void
+    {
+        Setting::set('ai_blog_provider', 'gemini');
+        Setting::set('ai_blog_gemini_model', 'gemini-3.8-flash');
+        Settings::saveApiKey('gemini', 'AIzaSy-test-key-7890');
+    }
+
+    public function test_writer_works_with_gemini(): void
+    {
+        $this->useGemini();
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
+            ->push($this->gemini($this->article('bn')))->push($this->gemini($this->article('en', false)))]);
+
+        $post = (new Writer())->write($this->topic());
+
+        $this->assertSame('শীতে শুষ্ক ত্বকের যত্ন: সেরা ময়েশ্চারাইজার', $post->title);
+        $this->assertSame('Winter Dry Skin Care: The Best Moisturizer', $post->alt_title);
+        $this->assertStringContainsString('bp-ids-' . $this->product->id, $post->content);
+        $this->assertStringNotContainsString('Planning the article', $post->content); // thoughts are not the answer
+
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/v1beta/models/gemini-3.8-flash:generateContent')
+            && $r->hasHeader('x-goog-api-key', 'AIzaSy-test-key-7890')
+            && !str_contains($r->url(), 'AIzaSy') // the key never goes in the URL (it would end up in logs)
+            && $r['generationConfig']['responseMimeType'] === 'application/json'
+            && $r['generationConfig']['responseJsonSchema']['required'] !== []
+            && $r['generationConfig']['maxOutputTokens'] === 48000
+            && str_contains($r['contents'][0]['parts'][0]['text'], 'three essential ceramides')
+            && $r['systemInstruction']['parts'][0]['text'] !== '');
+
+        // cost: 3000 in × $1.50 + (5000 answer + 1000 thinking) out × $7.50 per 1M = $0.0495 per call
+        $this->assertEqualsWithDelta(0.099, AiBlogRun::monthSpend(), 0.0001);
+        $this->assertSame('gemini', AiBlogRun::latest('id')->value('provider'));
+    }
+
+    public function test_gemini_errors_read_clearly_and_old_schema_field_falls_back(): void
+    {
+        $this->useGemini();
+        $schema = ['type' => 'object', 'properties' => ['hello' => ['type' => 'string']], 'required' => ['hello'], 'additionalProperties' => false];
+
+        // one sequence for the whole test (a second Http::fake() would not replace the first)
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::sequence()
+            // 1. Gemini answers a bad key with 400 INVALID_ARGUMENT
+            ->push(['error' => ['code' => 400, 'status' => 'INVALID_ARGUMENT', 'message' => 'API key not valid. Please pass a valid API key.']], 400)
+            // 2. a cut-off answer
+            ->push(['candidates' => [['content' => ['parts' => [['text' => '{"hel']]], 'finishReason' => 'MAX_TOKENS']]])
+            // 3. an API version that doesn't know responseJsonSchema, then the retry in the other form
+            ->push(['error' => ['code' => 400, 'status' => 'INVALID_ARGUMENT', 'message' => 'Invalid JSON payload received. Unknown name "responseJsonSchema" at \'generation_config\': Cannot find field.']], 400)
+            ->push($this->gemini(['hello' => 'হ্যালো'], 'gemini-3.5-flash-lite'))]);
+
+        try {
+            \App\Services\AiBlog\AiClient::make(light: true)->json('sys', 'hi', $schema, 1024, 'test');
+            $this->fail('expected an error');
+        } catch (\App\Services\AiBlog\AiBlogException $e) {
+            $this->assertStringContainsString('API key was rejected', $e->getMessage());
+        }
+
+        try {
+            \App\Services\AiBlog\AiClient::make(light: true)->json('sys', 'hi', $schema, 1024, 'test');
+            $this->fail('expected an error');
+        } catch (\App\Services\AiBlog\AiBlogException $e) {
+            $this->assertStringContainsString('cut off', $e->getMessage());
+        }
+
+        // → the same request again with responseFormat
+        $data = \App\Services\AiBlog\AiClient::make(light: true)->json('sys', 'hi', $schema, 1024, 'test');
+        $this->assertSame('হ্যালো', $data['hello']);
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'gemini-3.5-flash-lite') // small jobs use Flash-Lite
+            && ($r['generationConfig']['responseFormat']['text']['mimeType'] ?? null) === 'APPLICATION_JSON'
+            && !isset($r['generationConfig']['responseJsonSchema']));
+    }
+
+    public function test_gemini_settings_save_and_custom_model(): void
+    {
+        $this->actingAs($this->admin);
+        $base = ['ai_blog_enabled' => '0', 'ai_blog_provider' => 'gemini', 'ai_blog_model' => 'claude-opus-5-5',
+            'ai_blog_posts_per_day' => '1', 'ai_blog_slots' => '10:00', 'ai_blog_default_lang' => 'bn',
+            'ai_blog_bilingual' => '1', 'ai_blog_publish_mode' => 'draft', 'ai_blog_monthly_budget' => '15', 'ai_blog_words' => '1100'];
+
+        $this->post(route('admin.ai-blog.settings.save'), $base + ['ai_blog_gemini_model' => 'gemini-4-carbon', 'gemini_key' => 'AIzaSy-secret-4242'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('gemini', Settings::provider());
+        $this->assertSame('gemini-4-carbon', Settings::model());
+        $this->assertSame('gemini-3.5-flash-lite', Settings::lightModel());
+        $this->assertSame('AIzaSy-secret-4242', Settings::apiKey('gemini'));
+        $this->assertStringNotContainsString('AIzaSy-secret', (string) Setting::where('key', 'ai_blog_gemini_key')->value('value')); // encrypted
+        $this->assertSame([4.00, 20.00], Settings::prices('gemini', 'gemini-4-carbon-002'));
+        $this->get(route('admin.ai-blog.settings'))->assertOk()->assertSee('Gemini (Google)')->assertDontSee('AIzaSy-secret-4242');
+
+        // a custom model ID (the "models/" prefix Google's docs print is dropped) wins for every job, with its own prices
+        $this->post(route('admin.ai-blog.settings.save'), $base + ['ai_blog_gemini_model' => 'gemini-3.8-flash',
+            'ai_blog_gemini_custom_model' => 'models/gemini-4-neon', 'ai_blog_gemini_price_in' => '3', 'ai_blog_gemini_price_out' => '15'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('gemini-4-neon', Settings::model());
+        $this->assertSame('gemini-4-neon', Settings::lightModel());
+        $this->assertSame([3.0, 15.0], Settings::prices('gemini', 'gemini-4-neon'));
+        $this->assertSame('AIzaSy-secret-4242', Settings::apiKey('gemini')); // empty key field keeps the saved one
+
+        $this->post(route('admin.ai-blog.settings.save'), $base + ['ai_blog_gemini_custom_model' => 'gemini 4; drop'])
+            ->assertSessionHasErrors('ai_blog_gemini_custom_model');
+    }
+
     public function test_auto_publish_only_when_every_check_passes(): void
     {
         Setting::set('ai_blog_publish_mode', 'auto');

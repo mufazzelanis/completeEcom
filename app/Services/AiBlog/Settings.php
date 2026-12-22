@@ -18,7 +18,22 @@ class Settings
         'claude-haiku-5-5'  => ['Claude Haiku 5.5 — cheapest (topic ideas)', 0.10, 0.50],
     ];
 
-    public const PROVIDERS = ['anthropic' => 'Claude (Anthropic)', 'openai' => 'ChatGPT (OpenAI)'];
+    /**
+     * Gemini models offered in the admin, with Google's paid-tier price per 1M tokens (USD, prompts
+     * up to 200k; output includes thinking): [label, input, output]. From ai.google.dev pricing,
+     * December 2026 — the Flash price is its standard rate from 1 Jan 2027 (half that until then),
+     * so the budget errs on the safe side. Google renames models often: anything not listed can be
+     * typed into "Custom model ID" with its own prices.
+     */
+    public const GEMINI_MODELS = [
+        'gemini-4-carbon'       => ['Gemini 4 Carbon — best writing (paid key only)', 4.00, 20.00],
+        'gemini-3.8-flash'      => ['Gemini 3.8 Flash — good writing, low price', 1.50, 7.50],
+        'gemini-3.5-flash-lite' => ['Gemini 3.5 Flash-Lite — cheapest (topic ideas)', 0.30, 2.50],
+    ];
+
+    public const GEMINI_LIGHT_MODEL = 'gemini-3.5-flash-lite';
+
+    public const PROVIDERS = ['anthropic' => 'Claude (Anthropic)', 'openai' => 'ChatGPT (OpenAI)', 'gemini' => 'Gemini (Google)'];
 
     /** Never more than this many autopilot posts a day, whatever is configured (scaled-content safety). */
     public const HARD_DAILY_CAP = 5;
@@ -41,6 +56,11 @@ class Settings
         if (self::provider() === 'openai') {
             return trim((string) setting('ai_blog_openai_model', '')) ?: 'gpt-5.5';
         }
+        if (self::provider() === 'gemini') {
+            $g = (string) setting('ai_blog_gemini_model', 'gemini-3.8-flash');
+
+            return self::geminiCustomModel() ?? (array_key_exists($g, self::GEMINI_MODELS) ? $g : 'gemini-3.8-flash');
+        }
         $m = (string) setting('ai_blog_model', 'claude-opus-5-5');
 
         return array_key_exists($m, self::ANTHROPIC_MODELS) ? $m : 'claude-opus-5-5';
@@ -49,7 +69,20 @@ class Settings
     /** Cheaper model for small jobs (topic ideas, connection test). */
     public static function lightModel(): string
     {
-        return self::provider() === 'openai' ? self::model() : 'claude-haiku-5-5';
+        return match (self::provider()) {
+            'openai' => self::model(),
+            // a custom model may be the only one the key can reach, so small jobs use it too
+            'gemini' => self::geminiCustomModel() ?? self::GEMINI_LIGHT_MODEL,
+            default  => 'claude-haiku-5-5',
+        };
+    }
+
+    /** The "Custom model ID" typed in the admin (it overrides the Gemini list), or null. */
+    public static function geminiCustomModel(): ?string
+    {
+        $m = trim((string) setting('ai_blog_gemini_custom_model', ''));
+
+        return $m === '' ? null : $m;
     }
 
     public static function apiKey(?string $provider = null): string
@@ -85,6 +118,16 @@ class Settings
             $row = self::ANTHROPIC_MODELS[$model] ?? null;
 
             return $row ? [$row[1], $row[2]] : [4.00, 20.00];
+        }
+        if ($provider === 'gemini') {
+            // the API answers with the model's version name (e.g. "gemini-3.8-flash-001"): match by prefix
+            foreach (self::GEMINI_MODELS as $id => [, $in, $out]) {
+                if ($model === $id || str_starts_with($model, $id . '-')) {
+                    return [$in, $out];
+                }
+            }
+
+            return [(float) setting('ai_blog_gemini_price_in', '2'), (float) setting('ai_blog_gemini_price_out', '12')];
         }
 
         return [(float) setting('ai_blog_openai_price_in', '5'), (float) setting('ai_blog_openai_price_out', '30')];

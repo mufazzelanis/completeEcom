@@ -188,6 +188,10 @@ class AiBlogController extends Controller
             'ai_blog_openai_model'     => 'nullable|string|max:60|regex:/^[A-Za-z0-9._:-]*$/',
             'ai_blog_openai_price_in'  => 'nullable|numeric|min:0|max:500',
             'ai_blog_openai_price_out' => 'nullable|numeric|min:0|max:500',
+            'ai_blog_gemini_model'        => 'nullable|in:' . implode(',', array_keys(Settings::GEMINI_MODELS)),
+            'ai_blog_gemini_custom_model' => 'nullable|string|max:80|regex:/^(models\/)?[A-Za-z0-9._-]*$/',
+            'ai_blog_gemini_price_in'     => 'nullable|numeric|min:0|max:500',
+            'ai_blog_gemini_price_out'    => 'nullable|numeric|min:0|max:500',
             'ai_blog_posts_per_day'    => 'required|integer|min:0|max:' . Settings::HARD_DAILY_CAP,
             'ai_blog_slots'            => ['required', 'string', 'max:100', 'regex:/^\s*([01]?\d|2[0-3]):[0-5]\d(\s*,\s*([01]?\d|2[0-3]):[0-5]\d)*\s*$/'],
             'ai_blog_default_lang'     => 'required|in:bn,en',
@@ -203,9 +207,16 @@ class AiBlogController extends Controller
             'ai_blog_category_id'      => 'nullable|integer|exists:blog_categories,id',
             'anthropic_key'            => 'nullable|string|max:300',
             'openai_key'               => 'nullable|string|max:300',
-        ], ['ai_blog_slots.regex' => 'Posting times must look like 10:00, 15:30, 20:00']);
+            'gemini_key'               => 'nullable|string|max:300',
+        ], [
+            'ai_blog_slots.regex' => 'Posting times must look like 10:00, 15:30, 20:00',
+            'ai_blog_gemini_custom_model.regex' => 'A Gemini model ID looks like gemini-3.8-flash (letters, numbers, dots and dashes only).',
+        ]);
+        if (array_key_exists('ai_blog_gemini_custom_model', $data)) {
+            $data['ai_blog_gemini_custom_model'] = preg_replace('#^models/#', '', trim((string) $data['ai_blog_gemini_custom_model']));
+        }
 
-        foreach (['anthropic', 'openai'] as $provider) {
+        foreach (array_keys(Settings::PROVIDERS) as $provider) {
             $key = trim((string) ($data[$provider . '_key'] ?? ''));
             if ($request->boolean('forget_' . $provider . '_key')) {
                 Settings::saveApiKey($provider, '');
@@ -241,7 +252,7 @@ class AiBlogController extends Controller
             return back()->with('error', 'Connection failed: ' . $e->getMessage());
         }
 
-        return back()->with('success', 'Connected ✓ ' . Settings::PROVIDERS[Settings::provider()] . ' answered: "' . mb_strimwidth((string) ($data['hello'] ?? ''), 0, 80) . '"');
+        return back()->with('success', 'Connected ✓ ' . Settings::PROVIDERS[Settings::provider()] . ' (' . Settings::lightModel() . ') answered: "' . mb_strimwidth((string) ($data['hello'] ?? ''), 0, 80) . '"');
     }
 
     // ── Weak posts ────────────────────────────────────────────────────────────

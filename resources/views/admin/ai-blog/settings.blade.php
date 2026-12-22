@@ -19,7 +19,7 @@
                 <p class="text-xs text-gray-500 mt-0.5">An <strong>API key</strong> is separate from a Claude Pro / ChatGPT Plus subscription: you pay per use from prepaid credit. Set a monthly spend limit on the provider's site too.</p>
             </div>
 
-            <div class="grid sm:grid-cols-2 gap-3">
+            <div class="grid sm:grid-cols-3 gap-3">
                 @foreach(S::PROVIDERS as $key => $label)
                     <label class="flex items-center gap-3 rounded-xl ring-1 p-3 cursor-pointer" :class="provider === '{{ $key }}' ? 'ring-indigo-500 bg-indigo-50/50 dark:bg-indigo-500/10' : 'ring-gray-200 dark:ring-gray-700'">
                         <input type="radio" name="ai_blog_provider" value="{{ $key }}" x-model="provider" class="text-indigo-600">
@@ -71,6 +71,50 @@
                     </div>
                 </div>
                 <p class="text-xs text-gray-400">Copy the model's prices from OpenAI's pricing page — used for the cost dashboard and the monthly limit.</p>
+            </div>
+
+            <div x-show="provider === 'gemini'" x-cloak class="space-y-4">
+                <div class="rounded-xl bg-sky-50 dark:bg-sky-500/10 ring-1 ring-sky-100 dark:ring-sky-500/20 p-3 text-xs text-sky-900 dark:text-sky-100 leading-relaxed">
+                    <strong>Get a key:</strong> open <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener" class="underline font-medium">aistudio.google.com/api-keys</a> →
+                    sign in with Google → <strong>Create API key</strong> → copy it (starts with <code>AIza</code>) and paste it below.
+                    A <strong>free</strong> key works with Flash / Flash-Lite but allows only a few requests a minute and per day, and Google may use free-tier prompts to improve its products.
+                    For daily posts or Gemini 4 Carbon, turn on billing for the key in AI Studio and set a spend limit there.
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gemini API key</label>
+                    <input type="password" name="gemini_key" class="{{ $input }} font-mono" placeholder="{{ S::keyHint('gemini') ? 'Saved: ' . S::keyHint('gemini') . ' — leave empty to keep' : 'AIza…' }}">
+                    <p class="text-xs text-gray-400 mt-1">Stored encrypted; never shown again.
+                        @if(S::keyHint('gemini'))<label class="ml-2 text-red-600"><input type="checkbox" name="forget_gemini_key" value="1" class="rounded"> remove saved key</label>@endif
+                    </p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Writing model</label>
+                    <select name="ai_blog_gemini_model" class="{{ $input }}">
+                        @foreach(S::GEMINI_MODELS as $id => [$label, $in, $out])
+                            <option value="{{ $id }}" @selected(old('ai_blog_gemini_model', setting('ai_blog_gemini_model', 'gemini-3.8-flash')) === $id)>{{ $label }} — ${{ $in }} / ${{ $out }} per 1M tokens</option>
+                        @endforeach
+                    </select>
+                    <p class="text-xs text-gray-400 mt-1">One bilingual post ≈ Carbon $0.35 (৳45) · 3.8 Flash $0.13 (৳16). Topic ideas and the connection test use the cheap Flash-Lite.</p>
+                </div>
+                <details @if(S::geminiCustomModel()) open @endif class="rounded-xl ring-1 ring-gray-200 dark:ring-gray-700 p-3">
+                    <summary class="text-sm font-medium text-gray-700 cursor-pointer">Custom model ID <span class="text-xs font-normal text-gray-400">— optional, for a model not in the list</span></summary>
+                    <div class="grid sm:grid-cols-3 gap-4 mt-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Model ID</label>
+                            <input type="text" name="ai_blog_gemini_custom_model" value="{{ old('ai_blog_gemini_custom_model', setting('ai_blog_gemini_custom_model', '')) }}" class="{{ $input }} font-mono" placeholder="e.g. gemini-4-neon">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Input $ / 1M</label>
+                            <input type="number" step="0.01" min="0" name="ai_blog_gemini_price_in" value="{{ old('ai_blog_gemini_price_in', setting('ai_blog_gemini_price_in', '2')) }}" class="{{ $input }}">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Output $ / 1M</label>
+                            <input type="number" step="0.01" min="0" name="ai_blog_gemini_price_out" value="{{ old('ai_blog_gemini_price_out', setting('ai_blog_gemini_price_out', '12')) }}" class="{{ $input }}">
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">When filled, it replaces the list above for every job (writing and topic ideas). Copy the exact ID and its prices from
+                        <a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener" class="underline">Google's model list</a>. Leave empty to use the list.</p>
+                </details>
             </div>
         </section>
 
