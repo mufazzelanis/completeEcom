@@ -55,7 +55,7 @@ class AuditBugFixesTest extends TestCase
         $this->assertSame('sending', DB::table('email_campaign_logs')->where('id', $id)->value('status'));
 
         $user->forceFill(['email' => null])->save();
-        $this->assertFalse($campaign->resolveRecipients()->contains('id', $user->id));
+        $this->assertFalse($campaign->resolveRecipients()->contains('user_id', $user->id));
     }
 
     public function test_buy_now_keeps_the_flash_deal_per_order_limit(): void

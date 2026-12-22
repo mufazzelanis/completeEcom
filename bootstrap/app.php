@@ -58,6 +58,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Laravel failed to decrypt them and read null, so the Conversions API never sent fbp and
         // rebuilt fbc itself (Meta Diagnostics: "missing user data", "modified fbclid in fbc")
         $middleware->encryptCookies(except: ['blg', '_fbp', '_fbc', \App\Services\AccessGuard::COOKIE]);
+        // campaign emails' unsubscribe: Gmail / Apple Mail / Yahoo send the RFC 8058 one-click POST
+        // themselves, with no session or CSRF token — the 32-character token in the URL is the proof
+        $middleware->validateCsrfTokens(except: ['email/u/*']);
         $middleware->web(prepend: [\App\Http\Middleware\ServerTiming::class, ForceHttps::class, \App\Http\Middleware\RejectArrayQuery::class]);
         // Link: rel=preload headers for the Vite CSS/JS — Cloudflare Early Hints replays them as a
         // 103 response straight from its edge, so the browser starts fetching the (edge-cached)

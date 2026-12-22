@@ -4,93 +4,167 @@ namespace App\Services;
 
 use App\Models\EmailCampaign;
 use App\Models\EmailCampaignLog;
-use App\Models\NotificationPreference;
+use App\Models\EmailSuppression;
+use App\Services\EmailCampaigns\CampaignMessage;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
+/**
+ * Sends a campaign in small batches (the scheduler runs processBatch every minute), so a
+ * thousand-address campaign goes out at the campaign's speed instead of one burst that SMTP
+ * limits and spam filters punish. Every address gets its own row: waiting → sent, or "not
+ * delivered" with the exact reason (bad address, a domain that takes no mail, the mail server's
+ * own error, suppressed…).
+ */
 class EmailCampaignSender
 {
+    /** Make one waiting row per recipient and mark the campaign as sending. */
     public static function startSending(EmailCampaign $campaign): void
     {
         $recipients = $campaign->resolveRecipients();
+        $now = now();
 
-        foreach ($recipients as $user) {
-            EmailCampaignLog::firstOrCreate(
-                ['campaign_id' => $campaign->id, 'user_id' => $user->id],
-                ['email' => $user->email, 'status' => 'pending']
-            );
-        }
+        $recipients->chunk(500, true)->each(function ($chunk) use ($campaign, $now) {
+            $rows = $chunk->map(fn ($r, $email) => [
+                'campaign_id' => $campaign->id, 'user_id' => $r['user_id'], 'email' => $email,
+                'name' => $r['name'] ? Str::limit($r['name'], 250, '') : null, 'token' => Str::random(32),
+                'status' => 'pending', 'sent_at' => null, 'created_at' => $now, 'updated_at' => $now,
+            ])->values()->all();
+            // the (campaign, email) unique key makes a second start harmless: nobody is queued twice
+            EmailCampaignLog::insertOrIgnore($rows);
+        });
 
         $campaign->update([
             'status' => 'sending',
-            'recipient_count' => $recipients->count(),
+            'recipient_count' => $campaign->logs()->count(),
+            'scheduled_at' => $campaign->scheduled_at ?? $now,
         ]);
     }
 
-    public static function processBatch(EmailCampaign $campaign, int $batchSize = 30): void
+    public static function processBatch(EmailCampaign $campaign, ?int $batchSize = null): void
     {
-        // Claimed atomically (pending -> sending) before any email actually goes out,
-        // not just read-and-send — the scheduled command that calls this has
-        // withoutOverlapping(), but claiming here too means even a manual re-run or a
-        // slow batch that spills into the next tick can't re-select and re-send the
-        // same still-"pending" rows to the same customers twice.
-        $ids = $campaign->logs()->where('status', 'pending')->take($batchSize)->pluck('id');
-        if ($ids->isEmpty()) {
-            return;
+        if ($campaign->status !== 'sending') {
+            return; // paused (or finished) since the scheduler picked it up
         }
-        EmailCampaignLog::whereIn('id', $ids)->where('status', 'pending')->update(['status' => 'sending']);
-        $logs = EmailCampaignLog::whereIn('id', $ids)->where('status', 'sending')->with('user')->get();
+        $batchSize ??= max(1, min(200, (int) ($campaign->per_minute ?: 30)));
 
-        $fromEmail = $campaign->from_email ?: config('mail.from.address');
-        $fromName = $campaign->from_name ?: config('mail.from.name');
+        // Claimed atomically (pending -> sending) before any email actually goes out, so a
+        // manual re-run or a slow batch spilling into the next tick never re-sends a row.
+        $ids = $campaign->logs()->where('status', 'pending')->orderBy('id')->take($batchSize)->pluck('id');
+        if ($ids->isNotEmpty()) {
+            EmailCampaignLog::whereIn('id', $ids)->where('status', 'pending')->update(['status' => 'sending']);
+            $logs = EmailCampaignLog::whereIn('id', $ids)->where('status', 'sending')->get();
 
-        $sent = 0;
-        $failed = 0;
+            $message = new CampaignMessage($campaign);
+            $suppressed = EmailSuppression::whereIn('email', $logs->pluck('email'))->pluck('reason', 'email');
+            [$sent, $failed] = [0, 0];
 
-        foreach ($logs as $log) {
-            $user = $log->user;
+            foreach ($logs as $log) {
+                $problem = isset($suppressed[$log->email])
+                    ? 'Skipped — on the do-not-email list (' . (EmailSuppression::REASONS[$suppressed[$log->email]] ?? $suppressed[$log->email]) . ')'
+                    : self::addressProblem($log->email);
+                if ($problem) {
+                    $log->update(['status' => 'failed', 'error' => $problem, 'sent_at' => now()]);
+                    $failed++;
+                    continue;
+                }
 
-            if (! $user) {
-                $log->update(['status' => 'failed', 'error' => 'Recipient account no longer exists', 'sent_at' => now()]);
-                $failed++;
-                continue;
+                try {
+                    self::deliver($campaign, $message, $log->email, $log->name ?? $log->user?->name, $log->token);
+                    $log->update(['status' => 'sent', 'sent_at' => now(), 'error' => null]);
+                    $sent++;
+                } catch (\Throwable $e) {
+                    $log->update(['status' => 'failed', 'error' => self::readableError($e), 'sent_at' => now()]);
+                    $failed++;
+                }
             }
 
-            try {
-                $body = static::renderBody($campaign->content, $user);
-
-                Mail::html($body, function ($message) use ($user, $campaign, $fromEmail, $fromName) {
-                    $message->to($user->email, $user->name)
-                        ->subject($campaign->subject)
-                        ->from($fromEmail, $fromName);
-                });
-
-                $log->update(['status' => 'sent', 'sent_at' => now()]);
-                $sent++;
-            } catch (\Throwable $e) {
-                $log->update(['status' => 'failed', 'error' => \Illuminate\Support\Str::limit($e->getMessage(), 250), 'sent_at' => now()]);
-                $failed++;
-            }
-        }
-
-        if ($sent > 0 || $failed > 0) {
             $campaign->increment('sent_count', $sent);
             $campaign->increment('failed_count', $failed);
         }
 
-        if (! $campaign->logs()->where('status', 'pending')->exists()) {
+        if (!$campaign->logs()->whereIn('status', ['pending', 'sending'])->exists()) {
             $campaign->update(['status' => 'sent', 'sent_at' => $campaign->sent_at ?? now()]);
         }
     }
 
-    private static function renderBody(string $content, $user): string
+    /** Put every "not delivered" row (except suppressed / bad addresses) back in the queue. */
+    public static function retryFailed(EmailCampaign $campaign): int
     {
-        $body = str_replace(['{{ $name }}', '{{ $email }}'], [$user->name, $user->email], $content);
+        $rows = $campaign->logs()->where('status', 'failed')
+            ->where(fn ($q) => $q->whereNull('error')->orWhere(fn ($w) => $w->where('error', 'not like', 'Skipped%')->where('error', 'not like', 'Invalid address%')->where('error', 'not like', 'The domain%')));
+        $count = $rows->update(['status' => 'pending', 'error' => null, 'sent_at' => null]);
+        if ($count > 0) {
+            $campaign->decrement('failed_count', min($count, $campaign->failed_count));
+            $campaign->update(['status' => 'sending', 'sent_at' => null]);
+        }
 
-        $pref = NotificationPreference::forUser($user->id);
-        $unsubscribeUrl = route('email.unsubscribe', $pref->unsubscribe_token);
-        $unsubscribeLink = 'You\'re receiving this because you have an account with us. '
-            . '<a href="' . $unsubscribeUrl . '" style="color:#6366f1;">Unsubscribe from promotional emails</a>';
+        return $count;
+    }
 
-        return wrap_branded_email($body, $unsubscribeLink);
+    /**
+     * Send one campaign email. Used for the real send and for test emails ($token 'test').
+     * Headers: List-Unsubscribe (+ one-click), which Gmail and Yahoo require from bulk senders
+     * and which shows their own "Unsubscribe" button instead of the "Report spam" one.
+     */
+    public static function deliver(EmailCampaign $campaign, CampaignMessage $message, string $email, ?string $name, string $token, ?string $subjectPrefix = null): void
+    {
+        $built = $message->build($email, $name, $token, $token !== 'test');
+        $fromEmail = $campaign->from_email ?: config('mail.from.address');
+        $fromName = $campaign->from_name ?: config('mail.from.name');
+        $replyTo = $campaign->reply_to ?: setting('mail_reply_to') ?: null;
+        $subject = ($subjectPrefix ?? '') . $message->subject($email, $name);
+
+        Mail::html($built['html'], function ($m) use ($email, $name, $fromEmail, $fromName, $replyTo, $subject, $built, $campaign) {
+            $m->to($email, $name ?: null)->subject($subject)->from($fromEmail, $fromName);
+            if ($replyTo) {
+                $m->replyTo($replyTo);
+            }
+            $symfony = $m->getSymfonyMessage();
+            $symfony->text($built['text']);
+            $headers = $symfony->getHeaders();
+            $headers->addTextHeader('List-Unsubscribe', '<' . $built['unsubscribe'] . '>, <mailto:' . $fromEmail . '?subject=unsubscribe>');
+            $headers->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+            $headers->addTextHeader('X-Campaign-ID', (string) ($campaign->id ?? 'test'));
+        });
+    }
+
+    /** Why an address can't take mail — checked before sending, so it never costs a bounce. */
+    public static function addressProblem(string $email): ?string
+    {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return 'Invalid address';
+        }
+        $domain = strtolower(substr(strrchr($email, '@'), 1));
+        $accepts = Cache::remember('mx-ok:' . $domain, now()->addDay(), function () use ($domain) {
+            if (str_ends_with($domain, '.invalid')) {
+                return false; // reserved never-real domain (RFC 2606)
+            }
+            if (app()->runningUnitTests()) {
+                return true; // tests never touch real DNS
+            }
+
+            return checkdnsrr($domain, 'MX') || checkdnsrr($domain, 'A');
+        });
+
+        return $accepts ? null : 'The domain "' . $domain . '" does not receive email (no mail server) — address probably mistyped';
+    }
+
+    /** The mail server's error, shortened, with the usual suspects explained. */
+    public static function readableError(\Throwable $e): string
+    {
+        $msg = trim(preg_replace('/\s+/', ' ', $e->getMessage()));
+        $hint = match (true) {
+            (bool) preg_match('/\b5\.1\.1\b|user unknown|no such user|does not exist|mailbox unavailable|recipient (address )?rejected/i', $msg) => 'The mailbox does not exist. ',
+            (bool) preg_match('/\b5\.2\.2\b|quota|mailbox full/i', $msg) => 'The mailbox is full. ',
+            (bool) preg_match('/authenticat|535|username and password/i', $msg) => 'Your mail server rejected the login — check Settings → Email (SMTP). ',
+            (bool) preg_match('/rate|too many|limit|421|4\.7\.0|451/i', $msg) => 'Your mail server is limiting how fast you send — choose a slower speed and use "Retry". ',
+            (bool) preg_match('/spam|blocked|blacklist|policy|5\.7\.1/i', $msg) => 'Rejected as spam/policy — check the Deliverability panel (SPF, DKIM, DMARC). ',
+            (bool) preg_match('/connection|timed out|could not be established|getaddrinfo/i', $msg) => 'Could not reach your mail server — check Settings → Email (SMTP). ',
+            default => '',
+        };
+
+        return Str::limit($hint . $msg, 490);
     }
 }

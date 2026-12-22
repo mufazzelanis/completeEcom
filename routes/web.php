@@ -170,6 +170,12 @@ Route::get('/collections/{collection:slug}', [\App\Http\Controllers\CollectionCo
 Route::post('/newsletter/subscribe', [NewsletterSubscriptionController::class, 'subscribe'])->middleware('throttle:5,1,post-newsletter-subscribe')->name('newsletter.subscribe');
 Route::get('/newsletter/unsubscribe/{token}', [NewsletterSubscriptionController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 Route::get('/email/unsubscribe/{token}', [EmailUnsubscribeController::class, 'unsubscribe'])->name('email.unsubscribe');
+// Campaign emails: open pixel, click forwarder, unsubscribe (the POST is also mail apps' one-click
+// unsubscribe, so it is CSRF-exempt — see bootstrap/app.php)
+Route::get('/email/o/{token}.gif', [\App\Http\Controllers\EmailTrackingController::class, 'open'])->name('email.open');
+Route::get('/email/c/{token}/{sig}', [\App\Http\Controllers\EmailTrackingController::class, 'click'])->name('email.click');
+Route::get('/email/u/{token}', [\App\Http\Controllers\EmailTrackingController::class, 'unsubscribeForm'])->name('email.campaign.unsubscribe');
+Route::post('/email/u/{token}', [\App\Http\Controllers\EmailTrackingController::class, 'unsubscribe'])->middleware('throttle:30,1')->name('email.campaign.unsubscribe.confirm');
 
 // PWA manifests — deliberately public/unauthenticated (a browser fetches these itself when
 // deciding whether to offer "Add to Home Screen"; if the admin one required login, that
@@ -1016,9 +1022,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
     Route::middleware('permission:crm.manage')->group(function () {
         Route::get('email-campaigns/create', [AdminEmailCampaignController::class, 'create'])->name('email-campaigns.create');
         Route::post('email-campaigns', [AdminEmailCampaignController::class, 'store'])->name('email-campaigns.store');
+        Route::post('email-campaigns/preview', [AdminEmailCampaignController::class, 'preview'])->name('email-campaigns.preview');
+        Route::post('email-campaigns/test', [AdminEmailCampaignController::class, 'sendTest'])->middleware('throttle:10,1')->name('email-campaigns.test');
+        Route::post('email-campaigns/upload-image', [AdminEmailCampaignController::class, 'uploadImage'])->name('email-campaigns.upload-image');
+        Route::post('email-campaigns/suppressions', [AdminEmailCampaignController::class, 'addSuppressions'])->name('email-campaigns.suppressions.store');
+        Route::delete('email-campaigns/suppressions/{suppression}', [AdminEmailCampaignController::class, 'removeSuppression'])->name('email-campaigns.suppressions.destroy');
     });
     Route::middleware('permission:crm.view')->group(function () {
+        Route::get('email-campaigns/suppressions', [AdminEmailCampaignController::class, 'suppressions'])->name('email-campaigns.suppressions');
+        Route::get('email-campaigns/deliverability', [AdminEmailCampaignController::class, 'deliverability'])->name('email-campaigns.deliverability');
         Route::get('email-campaigns/{emailCampaign}', [AdminEmailCampaignController::class, 'show'])->name('email-campaigns.show');
+        Route::get('email-campaigns/{emailCampaign}/stats', [AdminEmailCampaignController::class, 'stats'])->name('email-campaigns.stats');
+        Route::get('email-campaigns/{emailCampaign}/view', [AdminEmailCampaignController::class, 'view'])->name('email-campaigns.view');
     });
     Route::middleware('permission:crm.manage')->group(function () {
         Route::patch('referrals/rewards/{reward}', [AdminReferralProgramController::class, 'updateReward'])->name('referrals.reward');
@@ -1027,6 +1042,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
         Route::put('email-campaigns/{email_campaign}', [AdminEmailCampaignController::class, 'update'])->name('email-campaigns.update');
         Route::delete('email-campaigns/{email_campaign}', [AdminEmailCampaignController::class, 'destroy'])->name('email-campaigns.destroy');
         Route::post('email-campaigns/{emailCampaign}/send', [AdminEmailCampaignController::class, 'send'])->name('email-campaigns.send');
+        Route::post('email-campaigns/{emailCampaign}/pause', [AdminEmailCampaignController::class, 'pause'])->name('email-campaigns.pause');
+        Route::post('email-campaigns/{emailCampaign}/resume', [AdminEmailCampaignController::class, 'resume'])->name('email-campaigns.resume');
+        Route::post('email-campaigns/{emailCampaign}/retry', [AdminEmailCampaignController::class, 'retry'])->name('email-campaigns.retry');
+        Route::post('email-campaigns/{emailCampaign}/duplicate', [AdminEmailCampaignController::class, 'duplicate'])->name('email-campaigns.duplicate');
         Route::delete('newsletter/{subscriber}', [AdminNewsletterController::class, 'destroy'])->name('newsletter.destroy');
         Route::post('notifications/templates', [AdminNotificationController::class, 'storeTemplate'])->name('notifications.templates.store');
         Route::put('notifications/templates/{template}', [AdminNotificationController::class, 'updateTemplate'])->name('notifications.templates.update');
