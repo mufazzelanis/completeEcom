@@ -5,7 +5,7 @@
      600px-max layout). --}}
 @php
     $siteName = setting('site_name', 'ShopVista');
-    $logoUrl = setting_file_url('email_logo', setting_file_url('site_logo'));
+    $logoUrl = \App\Services\EmailCampaigns\SiteUrl::logo();
     $accent = $accent ?? email_accent_color();
     $phone = setting('company_phone');
     $email = setting('support_email') ?: setting('company_email') ?: config('mail.from.address');

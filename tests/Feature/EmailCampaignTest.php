@@ -239,6 +239,51 @@ class EmailCampaignTest extends TestCase
         $this->assertSame(0, EmailSuppression::count());
     }
 
+    public function test_a_wrong_app_url_is_corrected_inside_emails(): void
+    {
+        // the live .env still says http://localhost; the admin panel was last opened on https://shop.example
+        config(['app.url' => 'http://localhost', 'filesystems.disks.public.url' => 'http://localhost/storage']);
+        \Illuminate\Support\Facades\URL::forceRootUrl('http://localhost');
+        \Illuminate\Support\Facades\Cache::forever('email_site_url', 'https://shop.example');
+
+        $html = \App\Services\EmailCampaigns\SiteUrl::fix('<img src="http://localhost/storage/a.png"><a href="http://localhost/p?x=1">x</a><a href="http://localhost.org/x">y</a>');
+        $this->assertSame('<img src="https://shop.example/storage/a.png"><a href="https://shop.example/p?x=1">x</a><a href="http://localhost.org/x">y</a>', $html);
+
+        $campaign = EmailCampaign::create(['name' => 'T', 'subject' => 'S', 'content' => '<p><a href="http://localhost/offers">Offers</a></p>', 'recipient_type' => 'custom', 'custom_emails' => 'a@example.com', 'status' => 'draft']);
+        EmailCampaignSender::startSending($campaign);
+        EmailCampaignSender::processBatch($campaign->fresh());
+        $mail = $this->sentEmails()->sole();
+        $this->assertStringNotContainsString('http://localhost', $mail->getHtmlBody());
+        $this->assertStringContainsString('https://shop.example/email/c/', $mail->getHtmlBody());
+        $this->assertStringContainsString('https://shop.example/email/u/', $mail->getHeaders()->get('List-Unsubscribe')->getBodyAsString());
+
+        $checks = collect(\App\Services\EmailCampaigns\Deliverability::check('hello@example.com'))->keyBy('key');
+        $this->assertFalse($checks['site']['ok']);
+        $this->assertStringContainsString('APP_URL=https://shop.example', $checks['site']['detail']);
+    }
+
+    public function test_a_webp_logo_gets_a_png_copy_for_emails(): void
+    {
+        if (!function_exists('imagewebp')) {
+            $this->markTestSkipped('GD without WebP');
+        }
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $im = imagecreatetruecolor(400, 100);
+        ob_start(); imagewebp($im); \Illuminate\Support\Facades\Storage::disk('public')->put('settings/logo.webp', ob_get_clean());
+        Setting::set('site_logo', 'settings/logo.webp');
+
+        $url = \App\Services\EmailCampaigns\SiteUrl::logo();
+        $this->assertStringEndsWith('.png', $url);
+        $this->assertStringContainsString('/storage/email-logo/', $url);
+        $this->assertStringContainsString($url, wrap_branded_email('<p>x</p>'));
+        [$w, $h] = getimagesizefromstring(\Illuminate\Support\Facades\Storage::disk('public')->get(preg_replace('#^.*/storage/#', '', $url)));
+        $this->assertSame([400, 100], [$w, $h]); // never enlarged
+
+        Setting::set('site_logo', 'settings/logo.svg');
+        \Illuminate\Support\Facades\Storage::disk('public')->put('settings/logo.svg', '<svg/>');
+        $this->assertNull(\App\Services\EmailCampaigns\SiteUrl::logo()); // shop name is printed instead
+    }
+
     public function test_duplicate_makes_an_editable_copy(): void
     {
         $this->actingAs($this->admin)->post(route('admin.email-campaigns.store'), $this->payload());

@@ -36,8 +36,9 @@ class CampaignMessage
      */
     public function build(string $email, ?string $name, string $token, bool $track = true): array
     {
-        $html = self::personalize($this->body(), $email, $name);
-        $unsubscribe = route('email.campaign.unsubscribe', $token);
+        // SiteUrl::fix — pictures, logo and links on the real https address even if APP_URL is wrong
+        $html = SiteUrl::fix(self::personalize($this->body(), $email, $name));
+        $unsubscribe = SiteUrl::fix(route('email.campaign.unsubscribe', $token));
 
         if ($track) {
             $html = self::trackLinks($html, $token);
@@ -46,7 +47,7 @@ class CampaignMessage
 
         $footer = 'You\'re receiving this because you shop with or subscribed to ' . e(setting('site_name', config('app.name'))) . '. '
             . '<a href="' . e($unsubscribe) . '" style="color:#6b7280; text-decoration:underline;">Unsubscribe</a>';
-        $full = wrap_branded_email($html, $footer, $this->campaign->preheader ? self::personalize($this->campaign->preheader, $email, $name, false) : null);
+        $full = SiteUrl::fix(wrap_branded_email($html, $footer, $this->campaign->preheader ? self::personalize($this->campaign->preheader, $email, $name, false) : null));
 
         return ['html' => $full, 'text' => self::plainText($html) . "\n\n—\nUnsubscribe: " . $unsubscribe, 'unsubscribe' => $unsubscribe];
     }

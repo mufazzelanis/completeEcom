@@ -27,6 +27,10 @@ class Deliverability
             'detail' => $sends ? 'Sending through ' . strtoupper($mailer) . ($mailer === 'smtp' ? ' (' . config('mail.mailers.smtp.host') . ')' : '') . '.'
                 : 'The mail driver is "' . $mailer . '" — emails are only written to a log, nobody receives them. Set SMTP in Settings → Email.'];
 
+        $urlProblem = SiteUrl::appUrlProblem();
+        $checks[] = ['key' => 'site', 'label' => 'Shop address (APP_URL)', 'ok' => $urlProblem === null,
+            'detail' => $urlProblem ?? 'Logo, pictures and links in the email point to ' . SiteUrl::base() . '.'];
+
         if ($mailer === 'smtp') {
             $user = strtolower((string) config('mail.mailers.smtp.username'));
             $userDomain = str_contains($user, '@') ? substr(strrchr($user, '@'), 1) : null;
