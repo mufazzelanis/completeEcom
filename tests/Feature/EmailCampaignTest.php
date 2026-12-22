@@ -220,6 +220,35 @@ class EmailCampaignTest extends TestCase
         $this->getJson(route('admin.email-campaigns.stats', $campaign))->assertJson(['sent' => 25, 'waiting' => 0]);
     }
 
+    public function test_hourly_speed_keeps_all_campaigns_under_the_hosts_hourly_limit(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.email-campaigns.create'))->assertOk()
+            ->assertSee('<option value="h40" selected', false); // Stellar-safe default
+
+        $list = fn ($p) => collect(range(1, 30))->map(fn ($i) => "{$p}{$i}@example.com")->implode("\n");
+        $this->post(route('admin.email-campaigns.store'), $this->payload(['name' => 'A', 'custom_emails' => $list('a'), 'speed' => 'h40']))->assertSessionHasNoErrors();
+        $this->post(route('admin.email-campaigns.store'), $this->payload(['name' => 'B', 'custom_emails' => $list('b'), 'speed' => 'h40']))->assertSessionHasNoErrors();
+        [$a, $b] = EmailCampaign::orderBy('id')->get()->all();
+        $this->assertSame([40, 1], [$a->per_hour, $a->per_minute]);
+        $this->assertSame('h40', $a->speedKey());
+        $this->assertSame('about 45 min', $a->sendingTime(30));
+
+        EmailCampaignSender::startSending($a);
+        EmailCampaignSender::startSending($b);
+        EmailCampaignSender::processBatch($a->fresh(), 100); // even a big batch stops at the hourly cap
+        EmailCampaignSender::processBatch($b->fresh(), 100);
+        $this->assertSame(30, $a->fresh()->sent_count);
+        $this->assertSame(10, $b->fresh()->sent_count); // 40 in the hour, both together
+        $this->artisan('email-campaigns:process');
+        $this->assertSame(10, $b->fresh()->sent_count);
+        $this->assertSame('sending', $b->fresh()->status); // waits, doesn't fail
+
+        $this->travel(61)->minutes();
+        $this->artisan('email-campaigns:process'); // per_minute 1: one a minute again
+        $this->assertSame(11, $b->fresh()->sent_count);
+        $this->get(route('admin.email-campaigns.show', $b))->assertOk()->assertSee('40 / hour');
+    }
+
     public function test_pasted_bounces_are_suppressed_and_shown_on_the_report(): void
     {
         $campaign = EmailCampaign::create(['name' => 'T', 'subject' => 'S', 'content' => '<p>x</p>', 'recipient_type' => 'custom', 'custom_emails' => "a@example.com\nb@example.com", 'status' => 'draft']);

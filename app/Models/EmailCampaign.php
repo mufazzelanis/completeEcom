@@ -18,12 +18,27 @@ class EmailCampaign extends Model
         'custom'        => 'My own list (paste emails)',
     ];
 
-    /** Sending speed choices (emails per minute): keeps shared-hosting SMTP limits and spam filters happy. */
-    public const SPEEDS = [10 => 'Gentle — 10 / minute', 30 => 'Normal — 30 / minute (recommended)', 60 => 'Fast — 60 / minute', 120 => 'Very fast — 120 / minute (dedicated email service only)'];
+    /**
+     * Sending speeds. 'h…' = emails an hour, counted across all campaigns together (for hosts with
+     * an hourly cap — that cap also covers order and OTP emails, so leave room); 'm…' = a minute.
+     */
+    public const SPEEDS = [
+        'h20'  => 'Very safe — 20 / hour (shared hosting, busy shop)',
+        'h40'  => 'Shared hosting — 40 / hour (Namecheap Stellar: limit 50)',
+        'h150' => 'Shared hosting — 150 / hour (Stellar Plus: limit 200)',
+        'h400' => 'Shared hosting — 400 / hour (limit 500)',
+        'm10'  => 'Fast — 10 / minute (600 / hour)',
+        'm30'  => 'Faster — 30 / minute (dedicated email service)',
+        'm60'  => 'Very fast — 60 / minute (dedicated email service)',
+        'm120' => 'Fastest — 120 / minute (dedicated email service)',
+    ];
+
+    /** The speed for new campaigns: safe on this shop's host (Namecheap Stellar, 50 an hour). */
+    public const DEFAULT_SPEED = 'h40';
 
     protected $fillable = [
         'name', 'subject', 'preheader', 'content', 'design',
-        'from_name', 'from_email', 'reply_to', 'recipient_type', 'custom_emails', 'per_minute',
+        'from_name', 'from_email', 'reply_to', 'recipient_type', 'custom_emails', 'per_minute', 'per_hour',
         'status', 'recipient_count', 'sent_count', 'failed_count',
         'opened_count', 'clicked_count', 'unsubscribed_count',
         'scheduled_at', 'sent_at',
@@ -60,6 +75,34 @@ class EmailCampaign extends Model
     public function recipientLabel(): string
     {
         return self::RECIPIENT_TYPES[$this->recipient_type] ?? self::RECIPIENT_TYPES['all'];
+    }
+
+    public function speedKey(): string
+    {
+        return $this->per_hour ? 'h' . $this->per_hour : 'm' . ($this->per_minute ?: 30);
+    }
+
+    /** [per_minute, per_hour] columns for a SPEEDS key. */
+    public static function speedColumns(string $key): array
+    {
+        $n = (int) substr($key, 1);
+
+        return $key[0] === 'h' ? ['per_minute' => max(1, (int) ceil($n / 60)), 'per_hour' => $n] : ['per_minute' => $n, 'per_hour' => null];
+    }
+
+    public function speedLabel(): string
+    {
+        return $this->per_hour ? $this->per_hour . ' / hour' : ($this->per_minute ?: 30) . ' / minute';
+    }
+
+    /** Roughly how long sending $count emails takes, e.g. "about 3 h 20 min". */
+    public function sendingTime(?int $count = null): string
+    {
+        $count ??= (int) $this->recipient_count;
+        $perHour = $this->per_hour ?: ($this->per_minute ?: 30) * 60;
+        $minutes = max(1, (int) ceil($count / $perHour * 60));
+
+        return 'about ' . ($minutes >= 60 ? intdiv($minutes, 60) . ' h' . ($minutes % 60 ? ' ' . ($minutes % 60) . ' min' : '') : $minutes . ' min');
     }
 
     public function editable(): bool

@@ -13,7 +13,7 @@
             'name' => old('name', $campaign->name), 'subject' => old('subject', $campaign->subject), 'preheader' => old('preheader', $campaign->preheader),
             'from_name' => old('from_name', $campaign->from_name), 'from_email' => old('from_email', $campaign->from_email), 'reply_to' => old('reply_to', $campaign->reply_to),
             'recipient_type' => old('recipient_type', $campaign->recipient_type ?: 'customers'), 'custom_emails' => old('custom_emails', $campaign->custom_emails),
-            'per_minute' => (int) old('per_minute', $campaign->per_minute ?: 30),
+            'speed' => old('speed', $campaign->speedKey()),
             'scheduled_at' => old('scheduled_at', $campaign->scheduled_at?->copy()->timezone($tz)->format('Y-m-d\TH:i')),
         ],
         'counts' => $counts,
@@ -171,7 +171,8 @@ window.campaignDesigner = function (cfg) {
             return new Set(list).size;
         },
         get recipientCount() { return this.f.recipient_type === 'custom' ? this.customCount : (this.counts[this.f.recipient_type] ?? 0); },
-        get minutes() { return Math.max(1, Math.ceil(this.recipientCount / (this.f.per_minute || 30))); },
+        get perHour() { const k = String(this.f.speed || 'h40'); const n = parseInt(k.slice(1), 10) || 40; return k[0] === 'h' ? n : n * 60; },
+        get sendTime() { const m = Math.max(1, Math.ceil(this.recipientCount / this.perHour * 60)); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; },
         insertToken(b, key, token) { b[key] = (b[key] || '') + token; },
         scoreColor() { const s = this.deliv.score ?? 0; return s >= 80 ? 'text-emerald-600' : s >= 50 ? 'text-amber-500' : 'text-red-500'; },
     };
@@ -423,7 +424,7 @@ window.campaignDesigner = function (cfg) {
                 <p class="text-[11px] text-gray-500 mt-1"><b x-text="customCount"></b> valid unique address(es). Only email people who agreed to hear from you — unsubscribed and blocked addresses are skipped automatically.</p>
             </div>
             <p class="text-sm text-gray-600 dark:text-gray-300 rounded-xl bg-gray-50 dark:bg-gray-800 p-3">
-                <b x-text="recipientCount.toLocaleString()"></b> people · about <b x-text="minutes"></b> minute(s) to send at <b x-text="f.per_minute"></b>/minute.
+                <b x-text="recipientCount.toLocaleString()"></b> people · about <b x-text="sendTime"></b> to send at <b x-text="perHour.toLocaleString()"></b> an hour.
                 People who unsubscribed or are on the <a href="{{ route('admin.email-campaigns.suppressions') }}" class="text-indigo-600 underline">do-not-email list</a> are skipped.
             </p>
             <div class="grid sm:grid-cols-3 gap-3">
@@ -434,10 +435,10 @@ window.campaignDesigner = function (cfg) {
             <div class="grid sm:grid-cols-2 gap-3">
                 <div>
                     <label class="{{ $label }}">Sending speed</label>
-                    <select name="per_minute" x-model.number="f.per_minute" class="{{ $small }}">
-                        @foreach(\App\Models\EmailCampaign::SPEEDS as $n => $speedLabel)<option value="{{ $n }}">{{ $speedLabel }}</option>@endforeach
+                    <select name="speed" x-model="f.speed" class="{{ $small }}">
+                        @foreach(\App\Models\EmailCampaign::SPEEDS as $key => $speedLabel)<option value="{{ $key }}" @selected($cfg['fields']['speed'] === $key)>{{ $speedLabel }}</option>@endforeach
                     </select>
-                    <p class="text-[11px] text-gray-400 mt-1">Shared hosting usually allows 100–500 emails an hour — slower is safer for the inbox.</p>
+                    <p class="text-[11px] text-gray-400 mt-1">Your host's hourly limit also covers order and OTP emails — leave room (Stellar: 50/hour → pick 40). Hourly speeds count all campaigns together.</p>
                 </div>
                 <div>
                     <label class="{{ $label }}">Schedule <span class="font-normal text-gray-400">— optional ({{ $tz }})</span></label>

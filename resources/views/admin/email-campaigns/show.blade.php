@@ -65,7 +65,7 @@ window.campaignLive = function (url, status) {
         <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-5 mb-5 flex flex-wrap items-center gap-4 shadow-sm">
             <div class="min-w-0 flex-1">
                 <p class="font-semibold">Ready to send to {{ number_format($c->recipient_count) }} {{ Str::plural('person', $c->recipient_count) }}</p>
-                <p class="text-sm text-indigo-100">{{ $c->recipientLabel() }} · {{ $c->per_minute }} per minute (about {{ max(1, (int) ceil($c->recipient_count / max(1, $c->per_minute))) }} min) · from {{ $c->from_name ?: config('mail.from.name') }} &lt;{{ $c->from_email ?: config('mail.from.address') }}&gt;
+                <p class="text-sm text-indigo-100">{{ $c->recipientLabel() }} · {{ $c->speedLabel() }} ({{ $c->sendingTime() }}) · from {{ $c->from_name ?: config('mail.from.name') }} &lt;{{ $c->from_email ?: config('mail.from.address') }}&gt;
                     @if($c->status === 'scheduled') · starts by itself at {{ site_time($c->scheduled_at)->format('M d, Y H:i') }}@endif</p>
                 @if(in_array(config('mail.default'), ['log', 'array'], true))
                     <p class="text-sm mt-1 font-semibold text-amber-200">⚠ The mail driver is "{{ config('mail.default') }}" — nothing will really be delivered. Set SMTP in Settings → Email first.</p>
@@ -88,7 +88,7 @@ window.campaignLive = function (url, status) {
             <div class="h-2.5 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
                 <div class="h-full rounded-full transition-all duration-700 {{ $c->status === 'paused' ? 'bg-amber-400' : 'bg-indigo-600' }}" style="width: {{ $pct }}%" :style="s && s.recipients ? 'width:' + Math.min(100, Math.round((s.sent + s.failed) / s.recipients * 100)) + '%' : ''"></div>
             </div>
-            <p class="text-xs text-gray-500 mt-2">{{ $c->per_minute }} emails a minute. You can close this page — sending continues on the server.</p>
+            <p class="text-xs text-gray-500 mt-2">{{ $c->speedLabel() }}{{ $c->per_hour ? ' (all campaigns together — it waits when the hour is full)' : '' }}. You can close this page — sending continues on the server.</p>
         </div>
     @endif
 
@@ -203,7 +203,7 @@ window.campaignLive = function (url, status) {
                 <div class="flex justify-between gap-3"><span class="text-gray-500">Recipients</span><span class="font-medium text-right">{{ $c->recipientLabel() }}</span></div>
                 <div class="flex justify-between gap-3"><span class="text-gray-500">From</span><span class="font-medium text-right break-all">{{ $c->from_name ?: config('mail.from.name') }} &lt;{{ $c->from_email ?: config('mail.from.address') }}&gt;</span></div>
                 @if($c->reply_to)<div class="flex justify-between gap-3"><span class="text-gray-500">Replies to</span><span class="font-medium text-right break-all">{{ $c->reply_to }}</span></div>@endif
-                <div class="flex justify-between gap-3"><span class="text-gray-500">Speed</span><span class="font-medium">{{ $c->per_minute }} / minute</span></div>
+                <div class="flex justify-between gap-3"><span class="text-gray-500">Speed</span><span class="font-medium">{{ $c->speedLabel() }}</span></div>
                 @if($c->sent_at)
                     <div class="flex justify-between gap-3"><span class="text-gray-500">Sent at</span><span class="font-medium">{{ site_time($c->sent_at)->format('M d, Y H:i') }}</span></div>
                 @elseif($c->scheduled_at)

@@ -42,7 +42,7 @@ class EmailCampaignController extends Controller
         $templates = EmailDesign::templates();
         $start = $templates[$request->query('template', '')] ?? null;
         $campaign = new EmailCampaign([
-            'recipient_type' => 'customers', 'per_minute' => 30,
+            'recipient_type' => 'customers', ...EmailCampaign::speedColumns(EmailCampaign::DEFAULT_SPEED),
             'from_name' => config('mail.from.name'), 'from_email' => config('mail.from.address'),
             'subject' => $start['subject'] ?? '', 'preheader' => $start['preheader'] ?? '',
         ]);
@@ -212,7 +212,7 @@ class EmailCampaignController extends Controller
             return back()->with('success', "Campaign sent! {$emailCampaign->sent_count} delivered, {$emailCampaign->failed_count} not delivered.");
         }
 
-        return back()->with('success', "Sending started — {$emailCampaign->sent_count} of {$emailCampaign->recipient_count} sent so far. The rest go out automatically at {$emailCampaign->per_minute} per minute; you can close this page.");
+        return back()->with('success', "Sending started — {$emailCampaign->sent_count} of {$emailCampaign->recipient_count} sent so far. The rest go out automatically at {$emailCampaign->speedLabel()} ({$emailCampaign->sendingTime()} in all); you can close this page.");
     }
 
     public function pause(EmailCampaign $emailCampaign)
@@ -328,7 +328,8 @@ class EmailCampaignController extends Controller
             'reply_to'       => 'nullable|email',
             'recipient_type' => 'required|in:' . implode(',', array_keys(EmailCampaign::RECIPIENT_TYPES)),
             'custom_emails'  => 'nullable|string|max:500000|required_if:recipient_type,custom',
-            'per_minute'     => 'nullable|integer|in:' . implode(',', array_keys(EmailCampaign::SPEEDS)),
+            'speed'          => 'nullable|string|in:' . implode(',', array_keys(EmailCampaign::SPEEDS)),
+            'per_minute'     => 'nullable|integer|min:1|max:200', // older forms / API
             'scheduled_at'   => 'nullable|date',
         ], ['custom_emails.required_if' => 'Paste at least one email address for "My own list".']);
 
@@ -342,7 +343,9 @@ class EmailCampaignController extends Controller
         $data['design'] = $design ?: null;
         // keep the built HTML too: older code and the campaign list read `content`
         $data['content'] = $design ? (new EmailDesign())->render($design) : (string) $data['content'];
-        $data['per_minute'] = (int) ($data['per_minute'] ?? 30);
+        $speed = $data['speed'] ?? (isset($data['per_minute']) ? 'm' . $data['per_minute'] : EmailCampaign::DEFAULT_SPEED);
+        $data = array_merge($data, EmailCampaign::speedColumns($speed));
+        unset($data['speed']);
         $data['scheduled_at'] = $this->futureSiteTime($request->input('scheduled_at'));
 
         return $data;

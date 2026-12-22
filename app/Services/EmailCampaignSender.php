@@ -48,10 +48,16 @@ class EmailCampaignSender
             return; // paused (or finished) since the scheduler picked it up
         }
         $batchSize ??= max(1, min(200, (int) ($campaign->per_minute ?: 30)));
+        if ($campaign->per_hour) {
+            // An hourly cap is the host's, for the whole domain: count every campaign's mail of the
+            // last 60 minutes, so two campaigns running together still stay under it.
+            $lastHour = EmailCampaignLog::where('status', 'sent')->where('sent_at', '>=', now()->subHour())->count();
+            $batchSize = min($batchSize, max(0, $campaign->per_hour - $lastHour));
+        }
 
         // Claimed atomically (pending -> sending) before any email actually goes out, so a
         // manual re-run or a slow batch spilling into the next tick never re-sends a row.
-        $ids = $campaign->logs()->where('status', 'pending')->orderBy('id')->take($batchSize)->pluck('id');
+        $ids = $batchSize > 0 ? $campaign->logs()->where('status', 'pending')->orderBy('id')->take($batchSize)->pluck('id') : collect();
         if ($ids->isNotEmpty()) {
             EmailCampaignLog::whereIn('id', $ids)->where('status', 'pending')->update(['status' => 'sending']);
             $logs = EmailCampaignLog::whereIn('id', $ids)->where('status', 'sending')->get();
