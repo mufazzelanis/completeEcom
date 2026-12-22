@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\EmailCampaign;
 use App\Models\EmailCampaignLog;
 use App\Models\EmailSuppression;
+use App\Services\EmailCampaigns\CampaignMailer;
 use App\Services\EmailCampaigns\CampaignMessage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
@@ -47,13 +48,9 @@ class EmailCampaignSender
         if ($campaign->status !== 'sending') {
             return; // paused (or finished) since the scheduler picked it up
         }
-        $batchSize ??= max(1, min(200, (int) ($campaign->per_minute ?: 30)));
-        if ($campaign->per_hour) {
-            // An hourly cap is the host's, for the whole domain: count every campaign's mail of the
-            // last 60 minutes, so two campaigns running together still stay under it.
-            $lastHour = EmailCampaignLog::where('status', 'sent')->where('sent_at', '>=', now()->subHour())->count();
-            $batchSize = min($batchSize, max(0, $campaign->per_hour - $lastHour));
-        }
+        $pace = self::pace($campaign);
+        // an explicit batch size replaces the speed, never the account's hourly / daily limit
+        $batchSize = $batchSize === null ? $pace['allowed'] : min($batchSize, $pace['room'] ?? PHP_INT_MAX);
 
         // Claimed atomically (pending -> sending) before any email actually goes out, so a
         // manual re-run or a slow batch spilling into the next tick never re-sends a row.
@@ -95,6 +92,68 @@ class EmailCampaignSender
         }
     }
 
+    /**
+     * How fast this campaign may go right now, and when the next email and the last one go out.
+     *
+     * Hourly and daily caps belong to the sending account (the host's 50 an hour, Brevo's 300 a
+     * day), so they count every campaign's mail together: two campaigns at once still stay under.
+     *
+     * @return array{allowed: int, room: ?int, per_minute: int, hour_used: int, hour_cap: ?int, day_used: int, day_cap: ?int,
+     *               waiting_for: ?string, next_at: ?\Carbon\CarbonInterface, finish_at: ?\Carbon\CarbonInterface, remaining: int}
+     */
+    public static function pace(EmailCampaign $campaign): array
+    {
+        $now = now();
+        $perMinute = max(1, min(200, (int) ($campaign->per_minute ?: 30)));
+        $hourCap = collect([$campaign->per_hour, CampaignMailer::hourlyCap()])->filter()->min();
+        $dayCap = CampaignMailer::dailyCap();
+        $sent = fn ($since) => EmailCampaignLog::where('status', 'sent')->where('sent_at', '>=', $since);
+        $hourUsed = $hourCap ? $sent($now->copy()->subHour())->count() : 0;
+        $dayUsed = $dayCap ? $sent($now->copy()->subDay())->count() : 0;
+
+        $room = null; // what the caps still allow (null = no cap)
+        $waitingFor = null;
+        $freeAt = null;
+        if ($hourCap && $hourUsed >= $hourCap) {
+            $room = 0;
+            $waitingFor = 'hour';
+            // a slot frees when the oldest email of the last hour turns an hour old
+            $freeAt = $sent($now->copy()->subHour())->orderBy('sent_at')->value('sent_at')?->copy()->addHour();
+        } elseif ($hourCap) {
+            $room = $hourCap - $hourUsed;
+        }
+        if ($dayCap && $dayUsed >= $dayCap) {
+            $room = 0;
+            $waitingFor = 'day';
+            $freeAt = $sent($now->copy()->subDay())->orderBy('sent_at')->value('sent_at')?->copy()->addDay();
+        } elseif ($dayCap) {
+            $room = min($room ?? PHP_INT_MAX, $dayCap - $dayUsed);
+        }
+        $allowed = min($perMinute, $room ?? PHP_INT_MAX);
+
+        $remaining = $campaign->exists ? $campaign->logs()->whereIn('status', ['pending', 'sending'])->count() : 0;
+        $nextAt = null;
+        $finishAt = null;
+        if ($campaign->status === 'sending' && $remaining > 0) {
+            // the scheduler runs on every minute, so nothing goes before the next one
+            $tick = $now->copy()->addMinute()->startOfMinute();
+            $nextAt = $freeAt && $freeAt->gt($tick) ? $freeAt->copy()->addMinute()->startOfMinute() : $tick;
+
+            $perHour = min($perMinute * 60, $hourCap ?? PHP_INT_MAX);
+            $minutes = $remaining / max(1, $perHour) * 60;
+            if ($dayCap && $remaining > $dayCap - $dayUsed) {
+                $minutes = max($minutes, ceil(($remaining - max(0, $dayCap - $dayUsed)) / $dayCap) * 1440);
+            }
+            $finishAt = $nextAt->copy()->addMinutes((int) ceil(max(0, $minutes - 1)));
+        }
+
+        return [
+            'allowed' => max(0, $allowed), 'room' => $room === null ? null : max(0, $room), 'per_minute' => $perMinute,
+            'hour_used' => $hourUsed, 'hour_cap' => $hourCap, 'day_used' => $dayUsed, 'day_cap' => $dayCap,
+            'waiting_for' => $waitingFor, 'next_at' => $nextAt, 'finish_at' => $finishAt, 'remaining' => $remaining,
+        ];
+    }
+
     /** Put every "not delivered" row (except suppressed / bad addresses) back in the queue. */
     public static function retryFailed(EmailCampaign $campaign): int
     {
@@ -122,7 +181,7 @@ class EmailCampaignSender
         $replyTo = $campaign->reply_to ?: setting('mail_reply_to') ?: null;
         $subject = ($subjectPrefix ?? '') . $message->subject($email, $name);
 
-        Mail::html($built['html'], function ($m) use ($email, $name, $fromEmail, $fromName, $replyTo, $subject, $built, $campaign) {
+        CampaignMailer::mailer()->html($built['html'], function ($m) use ($email, $name, $fromEmail, $fromName, $replyTo, $subject, $built, $campaign) {
             $m->to($email, $name ?: null)->subject($subject)->from($fromEmail, $fromName);
             $m->getSymfonyMessage()->html(self::embedOwnImages($m, $built['html']));
             if ($replyTo) {

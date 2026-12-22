@@ -17,6 +17,7 @@
             'scheduled_at' => old('scheduled_at', $campaign->scheduled_at?->copy()->timezone($tz)->format('Y-m-d\TH:i')),
         ],
         'counts' => $counts,
+        'campaignAccount' => \App\Services\EmailCampaigns\CampaignMailer::enabled(),
         'templates' => collect($templates)->map(fn ($t, $k) => ['key' => $k, 'name' => $t['name'], 'subject' => $t['subject'], 'preheader' => $t['preheader'], 'blocks' => \App\Services\EmailCampaigns\EmailDesign::normalize($t['blocks'])])->values(),
         'shopUrl' => url('/shop'),
         'myEmail' => auth()->user()->email,
@@ -48,7 +49,7 @@ window.campaignDesigner = function (cfg) {
     let timer = null, delivTimer = null, seq = 0;
     return {
         blocks: (cfg.blocks || []).map(b => ({ ...defaults[b.type], ...b, _id: uid(), _open: false })),
-        f: cfg.fields, counts: cfg.counts, templates: cfg.templates, whatsappReady: cfg.whatsappReady,
+        f: cfg.fields, counts: cfg.counts, templates: cfg.templates, whatsappReady: cfg.whatsappReady, campaignAccount: !!cfg.campaignAccount,
         device: 'desktop', html: '', subjectSeen: '', warnings: [], loading: false, previewError: '',
         products: {}, search: { q: '', results: [], block: null, loading: false },
         test: { emails: cfg.myEmail || '', sending: false, msg: '', ok: true },
@@ -438,6 +439,7 @@ window.campaignDesigner = function (cfg) {
                     <select name="speed" x-model="f.speed" class="{{ $small }}">
                         @foreach(\App\Models\EmailCampaign::SPEEDS as $key => $speedLabel)<option value="{{ $key }}" @selected($cfg['fields']['speed'] === $key)>{{ $speedLabel }}</option>@endforeach
                     </select>
+                    <p x-show="!campaignAccount && String(f.speed).startsWith('m')" x-cloak class="text-[11px] rounded-lg bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 p-2 mt-1.5">⚠ Campaigns use your main email, which allows about 50 an hour — this speed would bounce. Pick an hourly speed, or <a href="{{ route('admin.email-campaigns.account') }}" class="underline font-semibold">set up a campaign sending account</a> to send faster.</p>
                     <p class="text-[11px] text-gray-400 mt-1">Your host's hourly limit also covers order and OTP emails — leave room (Stellar: 50/hour → pick 40). Hourly speeds count all campaigns together.</p>
                 </div>
                 <div>

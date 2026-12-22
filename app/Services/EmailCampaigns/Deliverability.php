@@ -22,10 +22,27 @@ class Deliverability
         $mailer = (string) config('mail.default');
         $checks = [];
 
-        $sends = !in_array($mailer, ['log', 'array'], true);
-        $checks[] = ['key' => 'mailer', 'label' => 'A mail server is set up', 'ok' => $sends,
-            'detail' => $sends ? 'Sending through ' . strtoupper($mailer) . ($mailer === 'smtp' ? ' (' . config('mail.mailers.smtp.host') . ')' : '') . '.'
-                : 'The mail driver is "' . $mailer . '" — emails are only written to a log, nobody receives them. Set SMTP in Settings → Email.'];
+        if (CampaignMailer::enabled()) {
+            // campaigns use their own account: its login never matches the From domain (Brevo: …@smtp-brevo.com),
+            // what counts is that the provider signs mail for your domain (its DKIM records)
+            $checks[] = ['key' => 'mailer', 'label' => 'Campaign sending account', 'ok' => true,
+                'detail' => 'Campaigns go through ' . CampaignMailer::label() . '. Order and OTP emails stay on your main email.'];
+            $selectors = CampaignMailer::PROVIDERS[CampaignMailer::provider()]['dkim'];
+            if ($domain !== '' && $selectors) {
+                $found = Cache::remember('deliverability:pdkim:' . $domain, now()->addMinutes(10), fn () => collect($selectors)
+                    ->first(fn ($s) => @checkdnsrr($s . '._domainkey.' . $domain, 'TXT') || @checkdnsrr($s . '._domainkey.' . $domain, 'CNAME')));
+                $checks[] = ['key' => 'pdkim', 'label' => 'Provider signs for ' . $domain, 'ok' => (bool) $found,
+                    'detail' => $found ? 'DKIM record "' . $found . '._domainkey" found.' : 'Add the DKIM records your provider shows (for Brevo: Senders, Domains & IPs → Domains → Authenticate) to your DNS, or campaign mail can land in spam.'];
+            }
+            $mailer = 'campaign';
+        }
+
+        $sends = $mailer === 'campaign' || !in_array($mailer, ['log', 'array'], true);
+        if ($mailer !== 'campaign') {
+            $checks[] = ['key' => 'mailer', 'label' => 'A mail server is set up', 'ok' => $sends,
+                'detail' => $sends ? 'Sending through ' . strtoupper($mailer) . ($mailer === 'smtp' ? ' (' . config('mail.mailers.smtp.host') . ')' : '') . '.'
+                    : 'The mail driver is "' . $mailer . '" — emails are only written to a log, nobody receives them. Set SMTP in Settings → Email.'];
+        }
 
         $urlProblem = SiteUrl::appUrlProblem();
         $checks[] = ['key' => 'site', 'label' => 'Shop address (APP_URL)', 'ok' => $urlProblem === null,

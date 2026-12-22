@@ -19,7 +19,7 @@ class Setting extends Model
      * (AI Blog keys are encrypted by AiBlog\Settings already and are not listed here.)
      */
     public const SECRET_KEYS = [
-        'mail_password', 'recaptcha_secret_key', 'telegram_bot_token', 'facebook_capi_access_token',
+        'mail_password', 'campaign_smtp_password', 'recaptcha_secret_key', 'telegram_bot_token', 'facebook_capi_access_token',
         'courier_steadfast_api_key', 'courier_steadfast_secret_key', 'courier_bdcourier_api_key',
         'courier_paperfly_api_key', 'courier_ecourier_api_key',
         'mailchimp_api_key', 'meta_whatsapp_token', 'twilio_token', 'webhook_secret',

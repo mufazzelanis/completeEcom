@@ -256,6 +256,94 @@ class EmailCampaignTest extends TestCase
         $this->get(route('admin.email-campaigns.show', $b))->assertOk()->assertSee('40 / hour');
     }
 
+    private function campaignAccountOn(array $extra = []): void
+    {
+        Setting::setMany(array_merge([
+            'campaign_smtp_enabled' => '1', 'campaign_smtp_provider' => 'brevo', 'campaign_smtp_host' => 'smtp-relay.brevo.com',
+            'campaign_smtp_port' => '587', 'campaign_smtp_encryption' => 'tls', 'campaign_smtp_username' => 'x@smtp-brevo.com',
+        ], $extra), 'email');
+        config(['mail.mailers.campaign' => ['transport' => 'array']]); // stands in for Brevo's SMTP
+    }
+
+    /** @return Collection<int, \Symfony\Component\Mime\Email> */
+    private function sentThroughAccount(): Collection
+    {
+        return collect(app('mail.manager')->mailer('campaign')->getSymfonyTransport()->messages())->map(fn ($m) => $m->getOriginalMessage());
+    }
+
+    public function test_the_sending_account_is_saved_with_the_password_encrypted(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.email-campaigns.account'))->assertOk()->assertSee('Set up Brevo');
+
+        $this->post(route('admin.email-campaigns.account.save'), [
+            'enabled' => '1', 'provider' => 'brevo', 'host' => 'smtp-relay.brevo.com', 'port' => 587, 'encryption' => 'tls',
+            'username' => 'x@smtp-brevo.com', 'password' => 'xsmtpsib-secret', 'daily' => 300,
+        ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $this->assertSame('xsmtpsib-secret', setting('campaign_smtp_password'));
+        $this->assertStringStartsWith('enc:', \Illuminate\Support\Facades\DB::table('settings')->where('key', 'campaign_smtp_password')->value('value'));
+        $this->assertSame(300, \App\Services\EmailCampaigns\CampaignMailer::dailyCap());
+
+        // an empty password box keeps the saved key
+        $this->post(route('admin.email-campaigns.account.save'), ['enabled' => '1', 'provider' => 'brevo', 'host' => 'smtp-relay.brevo.com', 'port' => 587, 'encryption' => 'tls', 'password' => '']);
+        $this->assertSame('xsmtpsib-secret', setting('campaign_smtp_password'));
+        $this->get(route('admin.email-campaigns.account'))->assertOk()->assertDontSee('xsmtpsib-secret');
+
+        config(['mail.mailers.campaign' => ['transport' => 'array']]);
+        $this->postJson(route('admin.email-campaigns.account.test'), ['to' => 'me@example.com'])->assertOk()->assertJson(['ok' => true]);
+        $this->assertCount(1, $this->sentThroughAccount());
+
+        $this->post(route('admin.email-campaigns.account.save'), ['provider' => 'brevo', 'host' => '', 'port' => 587, 'encryption' => 'tls'])->assertSessionHasNoErrors();
+        $this->assertFalse(\App\Services\EmailCampaigns\CampaignMailer::enabled());
+    }
+
+    public function test_campaigns_go_through_the_account_and_wait_at_its_daily_limit(): void
+    {
+        $this->campaignAccountOn(['campaign_smtp_daily' => '3']);
+        $emails = collect(range(1, 5))->map(fn ($i) => "p{$i}@example.com")->implode("\n");
+        $campaign = EmailCampaign::create(['name' => 'T', 'subject' => 'S', 'content' => '<p>x</p>', 'recipient_type' => 'custom', 'custom_emails' => $emails, 'per_minute' => 60, 'status' => 'draft']);
+
+        EmailCampaignSender::startSending($campaign);
+        EmailCampaignSender::processBatch($campaign->fresh());
+        $this->assertSame(3, $campaign->fresh()->sent_count);
+        $this->assertCount(3, $this->sentThroughAccount());
+        $this->assertCount(0, $this->sentEmails()); // order-mail SMTP untouched
+
+        $pace = EmailCampaignSender::pace($campaign->fresh());
+        $this->assertSame('day', $pace['waiting_for']);
+        $this->assertSame(0, $pace['allowed']);
+        $this->assertTrue($pace['next_at']->gt(now()->addHours(23)));
+
+        $checks = collect(\App\Services\EmailCampaigns\Deliverability::check('offers@example.com'))->keyBy('key');
+        $this->assertSame('Campaign sending account', $checks['mailer']['label']);
+        $this->assertArrayNotHasKey('aligned', $checks->all()); // a Brevo login never matches the From domain
+
+        $this->travel(25)->hours();
+        EmailCampaignSender::processBatch($campaign->fresh());
+        $this->assertSame('sent', $campaign->fresh()->status);
+    }
+
+    public function test_the_live_panel_gets_progress_timing_feed_and_providers(): void
+    {
+        $emails = "a1@gmail.com\na2@gmail.com\nb@yahoo.com\nc@bad.invalid\nd1@gmail.com\nd2@gmail.com";
+        $campaign = EmailCampaign::create(['name' => 'Live', 'subject' => 'S', 'content' => '<p>x</p>', 'recipient_type' => 'custom', 'custom_emails' => $emails, 'per_minute' => 1, 'per_hour' => 40, 'status' => 'draft']);
+        EmailCampaignSender::startSending($campaign);
+        EmailCampaignSender::processBatch($campaign->fresh(), 4);
+
+        $json = $this->actingAs($this->admin)->getJson(route('admin.email-campaigns.stats', $campaign))->assertOk()->json();
+        $this->assertSame(['sending', 6, 3, 1, 2], [$json['status'], $json['recipients'], $json['sent'], $json['failed'], $json['waiting']]);
+        $this->assertSame([3, 40], [$json['hour_used'], $json['hour_cap']]);
+        $this->assertGreaterThan($json['now'], $json['next_at']);
+        $this->assertNotNull($json['finish_label']);
+        $this->assertCount(4, $json['recent']);
+        $this->assertCount(12, $json['timeline']);
+        $this->assertSame(3, $json['timeline'][11]);
+        $this->assertSame(['domain' => 'gmail.com', 'total' => 4, 'sent' => 2, 'failed' => 0, 'opened' => 0], $json['domains'][0]);
+
+        $this->get(route('admin.email-campaigns.show', $campaign))->assertOk()
+            ->assertSee('Sending live')->assertSee('Inbox safety')->assertSee('campaignLive', false);
+    }
+
     public function test_pasted_bounces_are_suppressed_and_shown_on_the_report(): void
     {
         $campaign = EmailCampaign::create(['name' => 'T', 'subject' => 'S', 'content' => '<p>x</p>', 'recipient_type' => 'custom', 'custom_emails' => "a@example.com\nb@example.com", 'status' => 'draft']);

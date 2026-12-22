@@ -9,12 +9,14 @@ use App\Models\EmailCampaignLog;
 use App\Models\EmailSuppression;
 use App\Services\AuditLogger;
 use App\Services\EmailCampaignSender;
+use App\Services\EmailCampaigns\CampaignMailer;
 use App\Services\EmailCampaigns\CampaignMessage;
 use App\Services\EmailCampaigns\Deliverability;
 use App\Services\EmailCampaigns\EmailDesign;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class EmailCampaignController extends Controller
@@ -97,19 +99,60 @@ class EmailCampaignController extends Controller
         $failedCount = $counts['failed'];
         $reasons = $emailCampaign->logs()->where('status', 'failed')->selectRaw('error, COUNT(*) as n')->groupBy('error')->orderByDesc('n')->limit(6)->get();
 
-        return view('admin.email-campaigns.show', compact('emailCampaign', 'logs', 'counts', 'filter', 'q', 'links', 'failedCount', 'reasons'));
+        $live = $this->statsPayload($emailCampaign);
+        $safety = Deliverability::check($emailCampaign->from_email);
+
+        return view('admin.email-campaigns.show', compact('emailCampaign', 'logs', 'counts', 'filter', 'q', 'links', 'failedCount', 'reasons', 'live', 'safety'));
     }
 
     /** Live numbers for the show page while it is sending. */
     public function stats(EmailCampaign $emailCampaign)
     {
-        $c = $emailCampaign->fresh();
+        return response()->json($this->statsPayload($emailCampaign->fresh()));
+    }
 
-        return response()->json([
+    /** Everything the live sending panel shows; also printed into the page so it starts filled. */
+    private function statsPayload(EmailCampaign $c): array
+    {
+        $pace = EmailCampaignSender::pace($c);
+        $ms = fn ($t) => $t ? $t->getTimestampMs() : null;
+        $now = now();
+
+        $recent = $c->logs()->whereNotNull('sent_at')->orderByDesc('sent_at')->orderByDesc('id')->limit(8)
+            ->get(['id', 'email', 'name', 'status', 'error', 'sent_at', 'opened_at', 'clicked_at'])
+            ->map(fn ($l) => [
+                'id' => $l->id, 'email' => $l->email, 'name' => $l->name, 'status' => $l->status,
+                'error' => $l->error ? Str::limit($l->error, 90) : null, 'opened' => $l->opened_at !== null, 'clicked' => $l->clicked_at !== null,
+                'at' => site_time($l->sent_at)->format('H:i:s'), 'ts' => $ms($l->sent_at),
+            ]);
+
+        // the last hour in 5-minute steps, oldest first
+        $buckets = $c->logs()->where('status', 'sent')->where('sent_at', '>=', $now->copy()->subHour())
+            ->selectRaw('FLOOR(TIMESTAMPDIFF(SECOND, sent_at, ?) / 300) as b, COUNT(*) as n', [$now->toDateTimeString()])
+            ->groupBy('b')->pluck('n', 'b');
+        $timeline = collect(range(11, 0))->map(fn ($b) => (int) ($buckets[$b] ?? 0))->values();
+
+        $domains = $c->logs()->selectRaw("LOWER(SUBSTRING_INDEX(email, '@', -1)) as domain, COUNT(*) as total,
+                SUM(status = 'sent') as sent, SUM(status = 'failed') as failed, SUM(opened_at IS NOT NULL) as opened")
+            ->groupBy('domain')->orderByDesc('total')->limit(6)->get()
+            ->map(fn ($d) => ['domain' => $d->domain, 'total' => (int) $d->total, 'sent' => (int) $d->sent, 'failed' => (int) $d->failed, 'opened' => (int) $d->opened]);
+
+        $finishLabel = null;
+        if ($pace['finish_at']) {
+            $f = site_time($pace['finish_at']);
+            $today = site_time($now);
+            $finishLabel = ($f->isSameDay($today) ? 'today ' : ($f->isSameDay($today->copy()->addDay()) ? 'tomorrow ' : $f->format('M d') . ', ')) . $f->format('H:i');
+        }
+
+        return [
             'status' => $c->status, 'recipients' => $c->recipient_count, 'sent' => $c->sent_count, 'failed' => $c->failed_count,
-            'waiting' => $c->logs()->whereIn('status', ['pending', 'sending'])->count(),
-            'opened' => $c->opened_count, 'clicked' => $c->clicked_count, 'unsubscribed' => $c->unsubscribed_count,
-        ]);
+            'waiting' => $pace['remaining'], 'opened' => $c->opened_count, 'clicked' => $c->clicked_count, 'unsubscribed' => $c->unsubscribed_count,
+            'now' => $now->getTimestampMs(), 'start_at' => $c->status === 'scheduled' ? $ms($c->scheduled_at) : null,
+            'next_at' => $ms($pace['next_at']), 'finish_at' => $ms($pace['finish_at']), 'finish_label' => $finishLabel,
+            'hour_used' => $pace['hour_used'], 'hour_cap' => $pace['hour_cap'], 'day_used' => $pace['day_used'], 'day_cap' => $pace['day_cap'],
+            'waiting_for' => $pace['waiting_for'], 'speed' => $c->speedLabel(), 'account' => CampaignMailer::label(),
+            'recent' => $recent, 'timeline' => $timeline, 'domains' => $domains,
+        ];
     }
 
     /** The email exactly as recipients get it (for a sent campaign too). */
@@ -304,6 +347,79 @@ class EmailCampaignController extends Controller
         $suppression->delete();
 
         return back()->with('success', $suppression->email . ' can receive campaigns again.');
+    }
+
+    // ── campaign sending account ────────────────────────────────────────────
+
+    public function account()
+    {
+        $s = fn ($k, $d = null) => setting('campaign_smtp_' . $k, $d);
+        $cfg = [
+            'enabled' => $s('enabled') === '1', 'provider' => CampaignMailer::provider(),
+            'host' => (string) $s('host', ''), 'port' => (int) $s('port', 587), 'encryption' => (string) $s('encryption', 'tls'),
+            'username' => (string) $s('username', ''), 'has_password' => (string) $s('password', '') !== '',
+            'hourly' => (string) $s('hourly', ''), 'daily' => (string) $s('daily', ''),
+        ];
+
+        return view('admin.email-campaigns.account', [
+            'cfg' => $cfg, 'providers' => CampaignMailer::PROVIDERS,
+            'mainHost' => config('mail.default') === 'smtp' ? config('mail.mailers.smtp.host') : config('mail.default'),
+            'checks' => Deliverability::check(null),
+        ]);
+    }
+
+    public function saveAccount(Request $request)
+    {
+        $data = $request->validate([
+            'enabled'    => 'nullable|boolean',
+            'provider'   => 'required|in:' . implode(',', array_keys(CampaignMailer::PROVIDERS)),
+            'host'       => 'required_if:enabled,1|nullable|string|max:255|regex:/^[A-Za-z0-9.-]+$/',
+            'port'       => 'required|integer|between:1,65535',
+            'encryption' => 'required|in:tls,ssl,none',
+            'username'   => 'nullable|string|max:255',
+            'password'   => 'nullable|string|max:500',
+            'hourly'     => 'nullable|integer|min:1|max:1000000',
+            'daily'      => 'nullable|integer|min:1|max:10000000',
+        ], ['host.regex' => 'The server name looks wrong — e.g. smtp-relay.brevo.com']);
+
+        $values = [
+            'campaign_smtp_enabled' => $request->boolean('enabled') ? '1' : '0',
+            'campaign_smtp_provider' => $data['provider'], 'campaign_smtp_host' => trim((string) ($data['host'] ?? '')),
+            'campaign_smtp_port' => (string) $data['port'], 'campaign_smtp_encryption' => $data['encryption'],
+            'campaign_smtp_username' => trim((string) ($data['username'] ?? '')),
+            'campaign_smtp_hourly' => (string) ($data['hourly'] ?? ''), 'campaign_smtp_daily' => (string) ($data['daily'] ?? ''),
+        ];
+        // an empty password box keeps the saved one
+        if (trim((string) ($data['password'] ?? '')) !== '') {
+            $values['campaign_smtp_password'] = trim($data['password']);
+        }
+        \App\Models\Setting::setMany($values, 'email');
+        CampaignMailer::reset();
+        AuditLogger::log('email_campaign.account', 'Campaign sending account ' . ($values['campaign_smtp_enabled'] === '1' ? 'set to ' . $values['campaign_smtp_host'] : 'turned off'));
+
+        return back()->with('success', $values['campaign_smtp_enabled'] === '1'
+            ? 'Saved — campaigns now go through ' . $values['campaign_smtp_host'] . '. Send yourself a test below.'
+            : 'Saved — campaigns use your main email.');
+    }
+
+    /** A real test email through the campaign account, with the server's own error when it fails. */
+    public function testAccount(Request $request)
+    {
+        $request->validate(['to' => 'required|email']);
+        if (!CampaignMailer::enabled()) {
+            return response()->json(['ok' => false, 'message' => 'Turn the account on and save it first.'], 422);
+        }
+        try {
+            $from = setting('mail_from_address') ?: config('mail.from.address');
+            CampaignMailer::mailer()->html(
+                wrap_branded_email('<h2 style="margin:0 0 12px;">It works ✅</h2><p style="margin:0;">This test came through your campaign sending account (' . e(setting('campaign_smtp_host')) . '). Campaigns will be sent this way.</p>'),
+                fn ($m) => $m->to($request->input('to'))->from($from, setting('mail_from_name') ?: config('mail.from.name'))->subject('[TEST] Campaign sending account works')
+            );
+        } catch (\Throwable $e) {
+            return response()->json(['ok' => false, 'message' => EmailCampaignSender::readableError($e)], 422);
+        }
+
+        return response()->json(['ok' => true, 'message' => 'Sent to ' . $request->input('to') . ' — check the inbox (and spam folder).']);
     }
 
     // ── helpers ─────────────────────────────────────────────────────────────

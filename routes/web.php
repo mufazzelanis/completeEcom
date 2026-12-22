@@ -1028,6 +1028,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
         Route::post('email-campaigns/suppressions', [AdminEmailCampaignController::class, 'addSuppressions'])->name('email-campaigns.suppressions.store');
         Route::delete('email-campaigns/suppressions/{suppression}', [AdminEmailCampaignController::class, 'removeSuppression'])->name('email-campaigns.suppressions.destroy');
     });
+    // The campaign sending account holds an SMTP password: settings managers only.
+    // Registered before GET email-campaigns/{emailCampaign} so "account" isn't read as a campaign.
+    Route::middleware('permission:settings.manage')->group(function () {
+        Route::get('email-campaigns/account', [AdminEmailCampaignController::class, 'account'])->name('email-campaigns.account');
+        Route::post('email-campaigns/account', [AdminEmailCampaignController::class, 'saveAccount'])->name('email-campaigns.account.save');
+        Route::post('email-campaigns/account/test', [AdminEmailCampaignController::class, 'testAccount'])->middleware('throttle:6,1')->name('email-campaigns.account.test');
+    });
     Route::middleware('permission:crm.view')->group(function () {
         Route::get('email-campaigns/suppressions', [AdminEmailCampaignController::class, 'suppressions'])->name('email-campaigns.suppressions');
         Route::get('email-campaigns/deliverability', [AdminEmailCampaignController::class, 'deliverability'])->name('email-campaigns.deliverability');
