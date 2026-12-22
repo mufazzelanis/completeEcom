@@ -344,6 +344,23 @@ class EmailCampaignTest extends TestCase
             ->assertSee('Sending live')->assertSee('Inbox safety')->assertSee('campaignLive', false);
     }
 
+    public function test_rows_left_by_a_crashed_batch_are_sent_later_and_the_campaign_finishes(): void
+    {
+        $campaign = EmailCampaign::create(['name' => 'T', 'subject' => 'S', 'content' => '<p>x</p>', 'recipient_type' => 'custom', 'custom_emails' => "a@example.com\nb@example.com", 'per_minute' => 60, 'status' => 'draft']);
+        EmailCampaignSender::startSending($campaign);
+        // the batch claimed both rows, then the database went away before it sent anything
+        EmailCampaignLog::query()->update(['status' => 'sending']);
+
+        $this->travel(3)->minutes();
+        $this->artisan('email-campaigns:process');
+        $this->assertSame(0, $campaign->fresh()->sent_count); // still within a slow batch's time: left alone
+
+        $this->travel(10)->minutes();
+        $this->artisan('email-campaigns:process');
+        $this->assertSame(2, $campaign->fresh()->sent_count);
+        $this->assertSame('sent', $campaign->fresh()->status);
+    }
+
     public function test_pasted_bounces_are_suppressed_and_shown_on_the_report(): void
     {
         $campaign = EmailCampaign::create(['name' => 'T', 'subject' => 'S', 'content' => '<p>x</p>', 'recipient_type' => 'custom', 'custom_emails' => "a@example.com\nb@example.com", 'status' => 'draft']);

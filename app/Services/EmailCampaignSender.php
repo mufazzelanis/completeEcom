@@ -48,6 +48,11 @@ class EmailCampaignSender
         if ($campaign->status !== 'sending') {
             return; // paused (or finished) since the scheduler picked it up
         }
+        // A batch killed half-way (the database went away, a timeout) leaves its claimed rows on
+        // "sending" for ever, and the campaign would never finish: put them back in the queue.
+        $campaign->logs()->where('status', 'sending')->where('updated_at', '<', now()->subMinutes(10))
+            ->update(['status' => 'pending', 'updated_at' => now()]);
+
         $pace = self::pace($campaign);
         // an explicit batch size replaces the speed, never the account's hourly / daily limit
         $batchSize = $batchSize === null ? $pace['allowed'] : min($batchSize, $pace['room'] ?? PHP_INT_MAX);

@@ -23,7 +23,12 @@ class ProcessEmailCampaigns extends Command
         $sending = EmailCampaign::where('status', 'sending')->get();
 
         foreach ($sending as $campaign) {
-            EmailCampaignSender::processBatch($campaign);
+            // one campaign's failure (a bad row, a mail server hiccup) must not stop the others
+            try {
+                EmailCampaignSender::processBatch($campaign);
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         $this->info('Started ' . $due->count() . ' due campaign(s), processed a batch for ' . $sending->count() . ' sending campaign(s).');
