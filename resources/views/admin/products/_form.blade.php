@@ -389,8 +389,8 @@
             <template x-if="bundleItems.length === 0"><p class="text-sm text-gray-400 py-2">No bundle items.</p></template>
             <div class="space-y-3">
                 <template x-for="(item, i) in bundleItems" :key="i">
-                    <div class="grid grid-cols-12 gap-3 items-end bg-gray-50 rounded-xl px-4 py-3">
-                        <div class="col-span-5">
+                    <div class="grid grid-cols-2 sm:grid-cols-12 gap-3 items-end bg-gray-50 rounded-xl px-4 py-3">
+                        <div class="col-span-2 sm:col-span-5">
                             <label class="text-xs text-gray-500 mb-1 block">Product *</label>
                             <select :name="`bundle_items[${i}][product_id]`" x-model="item.product_id"
                                 class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -400,11 +400,11 @@
                                 </template>
                             </select>
                         </div>
-                        <div class="col-span-2">
+                        <div class="sm:col-span-2">
                             <label class="text-xs text-gray-500 mb-1 block">Qty</label>
                             <input type="number" :name="`bundle_items[${i}][quantity]`" x-model="item.quantity" min="1" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
-                        <div class="col-span-3">
+                        <div class="sm:col-span-3">
                             <label class="text-xs text-gray-500 mb-1 block">Discount %</label>
                             <input type="number" :name="`bundle_items[${i}][discount_pct]`" x-model="item.discount_pct" min="0" max="100" step="0.5" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>

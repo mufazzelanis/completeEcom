@@ -23,7 +23,7 @@
         </div>
     </div>
     <div class="text-center px-4"><div class="text-3xl font-bold text-gray-800">{{ number_format($contacts->total()) }}</div><div class="text-xs text-gray-400">people right now</div></div>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
         <a href="{{ route('admin.crm.segments.export', $segment) }}" data-turbo="false" class="border border-gray-200 hover:bg-gray-50 px-3.5 py-2 rounded-xl text-sm text-gray-700">Export CSV</a>
         <a href="{{ route('admin.crm.contacts.index', ['segment' => $segment->id]) }}" class="border border-gray-200 hover:bg-gray-50 px-3.5 py-2 rounded-xl text-sm text-gray-700" title="Open in the directory to tag or assign everyone in bulk">Bulk actions</a>
         @if($canManage)<a href="{{ route('admin.crm.segments.edit', $segment) }}" class="bg-gray-800 text-white px-3.5 py-2 rounded-xl text-sm hover:bg-gray-700">Edit rules</a>@endif
@@ -33,7 +33,7 @@
 <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
     <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-100"><tr class="text-xs text-gray-500 uppercase tracking-wider"><th class="px-4 py-3 text-left">Customer</th><th class="px-4 py-3 text-left">Stage</th><th class="px-4 py-3 text-right">Orders</th><th class="px-4 py-3 text-right">Spent</th><th class="px-4 py-3 text-left">Last order</th></tr></thead>
-        <tbody class="divide-y divide-gray-50">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
             @forelse($contacts as $c)
                 @php $lc = Ui::lifecycle($c->lifecycle_stage); @endphp
                 <tr class="hover:bg-gray-50">

@@ -2,7 +2,7 @@
 @section('title', 'Low Stock Alerts')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Low Stock Alerts</h1>
         <p class="text-sm text-gray-500 mt-1">Products at or below their low stock threshold</p>
@@ -35,7 +35,6 @@
     </a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
     <form method="GET" class="flex flex-wrap gap-3 items-end">
@@ -80,7 +79,7 @@
                         </div>
                     </div>
                 </td>
-                <td class="px-6 py-3 text-sm text-gray-500">{{ $product->category->name }}</td>
+                <td class="px-6 py-3 text-sm text-gray-500">{{ $product->category->name ?? '—' }}</td>
                 <td class="px-6 py-3 text-center">
                     <span class="text-lg font-bold {{ $product->stock == 0 ? 'text-red-600' : 'text-yellow-600' }}">{{ $product->stock }}</span>
                 </td>

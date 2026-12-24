@@ -120,7 +120,7 @@ $logos = [
          here too instead of only Primary/Accent having anything to point at. --}}
     <div class="border-t pt-4 mt-2">
         <p class="text-xs font-medium text-gray-500 mb-2">Preview:</p>
-        <div class="rounded-xl border p-4 bg-gray-50">
+        <div class="rounded-xl border p-4 bg-[#f9fafb]">
             <div class="flex items-center gap-3 mb-3">
                 @if(setting_file_url('site_logo'))
                     <img src="{{ setting_file_url('site_logo') }}" class="h-8 object-contain">

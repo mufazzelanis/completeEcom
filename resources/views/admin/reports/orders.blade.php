@@ -20,7 +20,7 @@
             <option value="month" {{ $groupBy === 'month' ? 'selected' : '' }}>Monthly</option>
         </select>
         <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-indigo-700 transition">Apply</button>
-        <div class="flex gap-2 ml-auto">
+        <div class="flex flex-wrap gap-2 ml-auto">
             @foreach([['7d','7 Days'],['30d','30 Days'],['90d','90 Days'],['ytd','Year to Date']] as [$preset,$label])
             <a href="{{ route('admin.reports.orders', ['from' => match($preset){ '7d'=>site_now()->subDays(6)->toDateString(), '30d'=>site_now()->subDays(29)->toDateString(), '90d'=>site_now()->subDays(89)->toDateString(), 'ytd'=>site_now()->startOfYear()->toDateString() }, 'to' => site_now()->toDateString()]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $label }}</a>
@@ -30,7 +30,7 @@
 </div>
 
 {{-- Summary Cards --}}
-<div class="grid grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+<div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
     @php
     $statuses = [
         ['Total', $summary->total ?? 0, 'text-gray-800', 'bg-gray-50'],
@@ -44,14 +44,14 @@
     @foreach($statuses as [$label, $value, $tc, $bg])
     <div class="bg-white rounded-2xl shadow-sm p-4 {{ $bg }} border border-gray-100">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{{ $label }}</p>
-        <p class="text-2xl font-bold {{ $tc }}">{{ number_format($value) }}</p>
+        <p class="text-2xl font-bold {{ $tc }} break-all">{{ number_format($value) }}</p>
     </div>
     @endforeach
 </div>
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
     {{-- Order Volume Chart --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm p-6">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-4">Order Volume Trend</h3>
         <canvas id="orderTrendChart" height="120"></canvas>
     </div>
@@ -119,12 +119,12 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
     <div class="bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-2">Average Order Value</h3>
-        <p class="text-3xl font-bold text-indigo-600 mb-1">৳{{ number_format($summary->avg_order_value ?? 0, 2) }}</p>
+        <p class="text-3xl font-bold text-indigo-600 mb-1 break-all">৳{{ number_format($summary->avg_order_value ?? 0, 2) }}</p>
         <p class="text-xs text-gray-400">Across all {{ number_format($summary->total ?? 0) }} orders in period</p>
     </div>
     <div class="bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-2">Total Revenue (Period)</h3>
-        <p class="text-3xl font-bold text-green-600 mb-1">৳{{ number_format($summary->total_revenue ?? 0, 2) }}</p>
+        <p class="text-3xl font-bold text-green-600 mb-1 break-all">৳{{ number_format($summary->total_revenue ?? 0, 2) }}</p>
         <p class="text-xs text-gray-400">Excluding cancelled & refunded</p>
     </div>
 </div>
@@ -148,7 +148,7 @@
                     <th class="px-6 py-3 text-right">Avg Value</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-50">
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                 @forelse($orderTrend as $row)
                 <tr class="hover:bg-gray-50">
                     <td class="px-6 py-3 font-medium text-gray-700">{{ $row->period }}</td>
@@ -175,7 +175,7 @@
         <h3 class="font-semibold text-gray-800">Pending Orders (Latest)</h3>
         <a href="{{ route('admin.orders.index', ['status'=>'pending']) }}" class="text-xs text-indigo-600 hover:text-indigo-800">View all →</a>
     </div>
-    <div class="divide-y divide-gray-50">
+    <div class="divide-y divide-gray-50 dark:divide-gray-800">
         @foreach($recentPending as $order)
         <div class="px-6 py-3 flex items-center justify-between">
             <div>

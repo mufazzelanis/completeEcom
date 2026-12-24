@@ -42,10 +42,10 @@
                     @forelse($rows as $row)
                         <tr>
                             <td class="px-5 py-2.5"><p class="font-medium text-gray-800 dark:text-gray-100 break-all">{{ $row->email }}</p>@if($row->note)<p class="text-xs text-gray-400">{{ $row->note }}</p>@endif</td>
-                            <td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ ['unsubscribed' => 'bg-gray-100 text-gray-600', 'bounced' => 'bg-red-100 text-red-600', 'complained' => 'bg-orange-100 text-orange-700', 'manual' => 'bg-slate-100 text-slate-600'][$row->reason] ?? 'bg-gray-100 text-gray-600' }}">{{ $reasons[$row->reason] ?? ucfirst($row->reason) }}</span></td>
+                            <td class="px-5 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ ['unsubscribed' => 'bg-gray-100 text-gray-600', 'bounced' => 'bg-red-100 text-red-600', 'complained' => 'bg-orange-100 text-orange-700', 'manual' => 'bg-slate-100 text-slate-600 dark:bg-gray-800 dark:text-gray-300'][$row->reason] ?? 'bg-gray-100 text-gray-600' }}">{{ $reasons[$row->reason] ?? ucfirst($row->reason) }}</span></td>
                             <td class="px-5 py-2.5 text-xs text-gray-500">{{ site_time($row->created_at)->format('M d, Y') }}</td>
                             <td class="px-5 py-2.5 text-right">
-                                <form action="{{ route('admin.email-campaigns.suppressions.destroy', $row) }}" method="POST" onsubmit="return uiConfirm(event, 'Allow {{ $row->email }} to receive campaigns again?{{ $row->reason === 'unsubscribed' ? ' They unsubscribed themselves — only do this if they asked.' : '' }}')">
+                                <form action="{{ route('admin.email-campaigns.suppressions.destroy', $row) }}" method="POST" onsubmit="return uiConfirm(event, @js('Allow ' . $row->email . ' to receive campaigns again?' . ($row->reason === 'unsubscribed' ? ' They unsubscribed themselves — only do this if they asked.' : '')))">
                                     @csrf @method('DELETE')
                                     <button class="text-xs font-medium text-red-500 hover:text-red-700">Remove</button>
                                 </form>

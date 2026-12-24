@@ -356,6 +356,7 @@ Route::middleware('auth')->group(function () {
 
         // Security / Login Activity
         Route::get('/security', [SecurityController::class, 'index'])->name('security');
+        Route::post('/security/sign-out-others', [SecurityController::class, 'signOutOthers'])->middleware('throttle:5,1')->name('security.sign-out-others');
 
         // Two-factor authentication — opt-in, unlike the admin version (see
         // App\Http\Controllers\TwoFactorController's docblock).

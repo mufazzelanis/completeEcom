@@ -29,8 +29,8 @@
                 <h3 class="text-sm font-semibold text-gray-700 mb-3">Select Items to Return</h3>
                 <div class="space-y-3">
                     @foreach($order->items as $item)
-                    <div class="flex items-center justify-between p-4 border border-gray-100 rounded-xl hover:border-orange-200 transition">
-                        <div class="flex-1">
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-4 border border-gray-100 rounded-xl hover:border-orange-200 transition">
+                        <div class="flex-1 min-w-0">
                             <p class="text-sm font-medium text-gray-800">{{ $item->product_name }}</p>
                             <p class="text-xs text-gray-400">Ordered: {{ $item->quantity }} × ৳{{ number_format($item->price, 2) }}</p>
                         </div>

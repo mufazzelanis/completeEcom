@@ -2,7 +2,7 @@
 @section('title', 'Categories')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <p class="text-sm text-gray-500">Manage product categories — nest as many levels deep as you need: category → subcategory → sub-subcategory → ...</p>
     <a href="{{ route('admin.categories.create') }}" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition flex items-center space-x-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -119,7 +119,7 @@
                             <a href="{{ route('admin.categories.create', ['parent_id' => $category->id]) }}" class="text-gray-400 hover:text-indigo-600 text-sm font-medium" title="Add a category under {{ $category->name }}">+ Sub</a>
                             <a href="{{ route('admin.categories.edit', $category) }}" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Edit</a>
                             <form action="{{ route('admin.categories.destroy', $category) }}" method="POST"
-                                onsubmit="return uiConfirm(event, 'Delete \'{{ $category->name }}\'? Products in this category may be affected.')">
+                                onsubmit="return uiConfirm(event, 'Delete \'' + {{ Js::from($category->name) }} + '\'? Products in this category may be affected.')">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="text-red-500 hover:text-red-700 text-sm font-medium">Delete</button>
                             </form>

@@ -12,14 +12,14 @@
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0 scale-95"
          x-transition:enter-end="opacity-100 scale-100">
-        <div class="flex items-center justify-between bg-green-50 border border-green-200 rounded-xl px-4 py-3">
+        <div class="flex items-center justify-between bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-xl px-4 py-3">
             <div class="flex items-center gap-2.5">
                 <svg class="w-8 h-8 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="10" class="coupon-check-ring" fill="currentColor" fill-opacity="0.12"/>
                     <path class="coupon-check-mark" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M7 12.5l3 3 7-7"/>
                 </svg>
                 <div>
-                    <p class="text-sm font-semibold text-green-700" x-text="appliedCode"></p>
+                    <p class="text-sm font-semibold text-green-700 dark:text-green-400" x-text="appliedCode"></p>
                     <p class="text-xs text-green-500">Discount applied!</p>
                 </div>
             </div>
@@ -32,7 +32,7 @@
 
     <form x-show="!applied" @submit.prevent="apply" class="flex space-x-2">
         <input type="text" name="code" x-model="code" placeholder="Enter coupon or promo code"
-            :class="error ? 'coupon-shake border-red-400 ring-2 ring-red-100' : 'border-gray-200'"
+            :class="error ? 'coupon-shake border-red-400 ring-2 ring-red-100 dark:ring-red-500/30' : 'border-gray-200'"
             class="flex-1 min-w-0 border rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 uppercase transition-colors"
             @animationend="$el.classList.remove('coupon-shake')">
         <button type="submit" :disabled="loading || !code.trim()"

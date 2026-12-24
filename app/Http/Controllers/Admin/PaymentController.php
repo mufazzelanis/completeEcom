@@ -37,7 +37,7 @@ class PaymentController extends Controller
             $query->where('created_at', '<=', from_site_time($request->date_to, true));
         }
 
-        $payments = $query->latest()->paginate(25);
+        $payments = $query->latest()->paginate(25)->withQueryString();
 
         $methods = Payment::select('payment_method_slug', 'payment_method_name')
             ->distinct()->orderBy('payment_method_name')->get();

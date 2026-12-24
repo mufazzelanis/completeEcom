@@ -49,9 +49,9 @@
                 return 'Assalamu alaikum ' + cfg.first + ', this is ' + cfg.site + '. Thank you for shopping with us!' + c + ' — ' + cfg.siteUrl;
             },
             get msgLink() {
-                if (this.msgChannel === 'whatsapp') return cfg.wa ? 'https://wa.me/' + cfg.wa + '?text=' + encodeURIComponent(this.message) : '#';
-                if (this.msgChannel === 'sms') return cfg.phone ? 'sms:' + cfg.phone + '?body=' + encodeURIComponent(this.message) : '#';
-                return cfg.email ? 'mailto:' + cfg.email + '?subject=' + encodeURIComponent('A little something from ' + cfg.site) + '&body=' + encodeURIComponent(this.message) : '#';
+                if (this.msgChannel === 'whatsapp') return cfg.wa ? 'https://wa.me/' + cfg.wa + '?text=' + encodeURIComponent(this.message) : null;
+                if (this.msgChannel === 'sms') return cfg.phone ? 'sms:' + cfg.phone + '?body=' + encodeURIComponent(this.message) : null;
+                return cfg.email ? 'mailto:' + cfg.email + '?subject=' + encodeURIComponent('A little something from ' + cfg.site) + '&body=' + encodeURIComponent(this.message) : null;
             },
             // Every "reach out" click is written to the timeline so nobody double-calls the same customer.
             track(type, subject) {
@@ -177,7 +177,7 @@
                             <li class="ml-6 relative">
                                 @switch($item['kind'])
                                     @case('order')
-                                        <span class="absolute -left-[2.15rem] top-0.5 w-6 h-6 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center ring-4 ring-white"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icons['order'] }}"/></svg></span>
+                                        <span class="absolute -left-[2.15rem] top-0.5 w-6 h-6 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center ring-4 ring-white dark:ring-gray-900"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icons['order'] }}"/></svg></span>
                                         <div class="flex flex-wrap items-center gap-2 text-sm">
                                             <a href="{{ route('admin.orders.show', $model->id) }}" class="font-semibold text-indigo-600 hover:underline">Order {{ $model->order_number }}</a>
                                             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $model->status_badge }}">{{ ucfirst($model->status) }}</span>
@@ -186,16 +186,16 @@
                                         </div>
                                         @break
                                     @case('task')
-                                        <span class="absolute -left-[2.15rem] top-0.5 w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center ring-4 ring-white"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icons['task'] }}"/></svg></span>
+                                        <span class="absolute -left-[2.15rem] top-0.5 w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center ring-4 ring-white dark:ring-gray-900"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icons['task'] }}"/></svg></span>
                                         <div class="text-sm text-gray-600">Task completed: <span class="font-medium text-gray-800">{{ $model->title }}</span></div>
                                         @break
                                     @case('lead')
-                                        <span class="absolute -left-[2.15rem] top-0.5 w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center ring-4 ring-white"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icons['lead'] }}"/></svg></span>
+                                        <span class="absolute -left-[2.15rem] top-0.5 w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center ring-4 ring-white dark:ring-gray-900"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icons['lead'] }}"/></svg></span>
                                         <div class="text-sm text-gray-600">Lead created (<a href="{{ route('admin.crm.leads.show', $model) }}" class="text-indigo-600 hover:underline">{{ \App\Models\Crm\CrmLead::STAGES[$model->stage]['label'] }}</a>) — {{ \Illuminate\Support\Str::limit($model->interest, 90) }}</div>
                                         @break
                                     @default
                                         @php $system = $model->meta['system'] ?? false; @endphp
-                                        <span class="absolute -left-[2.15rem] top-0.5 w-6 h-6 rounded-full flex items-center justify-center ring-4 ring-white {{ $system ? 'bg-gray-100 text-gray-400' : 'bg-indigo-100 text-indigo-600' }}"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icons[$model->type] ?? $icons['note'] }}"/></svg></span>
+                                        <span class="absolute -left-[2.15rem] top-0.5 w-6 h-6 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-gray-900 {{ $system ? 'bg-gray-100 text-gray-400' : 'bg-indigo-100 text-indigo-600' }}"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $icons[$model->type] ?? $icons['note'] }}"/></svg></span>
                                         <div class="flex items-start gap-2">
                                             <div class="min-w-0 flex-1 {{ $model->is_pinned ? 'bg-amber-50 border border-amber-200 rounded-lg p-2.5 -m-1' : '' }}">
                                                 <div class="flex flex-wrap items-center gap-2 text-sm">
@@ -226,7 +226,7 @@
                 <div x-show="tab === 'orders'" x-cloak class="p-5 overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead><tr class="text-xs text-gray-400 uppercase text-left"><th class="pb-2">Order</th><th class="pb-2">Date</th><th class="pb-2">Status</th><th class="pb-2 text-right">Items</th><th class="pb-2 text-right">Total</th></tr></thead>
-                        <tbody class="divide-y divide-gray-50">
+                        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                             @forelse($orders as $o)
                                 <tr>
                                     <td class="py-2.5"><a href="{{ route('admin.orders.show', $o->id) }}" class="text-indigo-600 font-medium hover:underline">{{ $o->order_number }}</a></td>
@@ -324,7 +324,7 @@
 
     {{-- Message / coupon modal --}}
     <div x-show="showMsg" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" @keydown.escape.window="showMsg = false">
-        <div @click.outside="showMsg = false" class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-3">
+        <div @click.outside="showMsg = false" class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-3">
             <h3 class="text-lg font-semibold text-gray-800">Reach out to {{ $contact->name }}</h3>
             <div class="flex gap-1.5">
                 @foreach(['whatsapp' => 'WhatsApp', 'sms' => 'SMS', 'email' => 'E-mail'] as $k => $l)
@@ -340,9 +340,10 @@
             <label class="block text-sm text-gray-600">Message
                 <textarea rows="4" :value="message" @input="custom = $event.target.value" class="{{ $sel }} mt-1"></textarea></label>
             <p class="text-xs text-gray-400">Opens your WhatsApp / SMS / mail app with this text ready to send, and logs it on the timeline.</p>
+            <p x-show="!msgLink" x-cloak class="text-xs text-red-600" x-text="msgChannel === 'email' ? 'No email on file for this customer.' : 'No phone on file for this customer.'"></p>
             <div class="flex justify-end gap-2">
                 <button type="button" @click="showMsg = false" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancel</button>
-                <a :href="msgLink" target="_blank" rel="noopener" @click="sendMsg()" class="px-5 py-2 text-sm bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium">Open &amp; log</a>
+                <a :href="msgLink" target="_blank" rel="noopener" @click="msgLink ? sendMsg() : $event.preventDefault()" :aria-disabled="!msgLink" :class="msgLink ? 'hover:bg-emerald-600' : 'opacity-50 cursor-not-allowed'" class="px-5 py-2 text-sm bg-emerald-500 text-white rounded-lg font-medium">Open &amp; log</a>
             </div>
         </div>
     </div>
@@ -350,7 +351,7 @@
     {{-- Add task --}}
     @if($canManage)
     <div x-show="showTask" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" @keydown.escape.window="showTask = false">
-        <form method="POST" action="{{ route('admin.crm.tasks.store') }}" @click.outside="showTask = false" class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-3">
+        <form method="POST" action="{{ route('admin.crm.tasks.store') }}" @click.outside="showTask = false" class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-3">
             @csrf <input type="hidden" name="contact_id" value="{{ $contact->id }}">
             <h3 class="text-lg font-semibold text-gray-800">New task for {{ $contact->name }}</h3>
             <label class="block text-sm text-gray-600">Title *<input name="title" required maxlength="250" class="{{ $sel }} mt-1"></label>

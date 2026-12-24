@@ -24,7 +24,8 @@ window.flashSaleForm = function (init) {
     return {
         ...init,
         now: Date.now(),
-        init() { setInterval(() => this.now = Date.now(), 1000); },
+        init() { this._tick = setInterval(() => this.now = Date.now(), 1000); },
+        destroy() { clearInterval(this._tick); },
         grad(key) {
             const t = this.themes[key];
             const [a, b, c] = key === 'custom' || !t.from ? [this.color, shade(this.color, -.12), shade(this.color, -.3)] : [t.from, t.via, t.to];

@@ -23,7 +23,7 @@
         @if($canManage)<button type="button" @click="showAdd = true" class="ml-auto bg-orange-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-orange-700">+ New task</button>@endif
     </div>
 
-    <div class="bg-white rounded-2xl shadow-sm divide-y divide-gray-50">
+    <div class="bg-white rounded-2xl shadow-sm divide-y divide-gray-50 dark:divide-gray-800">
         @forelse($tasks as $t)
             <div class="flex items-center gap-3 px-4 py-3.5 {{ $t->status === 'done' ? 'opacity-60' : '' }}">
                 @if($canManage)
@@ -63,7 +63,7 @@
 
     @if($canManage)
     <div x-show="showAdd" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" @keydown.escape.window="showAdd = false">
-        <form method="POST" action="{{ route('admin.crm.tasks.store') }}" @click.outside="showAdd = false" class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-3">
+        <form method="POST" action="{{ route('admin.crm.tasks.store') }}" @click.outside="showAdd = false" class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-3">
             @csrf <input type="hidden" name="_form" value="task">
             @if($prefillContact)<input type="hidden" name="contact_id" value="{{ $prefillContact->id }}">@endif
             <h3 class="text-lg font-semibold text-gray-800">{{ $prefillContact ? 'New task for ' . $prefillContact->name : 'New task' }}</h3>

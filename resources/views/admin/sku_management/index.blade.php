@@ -2,7 +2,7 @@
 @section('title', 'SKU Management')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">SKU Management</h1>
         <p class="text-sm text-gray-500 mt-1">Bulk edit and generate SKUs for all products</p>
@@ -14,7 +14,6 @@
     @endif
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
     <form method="GET" class="flex flex-wrap gap-3 items-end">
@@ -40,7 +39,7 @@
 @csrf
 
 <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
-    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+    <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-gray-500">{{ $products->total() }} products</p>
         <button type="submit" class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">Save All SKUs</button>
     </div>
@@ -68,7 +67,7 @@
                         <p class="text-sm font-medium text-gray-800 max-w-52 truncate">{{ $product->name }}</p>
                     </div>
                 </td>
-                <td class="px-6 py-3 text-sm text-gray-500">{{ $product->category->name }}</td>
+                <td class="px-6 py-3 text-sm text-gray-500">{{ $product->category->name ?? '—' }}</td>
                 <td class="px-6 py-3 text-center">
                     <span class="px-2 py-0.5 rounded-full text-xs font-medium {{ $product->typeBadge() }}">{{ ucfirst($product->type ?? 'simple') }}</span>
                 </td>
@@ -79,11 +78,9 @@
                 </td>
                 <td class="px-6 py-3 text-center">
                     @if(!$product->sku)
-                    <form action="{{ route('admin.sku-management.generate') }}" method="POST">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <button type="submit" class="text-xs bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">Auto</button>
-                    </form>
+                    {{-- formaction, not a nested <form>: a form inside the bulk-save form closes it early --}}
+                    <button type="submit" formaction="{{ route('admin.sku-management.generate') }}" name="product_id" value="{{ $product->id }}"
+                        class="text-xs bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">Auto</button>
                     @else
                     <span class="text-xs text-green-600">✓</span>
                     @endif

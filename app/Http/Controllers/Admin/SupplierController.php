@@ -20,7 +20,7 @@ class SupplierController extends Controller
             });
         }
 
-        $suppliers = $query->orderBy('name')->paginate(20);
+        $suppliers = $query->orderBy('name')->paginate(20)->withQueryString();
         return view('admin.suppliers.index', compact('suppliers'));
     }
 

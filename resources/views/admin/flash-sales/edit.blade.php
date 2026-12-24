@@ -94,7 +94,7 @@ window.flashDeals = function (rows, searchUrl) {
             <p class="text-xs text-gray-500">{{ $flashSale->starts_at->copy()->timezone($tz)->format('M d, g:i A') }} → {{ $flashSale->ends_at->copy()->timezone($tz)->format('M d, Y g:i A') }} · {{ $tz }}</p>
         </div>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
         <a href="{{ $flashSale->url }}" target="_blank" class="rounded-xl border border-gray-200 px-3.5 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">View on site ↗</a>
         <form action="{{ route('admin.flash-sales.duplicate', $flashSale) }}" method="POST">@csrf
             <button class="rounded-xl border border-gray-200 px-3.5 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50">Duplicate</button>
@@ -105,12 +105,6 @@ window.flashDeals = function (rows, searchUrl) {
     </div>
 </div>
 
-@if(session('success'))
-<div class="bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 mb-5 text-sm">{{ session('success') }}</div>
-@endif
-@if($errors->any())
-<div class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 mb-5 text-sm">{{ $errors->first() }}</div>
-@endif
 
 {{-- Performance --}}
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
@@ -196,11 +190,11 @@ window.flashDeals = function (rows, searchUrl) {
     @csrf @method('PUT')
     <div class="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
         <h2 class="font-bold text-gray-800">Deals in this sale (<span x-text="rows.length"></span>)</h2>
-        <div class="flex items-center gap-2 text-xs" x-show="rows.length">
+        <div class="flex flex-wrap items-center gap-2 text-xs" x-show="rows.length">
             <span class="text-gray-500 font-semibold">Apply to all:</span>
             <select x-model="bulk.type" class="rounded-lg border border-gray-200 px-2 py-1.5 text-xs"><option value="percentage">% off</option><option value="fixed">৳ off</option></select>
             <input type="number" x-model="bulk.value" min="0.01" step="0.01" class="w-20 rounded-lg border border-gray-200 px-2 py-1.5 text-xs">
-            <button type="button" @click="applyAll()" class="rounded-lg bg-gray-900 text-white px-3 py-1.5 font-semibold">Apply</button>
+            <button type="button" @click="applyAll()" class="rounded-lg bg-gray-900 dark:bg-gray-700 text-white px-3 py-1.5 font-semibold">Apply</button>
         </div>
     </div>
     <div class="overflow-x-auto">

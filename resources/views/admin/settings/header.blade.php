@@ -17,7 +17,7 @@
                 <option value="clean" @selected(setting('header_layout','default')==='clean')>Clean (delivery area, labelled icons, category tabs)</option>
             </select>
         </div>
-        <div class="flex items-end gap-4">
+        <div class="flex flex-wrap items-end gap-4">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="hidden" name="sticky_header" value="0">
                 <input type="checkbox" name="sticky_header" value="1" class="rounded text-orange-600"

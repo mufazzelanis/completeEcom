@@ -145,13 +145,13 @@
             </div>
         </div>
 
-        <div class="flex items-center justify-end mt-6">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 sm:gap-0 mt-6">
             <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
             </a>
 
-            <x-primary-button class="ms-4">
-                <span x-text="accountType === 'vendor' ? '{{ __('Submit seller application') }}' : '{{ __('Register') }}'"></span>
+            <x-primary-button class="w-full sm:w-auto sm:ms-3 justify-center">
+                <span x-text="accountType === 'vendor' ? '{{ __('Submit seller application') }}' : '{{ __('Register') }}'">{{ $accountType === 'vendor' ? __('Submit seller application') : __('Register') }}</span>
             </x-primary-button>
         </div>
     </form>

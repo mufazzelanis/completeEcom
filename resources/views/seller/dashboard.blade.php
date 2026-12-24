@@ -3,8 +3,8 @@
 @section('pageTitle', 'Dashboard')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
-    <div>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="min-w-0">
         <h1 class="text-xl font-bold text-gray-800">Welcome, {{ $vendor->business_name }}</h1>
         <p class="text-sm text-gray-500 mt-0.5">Here's how your shop is doing.</p>
     </div>

@@ -2,7 +2,7 @@
 @section('title', 'Homepage Sections')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Homepage Sections</h1>
         <p class="text-sm text-gray-500 mt-1">Control what shows on your storefront homepage — Featured Products, Top Selling, New Arrivals, and any custom section you add.</p>
@@ -13,8 +13,6 @@
     </a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
     <table class="w-full">
@@ -67,12 +65,14 @@
                         </button>
                     </form>
                 </td>
-                <td class="px-6 py-3 text-right flex items-center justify-end gap-3">
-                    <a href="{{ route('admin.home-sections.edit', $section) }}" class="text-orange-600 text-sm hover:text-orange-800">Edit</a>
-                    <form action="{{ route('admin.home-sections.destroy', $section) }}" method="POST" onsubmit="return uiConfirm(event, 'Remove this homepage section?')">
-                        @csrf @method('DELETE')
-                        <button class="text-red-500 text-sm hover:text-red-700">Delete</button>
-                    </form>
+                <td class="px-6 py-3 text-right">
+                    <div class="flex items-center justify-end gap-3">
+                        <a href="{{ route('admin.home-sections.edit', $section) }}" class="text-orange-600 text-sm hover:text-orange-800">Edit</a>
+                        <form action="{{ route('admin.home-sections.destroy', $section) }}" method="POST" onsubmit="return uiConfirm(event, 'Remove this homepage section?')">
+                            @csrf @method('DELETE')
+                            <button class="text-red-500 text-sm hover:text-red-700">Delete</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             @empty

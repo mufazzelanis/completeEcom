@@ -87,6 +87,8 @@
     // clicked (standard SubmitEvent.submitter) can carry its own data-loader-message to
     // override the form's default — e.g. one form with both an "Add to Cart" and a "Buy Now"
     // button shows the right wording for whichever was actually pressed.
+    if (!window.__mvDlBound) {
+    window.__mvDlBound = 1;
     document.addEventListener('submit', function (e) {
         const form = e.target;
         if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-show-loader')) return;
@@ -99,4 +101,7 @@
         // case something prevents that navigation from ever completing.
         setTimeout(hideDeliveryLoader, 20000);
     });
+    // never cache a Turbo snapshot with the overlay showing (Back would reopen it)
+    document.addEventListener('turbo:before-cache', hideDeliveryLoader);
+    }
 </script>

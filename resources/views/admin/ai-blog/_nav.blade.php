@@ -25,11 +25,6 @@
         </nav>
     </div>
 
-    @foreach(['success' => 'bg-green-50 text-green-800 ring-green-200 dark:ring-green-500/30', 'warning' => 'bg-amber-50 text-amber-800 ring-amber-200 dark:ring-amber-500/30', 'error' => 'bg-red-50 text-red-800 ring-red-200 dark:ring-red-500/30'] as $type => $cls)
-        @if(session($type))
-            <div class="mt-4 rounded-xl ring-1 px-4 py-3 text-sm {{ $cls }}">{{ session($type) }}</div>
-        @endif
-    @endforeach
     @if($errors->any())
         <div class="mt-4 rounded-xl ring-1 ring-red-200 dark:ring-red-500/30 bg-red-50 px-4 py-3 text-sm text-red-800">
             @foreach($errors->all() as $error)<p>• {{ $error }}</p>@endforeach

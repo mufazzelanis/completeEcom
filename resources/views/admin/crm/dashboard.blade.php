@@ -26,7 +26,7 @@
                 <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">{{ $label }}</span>
                 <span class="w-2 h-2 rounded-full {{ Ui::dot($color) }}"></span>
             </div>
-            <div class="mt-2 text-2xl font-bold text-gray-800 group-hover:text-orange-600 transition">{{ $value }}</div>
+            <div class="mt-2 text-2xl font-bold text-gray-800 group-hover:text-orange-600 transition break-all">{{ $value }}</div>
             <div class="text-xs text-gray-400 mt-0.5 truncate">{{ $sub }}</div>
         </a>
     @endforeach
@@ -134,7 +134,7 @@
 
 <div class="bg-white rounded-2xl shadow-sm p-5">
     <h3 class="font-semibold text-gray-800 mb-3">Recent team activity</h3>
-    <div class="divide-y divide-gray-50">
+    <div class="divide-y divide-gray-50 dark:divide-gray-800">
         @forelse($recent as $a)
             <div class="py-2.5 flex items-start gap-3 text-sm">
                 <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mt-0.5">{{ $a->type }}</span>
@@ -153,9 +153,10 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     if (!window.Chart) return;
-    var dark = document.documentElement.classList.contains('dark');
-    var grid = dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.05)';
-    var tick = dark ? '#9ca3af' : '#6b7280';
+    // Functions, not values: re-read on every redraw, so a theme toggle recolors the axes too.
+    var dark = function () { return document.documentElement.classList.contains('dark'); };
+    var grid = function () { return dark() ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.05)'; };
+    var tick = function () { return dark() ? '#9ca3af' : '#6b7280'; };
     new Chart(document.getElementById('growthChart'), {
         type: 'line',
         data: { labels: @json($growth->pluck('label')), datasets: [{ label: 'New contacts', data: @json($growth->pluck('n')), borderColor: '#ea580c', backgroundColor: 'rgba(234,88,12,.12)', fill: true, tension: .35, pointRadius: 3 }] },

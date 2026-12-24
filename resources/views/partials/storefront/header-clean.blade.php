@@ -58,6 +58,7 @@
     .chx-flash em { font-style: normal; font-weight: 600; color: rgb(var(--accent-600)); }
     .chx-flash:hover { color: rgb(var(--brand-700)); }
     .dark .chx-flash { color: #f3f4f6; }
+    .dark .chx-flash em { color: rgb(var(--accent-400)); }
     .chx-bolt { display: inline-block; animation: chx-zap 2.4s ease-in-out infinite; }
     @keyframes chx-zap { 0%, 70%, 100% { transform: none; } 75% { transform: scale(1.35) rotate(-12deg); } 85% { transform: scale(1.1) rotate(8deg); } }
     .chx-muted { color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 18rem; }

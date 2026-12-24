@@ -4,8 +4,9 @@
 @php
     use App\Support\CrmUi as Ui;
     $canManage = auth()->user()->hasPermission('crm.manage');
-    $filterKeys = ['q', 'lifecycle_stage', 'rfm_segment', 'tag', 'owner', 'city', 'source', 'status', 'vip', 'account', 'min_spent', 'max_spent', 'inactive_days', 'segment', 'sort'];
-    $filterCount = collect($filterKeys)->reject(fn ($k) => in_array($k, ['sort', 'q']) || ! request()->filled($k))->count();
+    $filterKeys = ['q', 'lifecycle_stage', 'rfm_segment', 'tag', 'owner', 'city', 'source', 'status', 'vip', 'account', 'min_spent', 'max_spent', 'inactive_days', 'segment', 'sort', 'rfm_r', 'rfm_f'];
+    $filterCount = collect($filterKeys)->reject(fn ($k) => in_array($k, ['sort', 'q', 'rfm_r', 'rfm_f']) || ! request()->filled($k))->count();
+    $rfmCell = collect(['R' => request('rfm_r'), 'F' => request('rfm_f')])->filter(fn ($v) => in_array((int) $v, [1, 2, 3, 4, 5], true));
     $activeFilters = collect($filterKeys)->reject(fn ($k) => in_array($k, ['sort']) || ! request()->filled($k))->count();
 @endphp
 
@@ -23,7 +24,7 @@
     {{-- Toolbar --}}
     <div class="flex flex-wrap items-center gap-2 mb-4">
         <form method="GET" class="flex-1 min-w-[220px] flex items-center gap-2">
-            @foreach(['sort'] as $keep)@if(request()->filled($keep))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif @endforeach
+            @foreach(['sort', 'rfm_r', 'rfm_f'] as $keep)@if(request()->filled($keep))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif @endforeach
             <div class="relative flex-1">
                 <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Search name, phone or e-mail…" class="w-full border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
@@ -49,6 +50,7 @@
     {{-- Filters --}}
     <form method="GET" x-show="showFilters" x-cloak class="bg-white rounded-2xl shadow-sm p-4 mb-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
         <input type="hidden" name="q" value="{{ request('q') }}">
+        @foreach(['rfm_r', 'rfm_f'] as $keep)@if(request()->filled($keep))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif @endforeach
         @php $sel = 'w-full border border-gray-200 rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400'; @endphp
         <label class="block"><span class="text-xs text-gray-500">Lifecycle</span>
             <select name="lifecycle_stage" class="{{ $sel }}"><option value="">Any</option>
@@ -98,6 +100,15 @@
         </div>
     </form>
 
+    @if($rfmCell->isNotEmpty())
+    <div class="mb-4">
+        <a href="{{ route('admin.crm.contacts.index', request()->except(['rfm_r', 'rfm_f', 'page'])) }}" title="Remove this filter"
+           class="inline-flex items-center gap-1.5 bg-orange-100 text-orange-700 hover:bg-orange-200 rounded-full px-3 py-1 text-xs font-medium">
+            Filtered by RFM {{ $rfmCell->map(fn ($v, $k) => $k . (int) $v)->implode('×') }} <span aria-hidden="true">✕</span>
+        </a>
+    </div>
+    @endif
+
     {{-- Bulk bar --}}
     @if($canManage)
     <div x-show="selected.length > 0" x-cloak class="sticky top-2 z-20 mb-3 bg-gray-900 text-white rounded-xl px-4 py-3 shadow-lg">
@@ -142,7 +153,7 @@
                     <th class="px-4 py-3 text-left">Tags</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-50">
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                 @forelse($contacts as $c)
                     @php $lc = Ui::lifecycle($c->lifecycle_stage); @endphp
                     <tr class="hover:bg-gray-50 transition {{ $c->status !== 'active' ? 'opacity-60' : '' }}">
@@ -197,7 +208,7 @@
     {{-- Add contact --}}
     @if($canManage)
     <div x-show="showAdd" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" @keydown.escape.window="showAdd = false">
-        <form method="POST" action="{{ route('admin.crm.contacts.store') }}" @click.outside="showAdd = false" class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-3">
+        <form method="POST" action="{{ route('admin.crm.contacts.store') }}" @click.outside="showAdd = false" class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-3">
             @csrf <input type="hidden" name="_form" value="add">
             <h3 class="text-lg font-semibold text-gray-800">Add contact</h3>
             <p class="text-xs text-gray-400">A phone number is what identifies a person here — if it already exists, that customer's profile opens instead of a duplicate.</p>

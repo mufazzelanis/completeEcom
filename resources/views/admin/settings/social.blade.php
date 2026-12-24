@@ -24,7 +24,7 @@
         @foreach($socials as $key => $social)
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">
-                <span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background-color: {{ $social['color'] }}"></span>
+                <span class="inline-block w-2.5 h-2.5 rounded-full mr-1 dark:ring-1 dark:ring-gray-500" style="background-color: {{ $social['color'] }}"></span>
                 {{ $social['label'] }}
             </label>
             <input type="url" name="{{ $key }}" value="{{ setting($key, '') }}"

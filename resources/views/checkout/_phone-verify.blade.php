@@ -61,6 +61,9 @@
             verified = phone.value; render();
         }).catch(function () { $('pv-verify').disabled = false; msg('Network problem. Please try again.'); });
     });
+    $('pv-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); $('pv-verify').click(); }
+    });
     phone.addEventListener('input', function () {
         msg(''); $('pv-code').classList.add('hidden'); $('pv-input').value = ''; render();
     });

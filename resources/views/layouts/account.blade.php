@@ -66,7 +66,7 @@ $fontStack = collect([
          comment there. --}}
     <style>[x-cloak]{display:none!important}</style>
 </head>
-<body data-theme-key="site-theme" class="bg-gray-50 dark:bg-gray-950 font-sans antialiased transition-colors pb-[calc(4rem_+_env(safe-area-inset-bottom))] md:pb-0" x-data="{ menuOpen: false }">
+<body data-theme-key="site-theme" class="bg-gray-50 dark:bg-gray-950 font-sans antialiased transition-colors pb-[calc(4.9rem_+_env(safe-area-inset-bottom))] md:pb-0" x-data="{ menuOpen: false }">
 @include('partials.confirm-modal')
 
 {{-- Top Nav — same logo size as the main storefront header (partials.storefront.header-logo)
@@ -76,9 +76,9 @@ $fontStack = collect([
         <a href="{{ route('home') }}" class="flex items-center gap-2">
             <div class="md:hidden flex items-center gap-2">
                 @if($logoMobileUrl)
-                    <img src="{{ $logoMobileUrl }}" alt="{{ $siteName }}" class="h-11 max-w-[170px] object-contain">
+                    <img src="{{ $logoMobileUrl }}" alt="{{ $siteName }}" class="h-11 max-w-[140px] object-contain">
                 @elseif($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="h-11 max-w-[170px] object-contain">
+                    <img src="{{ $logoUrl }}" alt="{{ $siteName }}" class="h-11 max-w-[140px] object-contain">
                 @else
                     <div class="w-9 h-9 bg-orange-500 rounded-lg flex items-center justify-center">
                         <span class="text-white font-bold text-base">{{ strtoupper(substr($siteName, 0, 1)) }}</span>
@@ -98,22 +98,22 @@ $fontStack = collect([
             </div>
         </a>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
             {{-- Theme Toggle — same $store.theme as the main storefront header
                  (partials.storefront.header-actions), sharing the 'site-theme' key. --}}
             @include('partials.theme-toggle')
-            <a href="{{ route('account.notifications') }}" class="relative text-gray-500 hover:text-orange-600 transition">
+            <a href="{{ route('account.notifications') }}" aria-label="Notifications" class="relative p-1 -m-1 text-gray-500 hover:text-orange-600 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                @if($unread > 0)<span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold">{{ $unread > 9 ? '9+' : $unread }}</span>@endif
+                @if($unread > 0)<span class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold">{{ $unread > 9 ? '9+' : $unread }}</span>@endif
             </a>
-            <a href="{{ route('cart.index') }}" class="relative text-gray-500 hover:text-orange-600 transition">
+            <a href="{{ route('cart.index') }}" aria-label="Cart" class="relative p-1 -m-1 text-gray-500 hover:text-orange-600 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                @if($cartCount > 0)<span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold">{{ $cartCount > 9 ? '9+' : $cartCount }}</span>@endif
+                @if($cartCount > 0)<span class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold">{{ $cartCount > 9 ? '9+' : $cartCount }}</span>@endif
             </a>
             <a href="{{ route('shop.index') }}" class="text-sm text-gray-500 hover:text-orange-600 transition hidden sm:block">Store</a>
 
             {{-- Profile Icon --}}
-            <button @click="menuOpen = !menuOpen" class="flex items-center gap-2 pl-1 pr-1 py-1 rounded-full hover:bg-gray-100 transition">
+            <button type="button" @click="menuOpen = !menuOpen" aria-label="Account menu" class="lg:hidden flex items-center gap-2 pl-1 pr-1 py-1 rounded-full hover:bg-gray-100 transition">
                 <div class="w-7 h-7 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center flex-shrink-0">
                     <span class="text-white font-bold text-xs">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
                 </div>
@@ -170,7 +170,7 @@ $fontStack = collect([
             @foreach($mobileItems as $item)
                 @php $isActive = request()->routeIs($item['match']); @endphp
                 <a href="{{ route($item['route']) }}" @click="menuOpen = false"
-                   class="flex items-center gap-3 px-5 py-3 text-sm font-medium transition {{ $isActive ? 'bg-orange-50 text-orange-600' : 'text-gray-700 hover:bg-gray-50' }}">
+                   class="flex items-center gap-3 px-5 py-3 text-sm font-medium transition {{ $isActive ? 'bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-400' : 'text-gray-700 hover:bg-gray-50' }}">
                     <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}"/></svg>
                     {{ $item['label'] }}
                     @if($item['route'] === 'account.notifications' && $unread > 0)
@@ -183,7 +183,7 @@ $fontStack = collect([
         <div class="border-t border-gray-100 px-5 py-3">
             <form method="POST" action="{{ route('logout') }}" data-turbo="false">
                 @csrf
-                <button type="submit" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-50 text-red-600 text-sm font-semibold hover:bg-red-100 transition">
+                <button type="submit" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-sm font-semibold hover:bg-red-100 dark:hover:bg-red-500/20 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                     Logout
                 </button>
@@ -250,7 +250,7 @@ $fontStack = collect([
                                 $isActive = request()->routeIs($item['match']);
                             @endphp
                             <a href="{{ route($item['route']) }}"
-                                class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition {{ $isActive ? 'bg-orange-50 text-orange-600 border-r-2 border-orange-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:hover:text-white' }}">
+                                class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium transition {{ $isActive ? 'bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-400 border-r-2 border-orange-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:hover:text-white' }}">
                                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}"/>
                                 </svg>
@@ -266,7 +266,7 @@ $fontStack = collect([
                     <div class="border-t border-gray-100">
                         <form method="POST" action="{{ route('logout') }}" data-turbo="false">
                             @csrf
-                            <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-500 hover:bg-red-50 transition">
+                            <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                                 Logout
                             </button>
@@ -287,15 +287,15 @@ $fontStack = collect([
             </div>
             @if(session('success'))
             <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)"
-                 class="mb-4 bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-sm flex items-center justify-between">
+                 class="mb-4 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 text-green-700 dark:text-green-400 rounded-xl px-4 py-3 text-sm flex items-center justify-between">
                 <span>{{ session('success') }}</span>
-                <button @click="show = false" class="text-green-400 hover:text-green-600">
+                <button type="button" @click="show = false" aria-label="Dismiss" class="text-green-400 hover:text-green-600">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
             @endif
             @if(session('error'))
-            <div class="mb-4 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{{ session('error') }}</div>
+            <div class="mb-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-400 rounded-xl px-4 py-3 text-sm">{{ session('error') }}</div>
             @endif
             @yield('content')
         </main>

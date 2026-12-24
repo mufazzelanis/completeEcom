@@ -28,7 +28,9 @@ window.scForm = (init) => ({
         // the rich editors aren't Alpine-bound — read their text for the score
         const read = (k) => (this.$root.querySelector(`[data-sc-editor="${k}"] .note-editable`)?.innerText || '').trim();
         const tick = () => { this.introText = read('intro'); this.contentText = read('content'); };
-        tick(); setInterval(tick, 1500);
+        tick();
+        const iv = setInterval(tick, 1500);
+        document.addEventListener('turbo:before-render', () => clearInterval(iv), { once: true });
     },
     slugify(s) { return (s || '').toString().toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, ''); },
     syncSlug() { if (!this.slugTouched) this.slug = this.slugify(this.kw || this.title); },
@@ -110,9 +112,6 @@ window.scForm = (init) => ({
     @if($c->exists) @method('PUT') @endif
     <input type="hidden" name="pinned_product_ids" :value="pinned.join(',')">
 
-    @if($errors->any())
-        <div class="mb-4 bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">{{ $errors->first() }}</div>
-    @endif
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         {{-- ───────── Main ───────── --}}

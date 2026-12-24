@@ -2,7 +2,7 @@
 @section('title', 'Sale Products')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Sale Products</h1>
         <p class="text-sm text-gray-500 mt-1">
@@ -14,15 +14,6 @@
     </a>
 </div>
 
-@if(session('success'))
-<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>
-@endif
-@if(session('error'))
-<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>
-@endif
-@if($errors->any())
-<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ $errors->first() }}</div>
-@endif
 
 {{-- Filters --}}
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
@@ -49,7 +40,7 @@
 
 <div class="bg-white rounded-2xl shadow-sm overflow-x-auto" x-data="{ selected: [] }">
     {{-- Bulk actions bar --}}
-    <div class="px-6 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50"
+    <div class="px-6 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50"
          x-show="selected.length > 0" x-cloak>
         <p class="text-sm text-gray-600"><span x-text="selected.length"></span> product(s) selected</p>
         <form action="{{ route('admin.sale-products.clear-all') }}" method="POST"
@@ -84,6 +75,7 @@
             <tr class="hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition" x-data="{ editing: false, salePrice: '{{ $product->sale_price ?? '' }}' }">
                 <td class="px-4 py-3">
                     <input type="checkbox" class="rounded" :value="{{ $product->id }}"
+                        :checked="selected.includes({{ $product->id }})"
                         @change="$event.target.checked ? selected.push({{ $product->id }}) : selected.splice(selected.indexOf({{ $product->id }}),1)">
                 </td>
                 <td class="px-6 py-3">
@@ -111,7 +103,7 @@
                 </td>
                 <td class="px-6 py-3 text-center">
                     @if($product->sale_price)
-                    @php $disc = round((($product->price - $product->sale_price) / $product->price) * 100) @endphp
+                    @php $disc = $product->price > 0 ? round((($product->price - $product->sale_price) / $product->price) * 100) : 0 @endphp
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">
                         -{{ $disc }}%
                     </span>

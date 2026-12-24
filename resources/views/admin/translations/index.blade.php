@@ -2,13 +2,11 @@
 @section('title', 'Translations')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Translations</h1>
     <a href="{{ route('admin.languages.index') }}" class="text-sm text-orange-600 hover:text-orange-800 font-medium">Manage Languages &rarr;</a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
 @if($languages->isEmpty())
     <div class="bg-yellow-50 border border-yellow-200 text-yellow-700 px-4 py-3 rounded-xl text-sm">
@@ -60,12 +58,12 @@
     @forelse($keys as $key)
         @php $entries = $rows->get($key, collect()); @endphp
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-5">
-            <div class="flex items-center justify-between mb-3">
-                <div>
-                    <p class="text-sm font-mono font-semibold text-gray-700 dark:text-gray-200">{{ $key }}</p>
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="min-w-0">
+                    <p class="text-sm font-mono font-semibold text-gray-700 dark:text-gray-200 break-all">{{ $key }}</p>
                     <p class="text-xs text-gray-400">{{ ucfirst($entries->first()->group ?? 'common') }}</p>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 shrink-0">
                     <button type="submit" form="translation-{{ $loop->index }}" class="text-xs bg-orange-600 text-white px-3 py-1.5 rounded-lg font-medium">Save</button>
                     <form action="{{ route('admin.translations.destroy') }}" method="POST" onsubmit="return uiConfirm(event, 'Delete this translation key for all languages?')">
                         @csrf @method('DELETE')

@@ -91,14 +91,14 @@
 
         <div class="divide-y divide-gray-50">
             <template x-for="(banner, i) in items" :key="banner.id">
-                <div class="flex items-center gap-4 px-6 py-3 transition banner-row"
+                <div class="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 transition banner-row"
                      :class="dragIndex === i ? 'opacity-40' : 'hover:bg-gray-50'">
                     <div class="cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0" draggable="true"
                          @dragstart="dragIndex = i" @dragover.prevent @drop.prevent="onDrop(i)" title="Drag to reorder">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M7 4a1 1 0 11-2 0 1 1 0 012 0zM7 10a1 1 0 11-2 0 1 1 0 012 0zM7 16a1 1 0 11-2 0 1 1 0 012 0zM15 4a1 1 0 11-2 0 1 1 0 012 0zM15 10a1 1 0 11-2 0 1 1 0 012 0zM15 16a1 1 0 11-2 0 1 1 0 012 0z"/></svg>
                     </div>
 
-                    <div class="w-20 h-12 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                    <div class="w-14 sm:w-20 h-12 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                         <img :src="banner.image_url" class="w-full h-full object-cover" x-show="banner.image_url">
                     </div>
 
@@ -121,7 +121,7 @@
                         </form>
                     </div>
 
-                    <div class="flex items-center gap-2 flex-shrink-0 w-28 justify-end">
+                    <div class="flex items-center gap-2 flex-shrink-0 sm:w-28 justify-end">
                         <a :href="banner.edit_url" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Edit</a>
                         <form :action="banner.destroy_url" method="POST" onsubmit="return uiConfirm(event, 'Delete this banner?')">
                             @csrf @method('DELETE')

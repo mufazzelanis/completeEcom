@@ -38,7 +38,7 @@
                 <th class="px-6 py-3 text-center">Actions</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-50">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
             @forelse($users as $user)
                 <tr class="hover:bg-gray-50 transition">
                     <td class="px-6 py-4">

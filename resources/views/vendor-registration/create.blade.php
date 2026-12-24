@@ -7,8 +7,6 @@
     <h1 class="text-xl font-bold text-gray-800">Become a Seller</h1>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm p-6 max-w-2xl">
     @if($vendor && $vendor->status !== 'needs_correction')

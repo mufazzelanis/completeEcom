@@ -267,12 +267,16 @@
     // Ctrl/Cmd+S saves the form instead of triggering the browser's "Save Page" dialog —
     // this page has no autosave, so the shortcut a frequent admin reaches for by habit
     // should actually do the useful thing.
-    document.addEventListener('keydown', function (e) {
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-            const form = document.getElementById('product-form');
-            if (form) { e.preventDefault(); form.requestSubmit(); }
-        }
-    });
+    // once per window: this script re-runs on every Turbo visit, and stacked listeners would save N times
+    if (!window.__productFormSaveKey) {
+        window.__productFormSaveKey = true;
+        document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                const form = document.getElementById('product-form');
+                if (form) { e.preventDefault(); form.requestSubmit(); }
+            }
+        });
+    }
 </script>
 @endpush
 @endsection

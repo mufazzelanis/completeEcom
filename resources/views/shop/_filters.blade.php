@@ -139,10 +139,10 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <input type="number" name="min_price" x-model.number="lo" @input.debounce.500ms="clampLo(); submitSoon()" placeholder="Min" min="0"
+            <input type="number" name="min_price" :name="lo > 0 ? 'min_price' : null" x-model.number="lo" @input.debounce.500ms="clampLo(); submitSoon()" placeholder="Min" min="0"
                 class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
             <span class="text-gray-400 text-sm">–</span>
-            <input type="number" name="max_price" x-model.number="hi" @input.debounce.500ms="clampHi(); submitSoon()" placeholder="Max" min="0"
+            <input type="number" name="max_price" :name="hi < max ? 'max_price' : null" x-model.number="hi" @input.debounce.500ms="clampHi(); submitSoon()" placeholder="Max" min="0"
                 class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
         </div>
     </div>

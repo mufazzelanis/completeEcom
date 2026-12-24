@@ -2,7 +2,7 @@
 @section('title', 'Fraud Checker')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-xl font-semibold text-gray-800">Fraud Checker</h1>
         <p class="text-sm text-gray-500 mt-0.5">Check a phone number's delivery history across Bangladesh's courier services before confirming a COD order.</p>
@@ -146,9 +146,9 @@
 
 {{-- Recent Checks --}}
 <div class="bg-white rounded-2xl shadow-sm">
-    <div class="flex items-center justify-between p-6 border-b border-gray-100">
+    <div class="flex flex-wrap items-center justify-between gap-3 p-6 border-b border-gray-100">
         <h2 class="font-semibold text-gray-800">Recent Checks</h2>
-        <div class="flex gap-1.5">
+        <div class="flex flex-wrap gap-1.5">
             @foreach(['' => 'All', 'high' => 'High Risk', 'medium' => 'Risky', 'low' => 'Safe', 'unknown' => 'Unknown'] as $val => $label)
             <a href="{{ route('admin.fraud-checker.index', array_filter(['risk' => $val])) }}"
                class="text-xs px-3 py-1.5 rounded-full font-medium transition {{ request('risk', '') === $val ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700' }}">

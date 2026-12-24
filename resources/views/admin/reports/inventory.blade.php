@@ -1,13 +1,7 @@
-@extends('layouts.admin')
-@section('title', 'Inventory Report')
+@extends('admin.reports.layout')
+@section('report-title', 'Inventory Report')
 
-@section('content')
-{{-- Nav --}}
-<div class="flex gap-2 mb-6 flex-wrap">
-    @foreach([['reports.index','Overview'],['reports.sales','Sales'],['reports.revenue','Revenue'],['reports.products','Products'],['reports.customers','Customers'],['reports.inventory','Inventory']] as [$r,$l])
-    <a href="{{ route('admin.'.$r) }}" class="px-4 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.'.$r) ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50 shadow-sm' }}">{{ $l }}</a>
-    @endforeach
-</div>
+@section('report-content')
 
 {{-- Download --}}
 <div class="flex justify-end mb-4">
@@ -19,7 +13,7 @@
 </div>
 
 {{-- Summary --}}
-<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+<div class="grid grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
     @php
     $cards = [
         ['Total Active', number_format($totalProducts), 'text-gray-700','bg-gray-50'],
@@ -32,7 +26,7 @@
     @foreach($cards as [$label,$value,$tc,$bg])
     <div class="bg-white rounded-2xl shadow-sm p-5">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{{ $label }}</p>
-        <p class="text-2xl font-bold {{ $tc }}">{{ $value }}</p>
+        <p class="text-2xl font-bold {{ $tc }} break-all">{{ $value }}</p>
     </div>
     @endforeach
 </div>
@@ -53,7 +47,7 @@
     </div>
 
     {{-- By Category --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm p-6">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-4">Stock by Category</h3>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -64,7 +58,7 @@
                     <th class="pb-2 text-right">Stock Value</th>
                     <th class="pb-2 text-left pl-4">Value Share</th>
                 </tr></thead>
-                <tbody class="divide-y divide-gray-50">
+                <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                     @php $totalValue = $byCategory->sum('stock_value') ?: 1; @endphp
                     @foreach($byCategory as $cat)
                     @php $pct = round(($cat->stock_value / $totalValue) * 100); @endphp
@@ -156,7 +150,7 @@
             <th class="px-6 py-3 text-right">Price</th>
             <th class="px-6 py-3 text-center">Actions</th>
         </tr></thead>
-        <tbody class="divide-y divide-gray-50">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
             @forelse($outOfStock as $p)
             <tr class="hover:bg-red-50 transition">
                 <td class="px-6 py-3 font-medium text-gray-800">{{ $p->name }}</td>

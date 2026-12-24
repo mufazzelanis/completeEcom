@@ -11,7 +11,7 @@
         <h1 class="text-xl font-bold text-gray-800 dark:text-gray-100">Email Campaigns</h1>
         <p class="text-sm text-gray-500 mt-0.5">Design, preview and send emails to your customers — and see who opened, clicked and messaged you on WhatsApp.</p>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
         <a href="{{ route('admin.email-campaigns.account') }}" class="px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-gray-700 text-gray-700 dark:text-gray-200 hover:ring-indigo-400 transition">Sending account{{ \App\Services\EmailCampaigns\CampaignMailer::enabled() ? ' ✓' : '' }}</a>
         <a href="{{ route('admin.email-campaigns.suppressions') }}" class="px-4 py-2 rounded-xl text-sm font-medium bg-white dark:bg-gray-900 ring-1 ring-gray-200 dark:ring-gray-700 text-gray-700 dark:text-gray-200 hover:ring-indigo-400 transition">Do-not-email list ({{ number_format($stats['suppressed']) }})</a>
         <a href="{{ route('admin.email-campaigns.create') }}" class="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">

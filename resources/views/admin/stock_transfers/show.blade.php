@@ -8,12 +8,10 @@
         Back to Transfers
     </a>
 
-    @if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-    @if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
     {{-- Header --}}
     <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
-        <div class="flex items-start justify-between">
+        <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <div class="flex items-center gap-3 mb-2">
                     <h1 class="text-xl font-bold text-gray-900 font-mono">{{ $stockTransfer->reference_no }}</h1>
@@ -58,10 +56,6 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">
-                @if($stockTransfer->status === 'in_transit')
-                <form id="complete-form" action="{{ route('admin.stock-transfers.complete', $stockTransfer) }}" method="POST">
-                    @csrf @method('PATCH')
-                @endif
                 @foreach($stockTransfer->items as $item)
                 <tr>
                     <td class="px-6 py-3">
@@ -74,22 +68,20 @@
                     </td>
                     @if($stockTransfer->status === 'in_transit')
                     <td class="px-6 py-3 text-center">
-                        <input type="number" name="quantities[{{ $item->id }}]" value="{{ $item->quantity_requested }}" min="0"
+                        <input type="number" form="complete-form" name="quantities[{{ $item->id }}]" value="{{ $item->quantity_requested }}" min="0"
                             class="w-20 border border-gray-200 rounded-lg px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </td>
                     @endif
                 </tr>
                 @endforeach
-                @if($stockTransfer->status === 'in_transit')
-                </form>
-                @endif
             </tbody>
         </table>
 
         @if($stockTransfer->status === 'in_transit')
-        <div class="px-6 py-4 border-t border-gray-100 flex gap-3">
+        <form id="complete-form" action="{{ route('admin.stock-transfers.complete', $stockTransfer) }}" method="POST" class="px-6 py-4 border-t border-gray-100 flex gap-3">
+            @csrf @method('PATCH')
             <button form="complete-form" type="submit" class="bg-green-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-green-700">Complete Transfer & Update Stock</button>
-        </div>
+        </form>
         @endif
     </div>
 </div>

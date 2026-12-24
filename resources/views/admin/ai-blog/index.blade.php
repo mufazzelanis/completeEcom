@@ -32,7 +32,7 @@
             <li class="flex items-start gap-2">
                 <span>{{ $cronOk ? '✅' : '⚠️' }}</span>
                 <span>Server scheduler running — {{ $lastTick ? 'last seen ' . \Carbon\Carbon::parse($lastTick)->diffForHumans() : 'not seen yet' }}.
-                    @unless($cronOk)<span class="block text-xs text-gray-500 mt-0.5">cPanel → Cron Jobs → every minute: <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">cd {{ base_path() }} &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code></span>@endunless
+                    @unless($cronOk)<span class="block text-xs text-gray-500 mt-0.5">cPanel → Cron Jobs → every minute: <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded break-all">cd {{ base_path() }} &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code></span>@endunless
                 </span>
             </li>
         </ul>

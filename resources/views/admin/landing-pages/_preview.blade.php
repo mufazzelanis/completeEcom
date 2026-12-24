@@ -15,7 +15,7 @@
     }
     @media (min-width: 1280px) and (max-width: 1599px) {
         html.lp-preview-open .lp-builder form > .grid { grid-template-columns: minmax(0, 1fr); }
-        html.lp-preview-open .lp-builder form > .grid > .col-span-2 { grid-column: auto; }
+        html.lp-preview-open .lp-builder form > .grid > .lg\:col-span-2 { grid-column: auto; }
     }
     .lp-phone { width: 390px; height: 800px; transform-origin: top center; }
 </style>
@@ -159,7 +159,7 @@
     }">
     {{-- Floating toggle --}}
     <button type="button" x-show="!open" x-cloak @click="setOpen(true)"
-        class="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-indigo-600/30 transition hover:-translate-y-0.5 hover:shadow-2xl">
+        class="fixed bottom-24 lg:bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-indigo-600/30 transition hover:-translate-y-0.5 hover:shadow-2xl">
         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
         Live Preview
     </button>
@@ -168,7 +168,7 @@
     <aside x-show="open" x-cloak
         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-x-full opacity-0" x-transition:enter-end="translate-x-0 opacity-100"
         x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-x-0 opacity-100" x-transition:leave-end="translate-x-full opacity-0"
-        class="fixed inset-y-0 right-0 z-40 flex w-full max-w-[460px] flex-col border-l border-gray-200 bg-gradient-to-b from-slate-100 to-slate-200 shadow-2xl dark:border-gray-800 dark:from-gray-900 dark:to-gray-950">
+        class="fixed inset-y-0 right-0 z-50 lg:z-40 flex w-full max-w-[460px] flex-col border-l border-gray-200 bg-gradient-to-b from-slate-100 to-slate-200 shadow-2xl dark:border-gray-800 dark:from-gray-900 dark:to-gray-950">
         <div class="flex items-center gap-2 border-b border-gray-200 bg-white/80 px-4 py-3 backdrop-blur dark:border-gray-800 dark:bg-gray-900/80">
             <div class="min-w-0 flex-1">
                 <p class="text-sm font-semibold text-gray-900 dark:text-white">Live Preview</p>

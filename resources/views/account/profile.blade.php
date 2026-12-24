@@ -11,7 +11,7 @@
         <div x-data="{ preview: null }" class="mb-4">
             <img alt="{{ $user->name }}" :src="preview || '{{ $user->avatar_url }}'" class="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-4 border-orange-100" id="avatar-preview">
             <p class="font-semibold text-gray-800">{{ $user->name }}</p>
-            <p class="text-sm text-gray-400">{{ $user->email }}</p>
+            <p class="text-sm text-gray-400 break-all">{{ $user->email }}</p>
             @if($user->created_at)
             <p class="text-xs text-gray-400 mt-1">Member since {{ $user->created_at->format('M Y') }}</p>
             @endif

@@ -2,7 +2,7 @@
 @section('title', 'Landing Orders')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-lg font-semibold text-gray-800">Landing Orders</h1>
         <p class="text-xs text-gray-400 mt-0.5">Orders placed through a landing page's own order form — separate from the regular storefront checkout, and not tied to any customer account.</p>

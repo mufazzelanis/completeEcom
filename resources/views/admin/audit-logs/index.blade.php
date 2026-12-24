@@ -2,7 +2,7 @@
 @section('title', 'Audit Logs')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-xl font-bold text-gray-800">Audit Logs</h1>
         <p class="text-sm text-gray-500 mt-0.5">Track all admin actions across the system</p>
@@ -67,7 +67,7 @@
                 <th class="px-5 py-3 text-left">IP</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-50" x-data="{}">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800" x-data="{}">
             @forelse($logs as $log)
             <tr class="hover:bg-gray-50 transition" x-data="{ open: false }">
                 <td class="px-5 py-3 whitespace-nowrap">
@@ -113,8 +113,8 @@
                         <div class="text-red-600 font-medium mb-1">Before:</div>
                         @foreach($log->old_values as $k => $v)
                         <div class="flex gap-2">
-                            <span class="text-gray-400 font-mono">{{ $k }}:</span>
-                            <span class="text-red-700 font-mono line-through">{{ is_array($v) ? json_encode($v) : $v }}</span>
+                            <span class="text-gray-400 font-mono flex-shrink-0">{{ $k }}:</span>
+                            <span class="text-red-700 font-mono line-through break-all">{{ is_array($v) ? json_encode($v) : $v }}</span>
                         </div>
                         @endforeach
                         @endif
@@ -122,8 +122,8 @@
                         <div class="text-green-600 font-medium mt-2 mb-1">After:</div>
                         @foreach($log->new_values as $k => $v)
                         <div class="flex gap-2">
-                            <span class="text-gray-400 font-mono">{{ $k }}:</span>
-                            <span class="text-green-700 font-mono">{{ is_array($v) ? json_encode($v) : $v }}</span>
+                            <span class="text-gray-400 font-mono flex-shrink-0">{{ $k }}:</span>
+                            <span class="text-green-700 font-mono break-all">{{ is_array($v) ? json_encode($v) : $v }}</span>
                         </div>
                         @endforeach
                         @endif

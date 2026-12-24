@@ -7,7 +7,6 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         <span>Back to Products</span>
     </a>
-    @if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
     @if($errors->any())
     <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
         <ul class="list-disc list-inside space-y-1">@foreach($errors->all() as $e)<li class="text-sm text-red-600">{{ $e }}</li>@endforeach</ul>
@@ -281,12 +280,16 @@
 
         if (window.productFormToast) productFormToast(true, count > 0 ? `Auto-filled ${count} field(s) — review before saving.` : 'Nothing to fill — fields are already set or there\'s not enough info yet.');
     }
-    document.addEventListener('keydown', function (e) {
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-            const form = document.getElementById('product-form');
-            if (form) { e.preventDefault(); form.requestSubmit(); }
-        }
-    });
+    // once per window: this script re-runs on every Turbo visit, and stacked listeners would save N times
+    if (!window.__productFormSaveKey) {
+        window.__productFormSaveKey = true;
+        document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                const form = document.getElementById('product-form');
+                if (form) { e.preventDefault(); form.requestSubmit(); }
+            }
+        });
+    }
 </script>
 @endpush
 @endsection

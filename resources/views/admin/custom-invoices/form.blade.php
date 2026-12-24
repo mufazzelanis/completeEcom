@@ -117,8 +117,11 @@ function invoiceBuilder(state, types, currency, statuses, currencyRight) {
         cust: { q: '', results: [], open: false, loading: false },
         init() {
             this.$nextTick(() => this.$watch('s', () => { this.dirty = true; }, { deep: true }));
-            window.addEventListener('beforeunload', (e) => { if (this.dirty) { e.preventDefault(); e.returnValue = ''; } });
-            document.addEventListener('turbo:before-visit', (e) => { if (this.dirty && !confirm('Leave without saving this invoice?')) e.preventDefault(); }, { once: true });
+            const unload = (e) => { if (this.dirty) { e.preventDefault(); e.returnValue = ''; } };
+            const leave = (e) => { if (this.dirty && !confirm('Leave without saving this invoice?')) e.preventDefault(); };
+            window.addEventListener('beforeunload', unload);
+            document.addEventListener('turbo:before-visit', leave);
+            document.addEventListener('turbo:before-render', () => { window.removeEventListener('beforeunload', unload); document.removeEventListener('turbo:before-visit', leave); }, { once: true });
         },
         isQuote() { return ['quotation', 'proforma'].includes(this.s.type); },
         setType(t) { this.s.type = t; if (t === 'receipt' && !this.s.paid_amount) this.s.paid_amount = this.total(); },
@@ -238,7 +241,7 @@ function invoiceBuilder(state, types, currency, statuses, currencyRight) {
                 <p class="text-sm text-gray-500 dark:text-gray-400 font-mono">{{ $nextNumber }}@unless($invoice->exists) <span class="font-sans text-gray-400">(number is assigned on save)</span>@endunless</p>
             </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <span x-show="dirty" x-cloak class="text-xs text-amber-600">● Unsaved changes</span>
             <button type="button" @click="s.status = 'draft'; save()" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700">Save as draft</button>
             <button type="button" @click="if (s.status === 'draft') s.status = 'unpaid'; save()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm hover:opacity-90 transition" :style="{ background: s.accent_color }">

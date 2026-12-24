@@ -33,13 +33,14 @@
                             <span>Add Item</span>
                         </button>
                     </div>
+                    <div class="overflow-x-auto"><div class="min-w-[32rem]">
                     <div class="grid grid-cols-12 gap-2 text-xs text-gray-500 font-medium px-1 mb-2">
-                        <div class="col-span-5">Product</div><div class="col-span-2">Qty</div>
-                        <div class="col-span-3">Unit Cost (৳)</div><div class="col-span-1 text-right">Total</div><div class="col-span-1"></div>
+                        <div class="col-span-4">Product</div><div class="col-span-2">Qty</div>
+                        <div class="col-span-3">Unit Cost (৳)</div><div class="col-span-2 text-right">Total</div><div class="col-span-1"></div>
                     </div>
                     <template x-for="(item, i) in items" :key="i">
                         <div class="grid grid-cols-12 gap-2 items-center mb-2">
-                            <div class="col-span-5">
+                            <div class="col-span-4">
                                 <select :name="`items[${i}][product_id]`" x-model="item.product_id"
                                     class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                                     <option value="">Select product…</option>
@@ -56,7 +57,7 @@
                                 <input type="number" :name="`items[${i}][unit_cost]`" x-model="item.unit_cost" min="0" step="0.01"
                                     class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
-                            <div class="col-span-1 text-right text-sm font-medium text-gray-700" x-text="'৳'+(parseFloat(item.quantity_ordered||0)*parseFloat(item.unit_cost||0)).toFixed(2)"></div>
+                            <div class="col-span-2 text-right text-sm font-medium text-gray-700" x-text="'৳'+(parseFloat(item.quantity_ordered||0)*parseFloat(item.unit_cost||0)).toFixed(2)"></div>
                             <div class="col-span-1 flex justify-end">
                                 <button type="button" @click="removeRow(i)" x-show="items.length > 1" class="text-red-400 hover:text-red-600">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -64,6 +65,7 @@
                             </div>
                         </div>
                     </template>
+                    </div></div>
                     <div class="mt-4 pt-4 border-t border-gray-100 flex justify-end">
                         <div class="text-right">
                             <p class="text-xs text-gray-500">Order Total</p>

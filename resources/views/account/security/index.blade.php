@@ -51,11 +51,11 @@
                         @endif
                     </div>
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-gray-800 flex items-center gap-2">
+                        <p class="text-sm font-medium text-gray-800 flex flex-wrap items-center gap-x-2">
                             {{ $activity->browser }} on {{ $activity->platform }}
                             @if($activity->is_current)<span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">Current</span>@endif
                         </p>
-                        <p class="text-xs text-gray-400">{{ $activity->ip_address }} · {{ $activity->device }}</p>
+                        <p class="text-xs text-gray-400 break-all">{{ $activity->ip_address }} · {{ $activity->device }}</p>
                     </div>
                     <div class="text-right flex-shrink-0">
                         <p class="text-xs text-gray-500">{{ $activity->created_at->format('M d, Y') }}</p>
@@ -95,11 +95,11 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                     Change Password
                 </a>
-                <form action="{{ route('logout') }}" method="POST" data-turbo="false">
+                <form action="{{ route('account.security.sign-out-others') }}" method="POST" onsubmit="return uiConfirm(event, 'Sign out of every other device? This device stays signed in.')">
                     @csrf
                     <button type="submit" class="flex items-center gap-3 text-sm text-red-500 hover:text-red-700 transition py-1 w-full">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                        Sign Out All Devices
+                        Sign Out Other Devices
                     </button>
                 </form>
             </div>

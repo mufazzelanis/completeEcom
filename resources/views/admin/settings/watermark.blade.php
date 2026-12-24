@@ -132,7 +132,7 @@
                 <template x-if="!src"><p class="text-sm text-gray-500 px-6 text-center">{{ $samples->isEmpty() ? 'Add a product photo to see a preview.' : 'Upload a logo to see it on a product.' }}</p></template>
             </div>
             @if($samples->count() > 1)
-                <div class="flex gap-2 mt-2">
+                <div class="flex flex-wrap gap-2 mt-2">
                     @foreach($samples as $i => $path)
                         <button type="button" @click="sample = @js($path)" class="w-14 h-14 rounded-lg border-2 overflow-hidden bg-gray-50 p-1" :class="sample === @js($path) ? 'border-orange-600' : 'border-gray-200'" aria-label="Preview on photo {{ $i + 1 }}">
                             <img src="{{ image_thumb($path, 96) }}" alt="" class="w-full h-full object-contain">

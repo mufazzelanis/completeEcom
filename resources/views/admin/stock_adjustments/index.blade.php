@@ -2,7 +2,7 @@
 @section('title', 'Stock Adjustments')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <p class="text-sm text-gray-500">Returns, damage, and manual stock adjustments</p>
     <a href="{{ route('admin.stock-adjustments.create') }}" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition flex items-center space-x-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -10,11 +10,10 @@
     </a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
     <form method="GET" class="flex flex-wrap gap-3">
-        <select name="product" class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <select name="product" class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-full">
             <option value="">All Products</option>
             @foreach($products as $p)
                 <option value="{{ $p->id }}" {{ request('product') == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
@@ -72,7 +71,7 @@
                 <td class="px-6 py-3 text-center text-sm text-gray-500">{{ $adj->stock_before }}</td>
                 <td class="px-6 py-3 text-center text-sm font-medium text-gray-800">{{ $adj->stock_after }}</td>
                 <td class="px-6 py-3 text-sm text-gray-600 max-w-xs truncate" title="{{ $adj->reason }}">{{ $adj->reason }}</td>
-                <td class="px-6 py-3 text-sm text-gray-500">{{ $adj->adjustedBy->name }}</td>
+                <td class="px-6 py-3 text-sm text-gray-500">{{ $adj->adjustedBy->name ?? '—' }}</td>
             </tr>
             @empty
             <tr><td colspan="8" class="px-6 py-12 text-center text-gray-400 text-sm">No adjustments found.</td></tr>

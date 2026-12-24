@@ -2,7 +2,7 @@
 @section('title', 'Referral Program')
 
 @section('content')
-<div class="mb-6 flex items-center justify-between">
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
         <h1 class="text-xl font-bold text-gray-800">Referral Program</h1>
         <p class="text-sm text-gray-500 mt-0.5">Track customer referrals and manage reward payouts</p>
@@ -11,7 +11,7 @@
 </div>
 
 {{-- Stats --}}
-<div class="grid grid-cols-1 sm:grid-cols-5 gap-4 mb-6">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
     @foreach([
         ['Total Codes', number_format($stats['total_codes']), 'text-gray-700'],
         ['Active Referrers', number_format($stats['active_codes']), 'text-indigo-600'],
@@ -28,12 +28,12 @@
 
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
     {{-- Recent Points Activity --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm overflow-x-auto">
-        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm overflow-x-auto">
+        <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold text-gray-800">Recent Points Activity</h2>
-            <form action="{{ route('admin.referrals.index') }}" method="GET" class="flex items-center gap-2">
+            <form action="{{ route('admin.referrals.index') }}" method="GET" class="flex items-center gap-2 w-full sm:w-auto">
                 <input type="text" name="activity_search" value="{{ request('activity_search') }}" placeholder="Search by customer name/email..."
-                    class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-56">
+                    class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-1 min-w-0 sm:flex-none sm:w-56">
                 <button type="submit" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-xl text-xs hover:bg-gray-200 dark:hover:bg-gray-700 transition">Search</button>
             </form>
         </div>
@@ -76,12 +76,12 @@
     </div>
 
     {{-- All Referral Codes --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm overflow-x-auto">
-        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm overflow-x-auto">
+        <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <h2 class="font-semibold text-gray-800">Referral Codes</h2>
-            <form action="{{ route('admin.referrals.index') }}" method="GET" class="flex items-center gap-2">
+            <form action="{{ route('admin.referrals.index') }}" method="GET" class="flex items-center gap-2 w-full sm:w-auto">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name/email/code..."
-                    class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 w-52">
+                    class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-1 min-w-0 sm:flex-none sm:w-56">
                 <button type="submit" class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-xl text-xs hover:bg-gray-200 dark:hover:bg-gray-700 transition">Search</button>
             </form>
         </div>
@@ -113,11 +113,4 @@
         <div class="px-6 py-4 border-t border-gray-100">{{ $codes->links() }}</div>
     </div>
 </div>
-
-@if(session('success'))
-<div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
-     class="fixed bottom-4 right-4 bg-green-600 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium">
-    {{ session('success') }}
-</div>
-@endif
 @endsection

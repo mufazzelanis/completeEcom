@@ -117,7 +117,7 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-8">
-    <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 mb-6">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600 dark:text-gray-400 mb-6">
         <a href="{{ route('home') }}" class="hover:text-orange-700">Home</a>
         <span>/</span>
         @if(isset($category))
@@ -178,7 +178,7 @@
          native app's filter sheet. Chooses several filters, then one sticky "Apply" navigates
          once — not auto-submit-per-tap, which would fight the sheet staying open to let
          someone pick more than one thing before leaving. --}}
-    <div class="lg:hidden mb-4" x-data="{ open: false }"
+    <div class="lg:hidden mb-4" x-data="{ open: false, destroy() { document.documentElement.classList.remove('overflow-hidden') } }"
         @keydown.escape.window="open = false"
         x-effect="document.documentElement.classList.toggle('overflow-hidden', open)">
         <button @click="open = true" class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center justify-between shadow-sm">

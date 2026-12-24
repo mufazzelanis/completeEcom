@@ -145,7 +145,7 @@
                         </p>
                         @if($v->user?->phone)<p class="font-mono text-gray-500 dark:text-gray-400">{{ $v->user->phone }}</p>@endif
                         <p class="text-gray-600 dark:text-gray-300">{{ \App\Models\LiveVisitor::flag($geo['cc'] ?? null) }} {{ collect([$geo['city'] ?? null, $geo['country'] ?? null])->filter()->implode(', ') ?: 'Locating…' }}</p>
-                        <a href="{{ route('admin.activity-logs.index', ['ip' => $v->ip_address]) }}" class="font-mono text-gray-400 hover:text-indigo-500 hover:underline" title="This IP in the Activity Log">{{ $v->ip_address }}</a>
+                        <a href="{{ route('admin.activity-logs.index', ['ip' => $v->ip_address]) }}" class="font-mono text-gray-400 hover:text-indigo-500 hover:underline break-all" title="This IP in the Activity Log">{{ $v->ip_address }}</a>
                         <p class="text-gray-500 dark:text-gray-400">{{ $v->device === 'Mobile' ? '📱' : ($v->device === 'Tablet' ? '📲' : '💻') }} {{ $v->device }}{{ $v->browser ? ' · ' . $v->browser : '' }}</p>
                         <p><span class="rounded-full px-2 py-0.5 font-semibold" style="background:#6366f11a; color:#6366f1;">{{ $v->source ?: 'Direct' }}</span> <span class="text-gray-400">· {{ $ago($v->first_seen_at ?? $v->last_seen_at) }} on site</span></p>
                     </div>
@@ -156,7 +156,7 @@
                 @endif
                 {{-- mobile: who / where in one line --}}
                 <p class="lv-who-m mt-2 text-xs text-gray-500 dark:text-gray-400">
-                    {{ $v->user?->name ?? 'Guest' }} · {{ \App\Models\LiveVisitor::flag($geo['cc'] ?? null) }} {{ $geo['city'] ?? '' }} · <span class="font-mono">{{ $v->ip_address }}</span> · {{ $v->device }} · {{ $v->source ?: 'Direct' }}
+                    {{ $v->user?->name ?? 'Guest' }} · {{ \App\Models\LiveVisitor::flag($geo['cc'] ?? null) }} {{ $geo['city'] ?? '' }} · <span class="font-mono break-all">{{ $v->ip_address }}</span> · {{ $v->device }} · {{ $v->source ?: 'Direct' }}
                 </p>
 
                 {{-- this visit's path --}}

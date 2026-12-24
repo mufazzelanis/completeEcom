@@ -29,7 +29,7 @@ class PurchaseController extends Controller
             $query->where('status', $request->status);
         }
 
-        $purchases = $query->latest()->paginate(20);
+        $purchases = $query->latest()->paginate(20)->withQueryString();
         $suppliers  = Supplier::orderBy('name')->get(['id', 'name']);
         return view('admin.purchases.index', compact('purchases', 'suppliers'));
     }
@@ -163,8 +163,15 @@ class PurchaseController extends Controller
         }
 
         DB::transaction(function () use ($request, $purchase) {
+            // quantities are the running total received (the form's max is the ordered qty), so
+            // only what's new since the last receipt goes into stock — re-receiving a 'partial'
+            // purchase used to add its whole received total to stock a second time.
+            $newlyReceived = [];
             foreach ($purchase->items as $item) {
-                $qty = (int) ($request->input("quantities.{$item->id}", $item->quantity_ordered));
+                $prev = (int) $item->quantity_received;
+                $qty  = (int) ($request->input("quantities.{$item->id}", $item->quantity_ordered));
+                $qty  = max($prev, min($qty, (int) $item->quantity_ordered)); // can't un-receive here
+                $newlyReceived[$item->id] = $qty - $prev;
                 $item->update([
                     'quantity_received' => $qty,
                     'total_cost'        => $qty * $item->unit_cost,
@@ -182,7 +189,7 @@ class PurchaseController extends Controller
                 'total_amount' => $purchase->items->sum('total_cost'),
             ]);
 
-            $this->applyStock($purchase);
+            $this->applyStock($purchase, $newlyReceived);
         });
 
         return redirect()->route('admin.purchases.show', $purchase)->with('success', 'Stock updated from purchase receipt.');
@@ -198,10 +205,16 @@ class PurchaseController extends Controller
         return redirect()->route('admin.purchases.index')->with('success', 'Purchase deleted.');
     }
 
-    private function applyStock(Purchase $purchase): void
+    /**
+     * @param array<int,int>|null $quantities stock to add per item id (receive()); null = a purchase
+     *                                        created as already received, where all of it arrived
+     */
+    private function applyStock(Purchase $purchase, ?array $quantities = null): void
     {
         foreach ($purchase->items as $item) {
-            $qty = $item->quantity_received ?: $item->quantity_ordered;
+            $qty = $quantities === null
+                ? ($item->quantity_received ?: $item->quantity_ordered)
+                : (int) ($quantities[$item->id] ?? 0);
             if ($qty <= 0) continue;
 
             $product = $item->product;

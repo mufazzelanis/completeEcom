@@ -314,7 +314,7 @@
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
     </style>
 </head>
-<body>
+<body data-turbo="false">
 <div class="bg" aria-hidden="true">
     <div class="aurora a"></div><div class="aurora b"></div><div class="gridlines"></div>
     @foreach([[8, 0, 14], [22, 4, 10], [41, 7, 16], [63, 2, 12], [78, 9, 15], [91, 5, 11]] as [$x, $d, $t])

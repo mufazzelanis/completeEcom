@@ -41,6 +41,17 @@
 
             @if($canManage)
             <div class="mt-4 flex flex-wrap items-center gap-2">
+                <form method="POST" action="{{ route('admin.crm.leads.move', $lead) }}" x-data="{ stage: @js($lead->stage) }" class="flex flex-wrap items-center gap-2">
+                    @csrf
+                    <select name="stage" x-model="stage" aria-label="Stage" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        @foreach(CrmLead::STAGES as $k => $s)<option value="{{ $k }}">{{ $s['label'] }}</option>@endforeach
+                    </select>
+                    <select name="lost_reason" x-show="stage === 'lost'" x-cloak aria-label="Lost reason" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        <option value="">Lost reason…</option>
+                        @foreach(['Price too high', 'Chose a competitor', 'No response', 'Not interested', 'Bad timing', 'Wrong fit', 'Other'] as $r)<option>{{ $r }}</option>@endforeach
+                    </select>
+                    <button x-show="stage !== @js($lead->stage)" x-cloak class="bg-gray-800 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-700">Move</button>
+                </form>
                 @if($lead->contact_id)
                     <a href="{{ route('admin.crm.contacts.show', $lead->contact_id) }}" class="text-sm border border-gray-200 hover:bg-gray-50 px-3.5 py-2 rounded-xl text-gray-700">Open customer profile →</a>
                 @endif

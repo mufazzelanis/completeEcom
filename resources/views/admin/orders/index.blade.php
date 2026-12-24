@@ -84,6 +84,11 @@
     .dark .ob-eye:hover { background: rgba(249,115,22,.22); }
     .dark .ob-thumbs img, .dark .ob-thumbs span { border-color: #111827; background: #1f2937; }
     .dark .ob-bulk button:hover { border-color: #6b7280; }
+    .dark .ob-tab:not(.is-on) i { background: #1f2937; color: #d1d5db; }
+    .dark .ob-chip { background: rgba(249,115,22,.12); color: #fdba74; }
+    .dark .ob-chip a:hover { background: rgba(249,115,22,.25); }
+    .dark .ob-in.is-set { border-color: #c2410c; color: #fdba74; }
+    .dark .ob-table tr.ob-row { border-bottom-color: #1f2937; }
 
     @media (max-width: 1023px) { .ob-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 767px) {
@@ -168,7 +173,7 @@
     <a href="{{ $link(['range' => 'today'], ['from', 'to', 'status']) }}" class="ob-stat"><span>Today's sales</span><b>৳{{ number_format($summary['today_sales']) }}</b></a>
     <a href="{{ $link(['status' => 'pending'], ['range', 'from', 'to']) }}" class="ob-stat"><span>To confirm</span><b style="color:#d97706">{{ $summary['pending'] }}</b></a>
     <a href="{{ $link(['status' => 'processing'], ['range', 'from', 'to']) }}" class="ob-stat"><span>To ship</span><b style="color:#2563eb">{{ $summary['to_ship'] }}</b></a>
-    <a href="{{ route('admin.payments.index') }}" class="ob-stat"><span>Payments to verify</span><b style="color:{{ $summary['unverified'] ? '#ea580c' : '#111827' }}">{{ $summary['unverified'] }}</b></a>
+    <a href="{{ route('admin.payments.index') }}" class="ob-stat"><span>Payments to verify</span><b @if($summary['unverified']) style="color:#ea580c" @endif>{{ $summary['unverified'] }}</b></a>
 </div>
 
 {{-- Status tabs with live counts --}}

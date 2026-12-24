@@ -56,7 +56,7 @@
 </div>
 
 <div class="bg-white rounded-xl shadow-sm border p-6 space-y-4 mt-6">
-    <div class="flex items-center justify-between pb-2 border-b">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-2 border-b">
         <h2 class="text-base font-semibold text-gray-900">Conversions API (Server-Side Events)</h2>
         {{-- Always linked, not just when currently enabled — the log page has its own "not
              fully configured" banner for that case, and hiding this link whenever setup is

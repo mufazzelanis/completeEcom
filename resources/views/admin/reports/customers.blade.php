@@ -1,13 +1,7 @@
-@extends('layouts.admin')
-@section('title', 'Customer Analytics')
+@extends('admin.reports.layout')
+@section('report-title', 'Customer Analytics')
 
-@section('content')
-{{-- Nav --}}
-<div class="flex gap-2 mb-6 flex-wrap">
-    @foreach([['reports.index','Overview'],['reports.sales','Sales'],['reports.revenue','Revenue'],['reports.products','Products'],['reports.customers','Customers'],['reports.inventory','Inventory']] as [$r,$l])
-    <a href="{{ route('admin.'.$r) }}" class="px-4 py-2 rounded-xl text-sm font-medium transition {{ request()->routeIs('admin.'.$r) ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50 shadow-sm' }}">{{ $l }}</a>
-    @endforeach
-</div>
+@section('report-content')
 
 {{-- Date filter --}}
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-6">
@@ -26,7 +20,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Export Excel
         </a>
-        <div class="flex gap-2 ml-auto">
+        <div class="flex flex-wrap gap-2 ml-auto">
             @foreach([['30d','30 Days'],['90d','90 Days'],['ytd','This Year']] as [$p,$l])
             <a href="{{ route('admin.reports.customers',['from'=>match($p){'30d'=>site_now()->subDays(29)->toDateString(),'90d'=>site_now()->subDays(89)->toDateString(),'ytd'=>site_now()->startOfYear()->toDateString()},'to'=>site_now()->toDateString()]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $l }}</a>
@@ -36,7 +30,7 @@
 </div>
 
 {{-- Key metrics --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
     @php
     $totalBuyers = $returningBuyers + $firstTimeBuyers;
     $retentionRate = $totalBuyers > 0 ? round(($returningBuyers / $totalBuyers) * 100, 1) : 0;
@@ -50,7 +44,7 @@
     @foreach($cards as [$label,$value,$tc,$bg,$sub])
     <div class="bg-white rounded-2xl shadow-sm p-5">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{{ $label }}</p>
-        <p class="text-2xl font-bold {{ $tc }}">{{ $value }}</p>
+        <p class="text-2xl font-bold {{ $tc }} break-all">{{ $value }}</p>
         <p class="text-xs text-gray-400 mt-1">{{ $sub }}</p>
     </div>
     @endforeach
@@ -58,7 +52,7 @@
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
     {{-- New Customers Trend --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm p-6">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-4">New Customer Registrations</h3>
         <canvas id="newCustChart" height="120"></canvas>
     </div>
@@ -94,7 +88,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead><tr class="text-xs text-gray-500 uppercase border-b border-gray-100"><th class="pb-2 text-left">Customer</th><th class="pb-2 text-right">Orders</th><th class="pb-2 text-right">Avg</th><th class="pb-2 text-right">Total</th></tr></thead>
-                <tbody class="divide-y divide-gray-50">
+                <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                     @forelse($topCustomers as $i => $c)
                     <tr class="hover:bg-gray-50">
                         <td class="py-2.5">

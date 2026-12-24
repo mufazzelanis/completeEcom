@@ -77,7 +77,7 @@ $channels = [
         <p class="font-semibold text-gray-700">How to set this up:</p>
         <p>1. In Telegram, message <a href="https://t.me/BotFather" target="_blank" rel="noopener" class="text-orange-600 hover:underline font-medium">@BotFather</a> → <code class="bg-white px-1 rounded border">/newbot</code> (or reuse an existing bot) → copy the token it gives you into <strong>Bot Token</strong> below.</p>
         <p>2. Open a chat with your own bot (search its username, e.g. <code class="bg-white px-1 rounded border">@hittechpro_bot</code>) and send it any message — or add it to a group instead, if you want several people to see order alerts.</p>
-        <p>3. Visit <code class="bg-white px-1 rounded border">https://api.telegram.org/bot&lt;YOUR_TOKEN&gt;/getUpdates</code> in a browser, find <code class="bg-white px-1 rounded border">"chat":{"id":...}</code> in the response, and paste that number into <strong>Chat ID</strong> below (a group's ID is negative — include the minus sign).</p>
+        <p>3. Visit <code class="bg-white px-1 rounded border break-all">https://api.telegram.org/bot&lt;YOUR_TOKEN&gt;/getUpdates</code> in a browser, find <code class="bg-white px-1 rounded border">"chat":{"id":...}</code> in the response, and paste that number into <strong>Chat ID</strong> below (a group's ID is negative — include the minus sign).</p>
     </div>
 
     <label class="flex items-center gap-2 cursor-pointer">

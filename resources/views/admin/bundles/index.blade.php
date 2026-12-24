@@ -2,7 +2,7 @@
 @section('title', 'Bundle Offers')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-xl font-bold text-gray-800">Bundle Offers</h1>
         <p class="text-sm text-gray-500 mt-0.5">Products with type "bundle" — manage their included items</p>

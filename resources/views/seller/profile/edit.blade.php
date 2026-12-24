@@ -37,7 +37,7 @@
             @error('business_name')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
                 <input type="text" name="phone" value="{{ $val('phone') }}"
@@ -67,7 +67,7 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Shop Logo</label>
             @if($vendor->logo)
-            <img src="{{ Storage::url($vendor->logo) }}" class="w-16 h-16 rounded-xl object-cover mb-2 border border-gray-100">
+            <img src="{{ Storage::url($vendor->logo) }}" alt="" class="w-16 h-16 rounded-xl object-cover mb-2 border border-gray-100">
             @endif
             <input type="file" name="logo" accept="image/*" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm">
             <p class="text-xs text-gray-400 mt-1">Recommended: square, e.g. 200×200px.</p>

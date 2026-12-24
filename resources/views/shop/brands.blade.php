@@ -1,6 +1,10 @@
 @extends('layouts.app')
 @section('title', 'All Brands – Original Products in Bangladesh | ' . setting('site_name', 'ShopVista'))
 
+@push('head-styles')
+<style data-turbo-track="dynamic">html.dark .brand-logo-tile { background: #fff; }</style>
+@endpush
+
 @section('content')
 <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="flex items-center space-x-2 text-sm text-gray-500 mb-6">
@@ -19,7 +23,7 @@
             @foreach($brands as $brand)
                 <a href="{{ route('shop.brand', $brand) }}"
                    class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 p-5 flex flex-col items-center text-center gap-3 group">
-                    <div class="w-16 h-16 bg-gradient-to-br from-orange-100 to-orange-50 rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden group-hover:from-orange-200 group-hover:to-orange-100 transition-all">
+                    <div class="{{ $brand->logo ? 'brand-logo-tile ' : '' }}w-16 h-16 bg-gradient-to-br from-orange-100 to-orange-50 rounded-2xl flex items-center justify-center flex-shrink-0 overflow-hidden group-hover:from-orange-200 group-hover:to-orange-100 transition-all">
                         @if($brand->logo)
                             <img src="{{ image_thumb($brand->logo, 96) }}" srcset="{{ image_thumb($brand->logo, 96) }} 2x, {{ image_thumb($brand->logo, 200) }} 3x" alt="{{ $brand->name }}" loading="lazy" decoding="async" class="w-full h-full object-contain p-2">
                         @else

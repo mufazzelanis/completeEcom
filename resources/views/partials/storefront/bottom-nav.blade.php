@@ -108,6 +108,7 @@
     .bn-cart { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .25rem; margin-top: -1.65rem; padding-bottom: .5rem; -webkit-tap-highlight-color: transparent; }
     .bn-cart .bn-label { color: #4b5563; font-weight: 700; } .dark .bn-cart .bn-label { color: #d1d5db; }
     .bn-cart .bn-label.is-on { color: rgb(var(--brand-600, 234 88 12)); }
+    .dark .bn-cart .bn-label.is-on { color: rgb(var(--brand-400, 251 146 60)); }
     .bn-orb { position: relative; width: 3.55rem; height: 3.55rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; background-image: var(--bn-cart);
         box-shadow: 0 10px 22px -6px rgba(15, 23, 42, .45), 0 0 0 4px rgba(255, 255, 255, .95); transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
     .dark .bn-orb { box-shadow: 0 10px 22px -6px rgba(0, 0, 0, .8), 0 0 0 4px rgba(17, 24, 39, .95); }

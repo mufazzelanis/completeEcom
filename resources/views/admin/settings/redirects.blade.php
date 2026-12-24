@@ -24,7 +24,7 @@
                 <h2 class="text-base font-semibold text-gray-900">Redirects</h2>
                 <p class="text-sm text-gray-500 mt-1">Send an old address (for example one Google still shows in search results) to the page it should open now. Visitors land on the right page, and with a <strong>301</strong> Google moves the old link's ranking — impressions and clicks — to the new page over the next few weeks.</p>
             </div>
-            <div class="flex gap-3 text-center">
+            <div class="flex flex-wrap gap-3 text-center">
                 <div class="px-4 py-2 rounded-lg bg-gray-50 border">
                     <p class="text-lg font-bold text-gray-900">{{ number_format($totals['redirects']) }}</p>
                     <p class="text-xs text-gray-500">redirects</p>

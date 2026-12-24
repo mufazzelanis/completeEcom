@@ -40,6 +40,8 @@
     .pd-sb { position: fixed; left: 0; right: 0; bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 0 .75rem; transform: translateY(140%); opacity: 0; transition: transform .28s ease, opacity .28s ease; pointer-events: none; }
     .pd-sb.is-on { transform: none; opacity: 1; pointer-events: auto; }
     @media (min-width: 1024px) { .pd-sb { display: none !important; } }
+    /* 768–1023px: the bottom nav is gone (md:hidden), so don't float 5rem above an empty strip */
+    @media (min-width: 768px) and (max-width: 1023.98px) { .pd-sb { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); } }
     .pd-sb-in { max-width: 28rem; margin: 0 auto; display: flex; align-items: center; gap: .6rem; padding: .45rem .45rem .45rem .5rem; border-radius: 1.1rem; background: rgba(255, 255, 255, .96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 14px 34px -10px rgba(15, 23, 42, .35); border: 1px solid rgba(15, 23, 42, .06); }
     .dark .pd-sb-in { background: rgba(17, 24, 39, .95); border-color: rgba(255, 255, 255, .08); }
     .pd-sb-img { width: 2.6rem; height: 2.6rem; border-radius: .7rem; object-fit: contain; background: #f3f4f6; flex-shrink: 0; }

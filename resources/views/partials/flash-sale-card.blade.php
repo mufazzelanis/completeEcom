@@ -46,7 +46,7 @@
             @endif
         </div>
         @if($fsp->savings > 0)
-            <p class="mt-1 text-[11px] font-semibold text-emerald-700">Save ৳{{ number_format($fsp->savings) }}</p>
+            <p class="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Save ৳{{ number_format($fsp->savings) }}</p>
         @endif
 
         <div class="mt-auto pt-2">

@@ -18,7 +18,7 @@
 
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-2">Product Type</label>
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label class="flex flex-col p-3 border-2 rounded-xl cursor-pointer transition"
                 :class="productType === 'simple' ? 'border-indigo-500 bg-indigo-50' : 'border-gray-200 hover:border-gray-300'"
                 @click="productType = 'simple'">
@@ -40,7 +40,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Category <span class="text-red-500">*</span></label>
             <select name="category_id" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -63,7 +63,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Price <span class="text-red-500">*</span></label>
             <input type="number" step="0.01" name="price" value="{{ old('price', $product->price ?? '') }}" required
@@ -88,7 +88,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">SKU</label>
             <input type="text" name="sku" value="{{ old('sku', $product->sku ?? '') }}"
@@ -116,7 +116,7 @@
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Product Image</label>
         @if(isset($product) && $product->image)
-        <img src="{{ Storage::url($product->image) }}" class="w-20 h-20 rounded-xl object-cover mb-2 border border-gray-100">
+        <img src="{{ Storage::url($product->image) }}" alt="" class="w-20 h-20 rounded-xl object-cover mb-2 border border-gray-100">
         @endif
         <input type="file" name="image" accept="image/*" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm">
         <p class="text-xs text-gray-400 mt-1">Recommended: square, e.g. 1000×1000px; any shape is shown in full either way, never cropped.</p>
@@ -155,7 +155,7 @@
     @include('admin.products._variant_matrix')
 </div>
 
-<div class="max-w-2xl flex gap-3 pt-4">
+<div class="max-w-2xl flex flex-wrap gap-3 pt-4">
     <button type="submit" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">
         {{ isset($product) ? 'Save Changes' : 'Submit for Approval' }}
     </button>

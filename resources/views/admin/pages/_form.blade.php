@@ -97,7 +97,7 @@
                     <textarea name="meta_description" x-model="metaDesc" rows="2" maxlength="500" placeholder="One or two sentences shown under the title in Google" class="{{ $input }}"></textarea>
                 </div>
 
-                <details class="group" @if(old('og_title', $page?->og_title) || old('canonical_url', $page?->canonical_url) || $page?->og_image) open @endif>
+                <details class="group" @if(old('og_title', $page?->og_title) || old('canonical_url', $page?->canonical_url) || $page?->og_image || $errors->hasAny(['og_image', 'canonical_url'])) open @endif>
                     <summary class="cursor-pointer text-sm font-medium text-gray-600 select-none">Advanced — social sharing, keywords, canonical</summary>
                     <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
@@ -115,6 +115,7 @@
                         <div class="sm:col-span-2">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Canonical URL</label>
                             <input type="url" name="canonical_url" value="{{ old('canonical_url', $page?->canonical_url) }}" placeholder="Leave blank — only for a page copied from another address" class="{{ $input }}">
+                            @error('canonical_url')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Social share image</label>
@@ -122,6 +123,7 @@
                                 <img src="{{ Storage::url($page->og_image) }}" alt="" class="w-40 h-[84px] object-cover rounded-xl mb-2">
                             @endif
                             <input type="file" name="og_image" accept="image/*" class="{{ $input }}">
+                            @error('og_image')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                             <p class="text-xs text-gray-400 mt-1">1200×630px — the preview on Facebook, WhatsApp, Messenger. Defaults to the featured image.</p>
                         </div>
                     </div>
@@ -172,6 +174,7 @@
                     <img src="{{ Storage::url($page->image) }}" alt="" class="w-full h-28 object-cover rounded-xl mb-3">
                 @endif
                 <input type="file" name="image" accept="image/*" class="{{ $input }}">
+                @error('image')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 <p class="text-xs text-gray-400 mt-1">1600×640px — a wide banner across the top of the page.</p>
             </div>
         </div>

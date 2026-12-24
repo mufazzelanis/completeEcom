@@ -2,7 +2,7 @@
 @section('title', 'Stock Transfers')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Stock Transfers</h1>
         <p class="text-sm text-gray-500 mt-1">Move inventory between warehouses</p>
@@ -13,8 +13,6 @@
     </a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-6">
     <form method="GET" class="flex flex-wrap gap-3 items-end">

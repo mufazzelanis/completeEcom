@@ -180,28 +180,28 @@
             <div>
                 <label class="block text-xs font-medium text-gray-700 mb-1">Gradient Start</label>
                 <div class="flex items-center gap-1.5">
-                    <input type="color" name="see_more_color_from" x-model="from" class="h-9 w-10 flex-shrink-0 rounded border cursor-pointer">
+                    <input type="color" name="see_more_color_from" x-model="from" class="h-9 w-10 flex-shrink-0 rounded border border-gray-200 cursor-pointer">
                     <input type="text" x-model="from" class="w-0 flex-1 border rounded px-2 py-1.5 text-xs text-gray-600 font-mono bg-gray-50">
                 </div>
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-700 mb-1">Gradient End</label>
                 <div class="flex items-center gap-1.5">
-                    <input type="color" name="see_more_color_to" x-model="to" class="h-9 w-10 flex-shrink-0 rounded border cursor-pointer">
+                    <input type="color" name="see_more_color_to" x-model="to" class="h-9 w-10 flex-shrink-0 rounded border border-gray-200 cursor-pointer">
                     <input type="text" x-model="to" class="w-0 flex-1 border rounded px-2 py-1.5 text-xs text-gray-600 font-mono bg-gray-50">
                 </div>
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-700 mb-1">Text Color</label>
                 <div class="flex items-center gap-1.5">
-                    <input type="color" name="see_more_text_color" x-model="text" class="h-9 w-10 flex-shrink-0 rounded border cursor-pointer">
+                    <input type="color" name="see_more_text_color" x-model="text" class="h-9 w-10 flex-shrink-0 rounded border border-gray-200 cursor-pointer">
                     <input type="text" x-model="text" class="w-0 flex-1 border rounded px-2 py-1.5 text-xs text-gray-600 font-mono bg-gray-50">
                 </div>
             </div>
         </div>
         <p class="text-xs text-gray-400 mb-3" x-show="!useCustomColor">Uses this section's Visual Style above (Light = orange-to-red gradient, Sale = white) unless you set a custom color here.</p>
 
-        <div class="bg-gray-50 border rounded-xl p-4 flex items-center gap-3">
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex items-center gap-3">
             <span class="text-xs text-gray-400 flex-shrink-0">Preview:</span>
             <button type="button" tabindex="-1"
                 class="inline-flex items-center gap-2 px-6 py-2 rounded-full font-bold text-xs shadow-sm"

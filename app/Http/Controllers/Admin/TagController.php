@@ -14,7 +14,7 @@ class TagController extends Controller
         $tags = Tag::withCount('products')
             ->when($request->filled('search'), fn($q) => $q->where('name', 'like', '%' . $request->search . '%'))
             ->orderBy('name')
-            ->paginate(30);
+            ->paginate(30)->withQueryString();
         return view('admin.tags.index', compact('tags'));
     }
 

@@ -15,7 +15,7 @@
             <input type="date" name="to" value="{{ site_time($to)->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-indigo-700 transition">Apply</button>
-        <div class="flex gap-2 ml-auto">
+        <div class="flex flex-wrap gap-2 ml-auto">
             @foreach([['30d','30 Days'],['90d','90 Days'],['ytd','This Year']] as [$p,$l])
             <a href="{{ route('admin.reports.payments', ['from' => match($p){ '30d'=>site_now()->subDays(29)->toDateString(), '90d'=>site_now()->subDays(89)->toDateString(), 'ytd'=>site_now()->startOfYear()->toDateString() }, 'to' => site_now()->toDateString()]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $l }}</a>
@@ -25,7 +25,7 @@
 </div>
 
 {{-- Summary Cards --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
     @php
     $cards = [
         ['Total Collected', '৳'.number_format($summary->total_collected ?? 0,2), 'text-gray-800', 'bg-gray-50'],
@@ -37,14 +37,14 @@
     @foreach($cards as [$label,$value,$tc,$bg])
     <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">{{ $label }}</p>
-        <p class="text-2xl font-bold {{ $tc }}">{{ $value }}</p>
+        <p class="text-2xl font-bold {{ $tc }} break-all">{{ $value }}</p>
     </div>
     @endforeach
 </div>
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
     {{-- Monthly Method Trend --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm p-6">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-4">Revenue by Payment Method — Last 12 Months</h3>
         <canvas id="methodTrendChart" height="130"></canvas>
     </div>
@@ -85,7 +85,7 @@
                     <th class="px-6 py-3 text-right">Success Rate</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-50">
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                 @forelse($byMethod as $m)
                 @php $rate = $m->count > 0 ? round(($m->paid_count / $m->count) * 100, 1) : 0; @endphp
                 <tr class="hover:bg-gray-50">
@@ -114,7 +114,7 @@
             <h3 class="font-semibold text-gray-800">Pending Payments</h3>
             <span class="text-xs text-orange-600 font-medium bg-orange-50 px-2 py-1 rounded-full">{{ $pendingPayments->count() }} orders</span>
         </div>
-        <div class="divide-y divide-gray-50 max-h-72 overflow-y-auto">
+        <div class="divide-y divide-gray-50 dark:divide-gray-800 max-h-72 overflow-y-auto">
             @forelse($pendingPayments as $order)
             <div class="px-6 py-3 flex items-center justify-between">
                 <div>
@@ -138,7 +138,7 @@
             <h3 class="font-semibold text-gray-800">Failed Payments</h3>
             <span class="text-xs text-red-600 font-medium bg-red-50 px-2 py-1 rounded-full">{{ $failedPayments->count() }} orders</span>
         </div>
-        <div class="divide-y divide-gray-50 max-h-72 overflow-y-auto">
+        <div class="divide-y divide-gray-50 dark:divide-gray-800 max-h-72 overflow-y-auto">
             @forelse($failedPayments as $order)
             <div class="px-6 py-3 flex items-center justify-between">
                 <div>

@@ -27,16 +27,21 @@
     function leadBoard() {
         var D = window.CRM_BOARD;
         return {
-            stages: D.stages, cards: D.cards, dragging: null, over: null, error: '', showAdd: false, lostFor: null, lostReason: '',
+            stages: D.stages, cards: D.cards, dragging: null, over: null, error: '', showAdd: false, lostFor: null, lostReason: '', lockDrag: false,
             money(n) { return '৳' + Math.round(n).toLocaleString('en-US'); },
             total(k) { return this.cards[k].reduce(function (s, c) { return s + c.value; }, 0); },
             url(t, id) { return D[t].replace('__ID__', id); },
-            start(e, card, from) { if (!D.canManage) { e.preventDefault(); return; } this.dragging = { card: card, from: from }; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(card.id)); } catch (x) {} },
+            start(e, card, from) { if (!D.canManage || this.lockDrag) { e.preventDefault(); return; } this.dragging = { card: card, from: from }; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', String(card.id)); } catch (x) {} },
             drop(to) {
                 var d = this.dragging; this.over = null; this.dragging = null;
-                if (!d || d.from === to) return;
-                if (to === 'lost') { this.lostFor = { card: d.card, from: d.from }; this.lostReason = ''; return; }
-                this.commit(d.card, d.from, to, null);
+                if (d) this.moveTo(d.card, d.from, to);
+            },
+            // Shared by drop and the per-card stage menu (touch devices can't drag).
+            moveTo(card, from, to) {
+                this.lockDrag = false;
+                if (!to || from === to) return;
+                if (to === 'lost') { this.lostFor = { card: card, from: from }; this.lostReason = ''; return; }
+                this.commit(card, from, to, null);
             },
             confirmLost() { var l = this.lostFor; this.lostFor = null; if (l) this.commit(l.card, l.from, 'lost', this.lostReason); },
             commit(card, from, to, reason) {
@@ -92,7 +97,7 @@
                 </div>
                 <div class="px-2.5 pb-2.5 space-y-2 overflow-y-auto max-h-[62vh] min-h-[60px]">
                     <template x-for="c in cards[s.key]" :key="c.id">
-                        <div :draggable="{{ $canManage ? 'true' : 'false' }}" @dragstart="start($event, c, s.key)" @dragend="dragging = null; over = null"
+                        <div :draggable="{{ $canManage ? 'true' : 'false' }} && !lockDrag" @dragstart="start($event, c, s.key)" @dragend="dragging = null; over = null"
                              class="bg-white rounded-xl border border-gray-100 shadow-sm p-3 cursor-grab active:cursor-grabbing hover:shadow-md transition">
                             <a :href="url('showUrl', c.id)" class="block">
                                 <div class="flex items-center gap-1.5">
@@ -110,6 +115,13 @@
                                 <span x-text="c.age + ' old'"></span>
                                 <span x-show="c.close" :class="c.overdue ? 'text-red-500 font-medium' : ''" x-text="'close ' + c.close"></span>
                             </div>
+                            @if($canManage)
+                            <select aria-label="Move to stage" draggable="false" @pointerdown.stop="lockDrag = true" @blur="lockDrag = false"
+                                    @change="moveTo(c, s.key, $event.target.value); $event.target.value = s.key"
+                                    class="mt-2 w-full border border-gray-200 rounded-lg px-2 py-1 text-xs text-gray-600 bg-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-400">
+                                <template x-for="o in stages" :key="o.key"><option :value="o.key" :selected="o.key === s.key" x-text="o.key === s.key ? o.label : 'Move to ' + o.label"></option></template>
+                            </select>
+                            @endif
                         </div>
                     </template>
                     <p x-show="cards[s.key].length === 0" class="text-center text-xs text-gray-400 py-4">Drop leads here</p>
@@ -117,7 +129,7 @@
             </div>
         </template>
     </div>
-    <p class="text-xs text-gray-400 mt-1">Won/Lost columns show the last 30 days. Drag a card between columns to move it.</p>
+    <p class="text-xs text-gray-400 mt-1">Won/Lost columns show the last 30 days. Drag a card between columns, or use its stage menu, to move it.</p>
 
     {{-- Lost reason --}}
     <div x-show="lostFor" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">

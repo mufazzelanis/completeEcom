@@ -9,12 +9,12 @@
         <form action="{{ route('admin.faqs.store') }}" method="POST" class="space-y-4">
             @csrf
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="col-span-2">
+                <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Question <span class="text-red-500">*</span></label>
                     <input type="text" name="question" value="{{ old('question') }}" required placeholder="What is your question?"
                         class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
-                <div class="col-span-2">
+                <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Answer <span class="text-red-500">*</span></label>
                     <textarea name="answer" rows="3" required
                         class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ old('answer') }}</textarea>
@@ -88,7 +88,7 @@
                             class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <textarea name="answer" rows="3" required
                             class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ $faq->answer }}</textarea>
-                        <div class="flex gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
                             <input type="text" name="category" value="{{ $faq->category }}" placeholder="Category"
                                 class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-40">
                             <input type="number" name="sort_order" value="{{ $faq->sort_order }}"

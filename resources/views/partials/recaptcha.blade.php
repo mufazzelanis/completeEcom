@@ -27,13 +27,14 @@
                      the actual submitting to that form's own JS, so this never forces a real
                      navigation on a form that intentionally never wants one. --}}
                 var ajaxMode = {{ $ajax ? 'true' : 'false' }};
+                var tokenInput = form.querySelector('input[name="recaptcha_token"]');
                 form.addEventListener('submit', function (e) {
-                    if (document.getElementById('recaptcha_token').value) return; // already fetched
+                    if (tokenInput.value) return; // already fetched
                     e.preventDefault();
                     window.__loadRecaptcha(src).then(function () {
                         grecaptcha.ready(function () {
                             grecaptcha.execute('{{ $recaptcha->siteKey() }}', { action: 'submit' }).then(function (token) {
-                                document.getElementById('recaptcha_token').value = token;
+                                tokenInput.value = token;
                                 if (ajaxMode) {
                                     form.dispatchEvent(new CustomEvent('recaptcha:ready'));
                                 } else {

@@ -7,8 +7,8 @@
         <a href="{{ route('orders.index') }}" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </a>
-        <div>
-            <h1 class="text-2xl font-bold text-gray-900">{{ $order->order_number }}</h1>
+        <div class="min-w-0">
+            <h1 class="text-2xl font-bold text-gray-900 break-all">{{ $order->order_number }}</h1>
             <p class="text-sm text-gray-500">Placed on {{ $order->created_at->format('M d, Y h:i A') }}</p>
         </div>
         <span class="px-3 py-1 rounded-full text-sm font-semibold {{ $order->status_badge }} capitalize ml-auto">
@@ -29,8 +29,8 @@
                                     <img src="{{ image_thumb($item->product->image, 200) }}" alt="" loading="lazy" class="w-full h-full object-contain">
                                 @endif
                             </div>
-                            <div class="flex-1">
-                                <p class="font-semibold text-gray-800 text-sm">{{ $item->product_name }}</p>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold text-gray-800 text-sm break-words">{{ $item->product_name }}</p>
                                 @if($item->variant_label)
                                     <p class="text-gray-500 text-xs">{{ $item->variant_label }}</p>
                                 @endif

@@ -4,7 +4,7 @@
 @section('content')
 <style>[x-cloak]{display:none!important}</style>
 
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Barcode Management</h1>
         <p class="text-sm text-gray-500 mt-1">View, edit and print product barcodes</p>
@@ -15,7 +15,6 @@
     </button>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm print:hidden">{{ session('success') }}</div>@endif
 
 {{-- Filters --}}
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-6 print:hidden">
@@ -43,7 +42,7 @@
 @csrf
 
 <div class="bg-white rounded-2xl shadow-sm overflow-hidden mb-4">
-    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between print:hidden">
+    <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p class="text-sm text-gray-500">{{ $products->total() }} products</p>
         <button type="submit" class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">Save All Barcodes</button>
     </div>
@@ -80,7 +79,7 @@
             <div class="hidden print:block text-xs font-mono text-gray-600 mt-1">{{ $product->barcode }}</div>
         </div>
         @empty
-        <div class="col-span-3 py-12 text-center text-gray-400">No products found.</div>
+        <div class="sm:col-span-2 lg:col-span-3 py-12 text-center text-gray-400">No products found.</div>
         @endforelse
     </div>
 </div>
@@ -98,15 +97,21 @@
     header, nav, aside, footer { display: none !important; }
     .hidden.print\:block { display: block !important; }
     body { font-size: 10pt; }
+    /* the admin shell is a fixed-height scroll box — let it grow so every label prints */
+    .h-screen, .h-screen > .flex-1, main { height: auto !important; overflow: visible !important; }
+    html.dark main, html.dark main * { color: #111827 !important; background-color: transparent !important; border-color: #e5e7eb !important; }
 }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
 <script>
+// Loaded on demand: a <script src> in a Turbo-swapped body can finish after this runs.
 document.addEventListener('DOMContentLoaded', function() {
-    if (typeof JsBarcode !== 'undefined') {
-        try { JsBarcode('.barcode').init(); } catch(e) {}
-    }
+    const draw = () => { try { JsBarcode('.barcode').init(); } catch(e) {} };
+    if (typeof JsBarcode !== 'undefined') return draw();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js';
+    s.onload = draw;
+    document.head.appendChild(s);
 });
 </script>
 @endsection

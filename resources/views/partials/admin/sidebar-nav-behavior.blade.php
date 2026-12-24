@@ -30,6 +30,13 @@
         // a returning admin who collapsed the sidebar never sees it flash full-width first.
         // Pure CSS (@media (min-width:1024px) in app.css) makes this a no-op on mobile.
         var collapseToggle = sidebar ? sidebar.querySelector('[data-sidebar-collapse-toggle]') : null;
+        // The saved flag stays set when the same browser is later narrower than lg, where the
+        // sidebar is the normal drawer again — every "is this the icon rail?" check needs both,
+        // or group heads stopped opening on a phone/tablet after collapsing the rail on desktop.
+        var desktop = window.matchMedia('(min-width: 1024px)');
+        var isRail = function () {
+            return !!sidebar && sidebar.getAttribute('data-collapsed') === '1' && desktop.matches;
+        };
         var setCollapsed = function (collapsed) {
             if (!sidebar) return;
             sidebar.setAttribute('data-collapsed', collapsed ? '1' : '0');
@@ -42,6 +49,7 @@
         if (collapseToggle) {
             collapseToggle.addEventListener('click', function () {
                 var next = sidebar.getAttribute('data-collapsed') !== '1';
+                [].forEach.call(nav.querySelectorAll('[data-flyout-open]'), function (g) { g.removeAttribute('data-flyout-open'); });
                 setCollapsed(next);
                 store('localStorage', COLLAPSED_KEY, next);
             });
@@ -61,12 +69,15 @@
         // the sidebar between visits (or resizing the window) never leaves a flyout stranded next
         // to the wrong icon.
         var positionFlyout = function (group) {
-            if (!sidebar || sidebar.getAttribute('data-collapsed') !== '1') return;
+            if (!isRail()) return;
             var body = group.querySelector('.admin-nav-group__body');
             if (!body) return;
             var groupRect = group.getBoundingClientRect();
             var asideRect = sidebar.getBoundingClientRect();
-            body.style.top = Math.max(4, groupRect.top - asideRect.top - 4) + 'px';
+            var top = groupRect.top - asideRect.top - 4;
+            // a low group's flyout would otherwise run off the bottom of the screen
+            top = Math.min(top, window.innerHeight - asideRect.top - body.offsetHeight - 8);
+            body.style.top = Math.max(4, top) + 'px';
         };
 
         // [data-flyout-open] state machine (app.css reads it, not :hover) — see the CSS
@@ -94,14 +105,14 @@
 
         groups.forEach(function (g) {
             g.addEventListener('mouseenter', function () {
-                if (!sidebar || sidebar.getAttribute('data-collapsed') !== '1') return;
+                if (!isRail()) return;
                 if (closeTimers[groupName(g)]) { clearTimeout(closeTimers[groupName(g)]); delete closeTimers[groupName(g)]; }
                 if (openGroup === g) return; // already open — just cancelled its pending close above
                 if (openTimer) clearTimeout(openTimer);
                 openTimer = setTimeout(function () { openTimer = null; reallyOpen(g); }, OPEN_DELAY);
             });
             g.addEventListener('mouseleave', function () {
-                if (!sidebar || sidebar.getAttribute('data-collapsed') !== '1') return;
+                if (!isRail()) return;
                 if (openTimer) { clearTimeout(openTimer); openTimer = null; }
                 var name = groupName(g);
                 closeTimers[name] = setTimeout(function () { delete closeTimers[name]; reallyClose(g); }, CLOSE_DELAY);
@@ -112,13 +123,28 @@
         // move afterward doesn't fight with what Tab just opened.
         nav.addEventListener('focusin', function (event) {
             var group = event.target.closest('[data-nav-group]');
-            if (!group) return;
+            // keyboard focus only — a mouse click focuses the head too, and is handled below
+            var keyboard = true;
+            try { keyboard = event.target.matches(':focus-visible'); } catch (e) { /* pre-2022 browser */ }
+            if (!group || !isRail() || !keyboard) return;
             positionFlyout(group);
             if (openTimer) { clearTimeout(openTimer); openTimer = null; }
             var name = groupName(group);
             if (closeTimers[name]) { clearTimeout(closeTimers[name]); delete closeTimers[name]; }
             reallyOpen(group);
         });
+
+        // Escape / a click anywhere outside the sidebar closes an open flyout (a tap-opened one
+        // has no mouseleave to close it). One document listener for the whole Turbo session —
+        // this script re-runs on every visit — working off the live DOM, not this run's closure.
+        if (!window.__adminFlyoutDismiss) {
+            window.__adminFlyoutDismiss = true;
+            var closeAllFlyouts = function () {
+                [].forEach.call(document.querySelectorAll('#admin-sidebar [data-flyout-open]'), function (g) { g.removeAttribute('data-flyout-open'); });
+            };
+            document.addEventListener('click', function (e) { if (!e.target.closest('#admin-sidebar')) closeAllFlyouts(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAllFlyouts(); });
+        }
 
         // The group holding the current page is always open; otherwise only groups pinned open by hand.
         groups.forEach(function (g) {
@@ -156,6 +182,9 @@
             if (raf) return;
             raf = requestAnimationFrame(function () { raf = null; saveScroll(); });
         }, { passive: true });
+        // replaced, not added: this script runs again on every Turbo visit
+        if (window.__adminNavPagehide) window.removeEventListener('pagehide', window.__adminNavPagehide);
+        window.__adminNavPagehide = saveScroll;
         window.addEventListener('pagehide', saveScroll);
 
         // Only what the admin explicitly opened/closed is remembered. A group that is open merely
@@ -166,14 +195,16 @@
         nav.addEventListener('click', function (event) {
             var head = event.target.closest('.admin-nav-group__head');
             if (head) {
-                // In the icon rail, hovering/focusing the head alone reveals its flyout (pure CSS
-                // — see app.css); a click here is just how that same reveal happens on a
-                // touchscreen with no hover, so it must not also silently pin/unpin this group's
-                // open state for whenever the rail expands back to normal.
-                if (sidebar && sidebar.getAttribute('data-collapsed') === '1') {
+                var group = head.closest('[data-nav-group]');
+                // In the icon rail a click/tap opens this group's flyout right away (on a
+                // touchscreen there's no hover to do it) — and must not also pin/unpin the
+                // group's open state for whenever the rail expands back to normal.
+                if (isRail()) {
+                    if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+                    if (closeTimers[groupName(group)]) { clearTimeout(closeTimers[groupName(group)]); delete closeTimers[groupName(group)]; }
+                    reallyOpen(group);
                     return;
                 }
-                var group = head.closest('[data-nav-group]');
                 var open = group.getAttribute('data-open') !== '1';
                 setOpen(group, open);
                 var name = groupName(group);

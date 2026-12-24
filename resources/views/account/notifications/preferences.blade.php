@@ -7,13 +7,6 @@
     <h1 class="text-xl font-bold text-gray-900">Notification Preferences</h1>
     <p class="text-sm text-gray-500">Choose how and when you want to receive notifications from us.</p>
 
-    @if(session('success'))
-    <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
-         class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
-        {{ session('success') }}
-    </div>
-    @endif
-
     <form method="POST" action="{{ route('account.notifications.preferences.update') }}" class="space-y-6">
         @csrf @method('PATCH')
 

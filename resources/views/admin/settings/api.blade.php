@@ -16,8 +16,8 @@
             'CACHE_STORE'  => 'Cache Driver',
         ] as $key => $label)
         <div class="flex items-center gap-3 py-2 border-b border-gray-50 dark:border-gray-800 last:border-0">
-            <span class="text-sm text-gray-600 w-40">{{ $label }}</span>
-            <code class="flex-1 text-xs bg-gray-100 px-3 py-1.5 rounded font-mono text-gray-700 truncate">
+            <span class="text-sm text-gray-600 w-28 sm:w-40 shrink-0">{{ $label }}</span>
+            <code class="flex-1 min-w-0 text-xs bg-gray-100 px-3 py-1.5 rounded font-mono text-gray-700 truncate">
                 {{ $key === 'APP_KEY' ? '(hidden)' : env($key, '—') }}
             </code>
         </div>
@@ -84,7 +84,7 @@
         'linkedin' => 'LinkedIn',
     ] as $provider => $label)
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 {{ !$loop->last ? 'pb-5 border-b border-gray-50 dark:border-gray-800' : '' }}">
-        <div class="md:col-span-2 flex items-center justify-between gap-3">
+        <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="hidden" name="{{ $provider }}_login_enabled" value="0">
                 <input type="checkbox" name="{{ $provider }}_login_enabled" value="1" class="rounded text-orange-600"
@@ -92,7 +92,7 @@
                 <span class="text-sm font-medium text-gray-700">{{ $label }} login enabled</span>
             </label>
             <span class="text-xs text-gray-500">
-                Redirect URI: <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono text-[11px] select-all">{{ url("/auth/{$provider}/callback") }}</code>
+                Redirect URI: <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono text-[11px] select-all break-all">{{ url("/auth/{$provider}/callback") }}</code>
             </span>
         </div>
         {{-- Switching this off (e.g. while a provider's own developer console is mid-setup

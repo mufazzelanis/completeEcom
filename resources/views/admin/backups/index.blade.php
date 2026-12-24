@@ -19,7 +19,7 @@
 
     {{-- Last run --}}
     @if($status)
-        <div class="{{ $card }} flex items-start gap-4 {{ $status === 'failed' ? '!border-red-200 !bg-red-50 dark:!bg-red-950/30' : ($status === 'ok' ? '!border-emerald-200' : '') }}">
+        <div class="{{ $card }} flex items-start gap-4 {{ $status === 'failed' ? '!border-red-200 !bg-red-50 dark:!border-red-500/30 dark:!bg-red-950/30' : ($status === 'ok' ? '!border-emerald-200 dark:!border-emerald-500/30' : '') }}">
             <div class="text-2xl">{{ $status === 'ok' ? '✅' : ($status === 'failed' ? '⚠️' : '⏳') }}</div>
             <div class="min-w-0">
                 <div class="font-semibold text-gray-900 dark:text-gray-100">
@@ -49,7 +49,7 @@
             <p class="text-sm text-gray-600 dark:text-gray-300">Not connected yet. One-time setup in Google Cloud (the same project as SEO Insights):</p>
             <ol class="list-decimal ml-5 mt-2 space-y-1 text-sm text-gray-600 dark:text-gray-300">
                 <li>APIs &amp; Services → Library → <b>Google Drive API</b> → <b>Enable</b>.</li>
-                <li>Clients → your OAuth client → <b>Authorized redirect URIs</b> → add <code class="bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-xs select-all">{{ $redirect }}</code> → Save.</li>
+                <li>Clients → your OAuth client → <b>Authorized redirect URIs</b> → add <code class="bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded text-xs select-all break-all">{{ $redirect }}</code> → Save.</li>
                 <li>Press <b>Connect Google Drive</b> below and sign in with the Google account whose Drive should keep the backups.</li>
             </ol>
             <form method="POST" action="{{ route('admin.backups.drive.connect') }}" data-turbo="false" class="mt-4 space-y-3">@csrf

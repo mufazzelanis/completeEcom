@@ -13,7 +13,7 @@ class AttributeController extends Controller
         $attributes = Attribute::when($request->filled('search'), fn($q) => $q->where('name', 'like', '%' . $request->search . '%'))
             ->orderBy('sort_order')
             ->orderBy('name')
-            ->paginate(25);
+            ->paginate(25)->withQueryString();
         return view('admin.attributes.index', compact('attributes'));
     }
 

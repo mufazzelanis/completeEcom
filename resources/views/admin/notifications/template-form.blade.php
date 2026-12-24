@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-bold text-gray-900">{{ isset($template) ? 'Edit Template' : 'New Template' }}</h1>
         <a href="{{ route('admin.notifications.templates') }}" class="text-sm text-indigo-600 hover:underline">&larr; Back</a>
     </div>
@@ -51,7 +51,7 @@
                 </select>
             </div>
             @else
-            <div class="col-span-3 flex gap-4 text-sm text-gray-700">
+            <div class="md:col-span-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-700">
                 <div><span class="font-medium">Event:</span> {{ $template->event_type }}</div>
                 <div><span class="font-medium">Channel:</span> {{ strtoupper($template->channel) }}</div>
                 <div><span class="font-medium">Recipient:</span> {{ ucfirst($template->recipient) }}</div>

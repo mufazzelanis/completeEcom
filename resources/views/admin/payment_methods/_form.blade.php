@@ -87,7 +87,7 @@
                 <input type="number" name="charge_value" value="{{ old('charge_value', $method?->charge_value ?? 0) }}" min="0" step="0.01"
                     class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
-            <input type="hidden" name="charge_value" value="0" x-show="chargeType === 'none'">
+            <input type="hidden" name="charge_value" value="0" :disabled="chargeType !== 'none'">
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

@@ -50,6 +50,7 @@
     @if($pointTransactions->isEmpty())
     <div class="px-5 py-12 text-center text-gray-400 text-sm">No points activity yet. Refer a friend or make a purchase to start earning!</div>
     @else
+    <div class="overflow-x-auto">
     <table class="w-full text-sm">
         <thead class="bg-gray-50"><tr class="text-xs text-gray-500 uppercase">
             <th class="px-5 py-3 text-left">Type</th>
@@ -80,6 +81,7 @@
             @endforeach
         </tbody>
     </table>
+    </div>
     <div class="px-5 py-4 border-t border-gray-100">{{ $pointTransactions->links() }}</div>
     @endif
 </div>

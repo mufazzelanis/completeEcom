@@ -87,7 +87,7 @@
                 <th class="px-5 py-3 text-left">IP</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-50">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
             @forelse($logs as $log)
             @php
                 [$evLabel, $evIcon, $evHex] = \App\Models\ActivityLog::eventMeta($log->event_type);

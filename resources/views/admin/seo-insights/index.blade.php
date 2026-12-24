@@ -58,6 +58,8 @@
     .dark .si-btn:hover, .dark .si-fchip:hover { border-color: #4b5563; }
     .dark .si-tabs, .dark .si-prod + .si-prod, .dark .si-table td { border-color: #1f2937; }
     .dark .si-thumb { background: #1f2937; border-color: #374151; }
+    .dark .si-fchip i { background: #1f2937; color: #d1d5db; }
+    .dark .si-kpi span, .dark .si-stats span { color: #9ca3af; }
     @media (max-width: 767px) {
         .si-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
         .si-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -90,8 +92,6 @@
     @endif
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
 {{-- ───────── setup ───────── --}}
 <details class="si-card mb-5" @if(! $hasData) open @endif>

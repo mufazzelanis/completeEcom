@@ -136,7 +136,7 @@
                 {{-- out of stock: same-looking button, opens the product page (stock / pre-order shown there) --}}
                 <a href="{{ route('products.show', $product->slug) }}"
                    style="background-image: {{ $addToCartGradient }}; color: {{ $addToCartTextColor }};"
-                   class="quick-add-btn pointer-events-auto {{ $quickAddStyle === 'text' ? 'pl-2.5 pr-3.5 h-10' : 'w-10 h-10' }} rounded-full shadow-lg ring-4 ring-white bg-[length:200%_auto] hover:bg-right flex items-center justify-center gap-1 transition-all duration-500 active:scale-90"
+                   class="quick-add-btn pointer-events-auto {{ $quickAddStyle === 'text' ? 'pl-2.5 pr-3.5 h-10' : 'w-10 h-10' }} rounded-full shadow-lg ring-4 ring-white dark:ring-gray-900 bg-[length:200%_auto] hover:bg-right flex items-center justify-center gap-1 transition-all duration-500 active:scale-90"
                    title="{{ $addToCartText }}" aria-label="{{ $addToCartText }} — {{ $product->name }}">
                     <span class="quick-add-icon">{!! $cartIconSvg !!}</span>
                     @if($quickAddStyle === 'text')<span class="text-[10px] font-bold whitespace-nowrap quick-add-label">{{ $addToCartText }}</span>@endif
@@ -151,7 +151,7 @@
                 data-label-default="{{ $addToCartText }}"
                 data-label-added="Added"
                 style="background-image: {{ $addToCartGradient }}; color: {{ $addToCartTextColor }};"
-                class="quick-add-btn pointer-events-auto {{ $quickAddStyle === 'text' ? 'pl-2.5 pr-3.5 h-10' : 'w-10 h-10' }} rounded-full shadow-lg ring-4 ring-white bg-[length:200%_auto] hover:bg-right flex items-center justify-center gap-1 transition-all duration-500 active:scale-90"
+                class="quick-add-btn pointer-events-auto {{ $quickAddStyle === 'text' ? 'pl-2.5 pr-3.5 h-10' : 'w-10 h-10' }} rounded-full shadow-lg ring-4 ring-white dark:ring-gray-900 bg-[length:200%_auto] hover:bg-right flex items-center justify-center gap-1 transition-all duration-500 active:scale-90"
                 title="{{ $isInCart ? 'Remove from Cart' : $addToCartText }}"
                 aria-label="{{ $isInCart ? 'Remove from cart' : $addToCartText }} — {{ $product->name }}">
                 <span class="quick-add-icon">{!! $isInCart ? $checkIconSvg : $cartIconSvg !!}</span>
@@ -186,7 +186,7 @@
         <div class="mt-auto pt-2">
             <div>
                 @if($hasDiscount)
-                    <span class="text-base font-bold {{ $isFlash ? 'text-red-500' : 'text-orange-700' }}">৳{{ number_format($effectivePrice) }}</span>
+                    <span class="text-base font-bold {{ $isFlash ? 'text-red-500' : 'text-orange-700 dark:text-orange-400' }}">৳{{ number_format($effectivePrice) }}</span>
                     <span class="text-[10px] text-gray-500 line-through ml-1">৳{{ number_format($product->price) }}</span>
                 @else
                     <span class="text-base font-bold text-gray-900">৳{{ number_format($product->price) }}</span>
@@ -194,7 +194,7 @@
             </div>
 
             @if($product->available_stock <= 5 && $product->available_stock > 0)
-                <p class="text-[10px] text-orange-700 mt-1 font-medium">Only {{ $product->available_stock }} left - order soon</p>
+                <p class="text-[10px] text-orange-700 dark:text-orange-400 mt-1 font-medium">Only {{ $product->available_stock }} left - order soon</p>
             @endif
 
             @if($product->isVariable())

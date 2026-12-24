@@ -32,6 +32,7 @@
     .pf-label { display: block; font-size: .78rem; font-weight: 700; color: #374151; margin-bottom: .3rem; }
     .pf-opt { font-weight: 500; color: #9ca3af; }
     .pf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .pf-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pf-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
     .pf-chip { cursor: pointer; }
     .pf-chip input { position: absolute; opacity: 0; pointer-events: none; }
@@ -65,7 +66,7 @@
     .pf-phone .pp-card { max-width: none; border-radius: 1.4rem 1.4rem 0 0; font-size: 92%; }
     .pf-phone .pp-handle { display: block; position: absolute; top: .45rem; left: 50%; z-index: 3; width: 2.6rem; height: .3rem; margin-left: -1.3rem; border-radius: 999px; background: rgba(255,255,255,.75); }
     .pf-phone .pp-img { max-height: 290px; }
-    .pf-save { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: flex-end; gap: .6rem; padding: .75rem 1rem; margin: 0 -.25rem; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border-top: 1px solid #eef2f7; border-radius: 1rem 1rem 0 0; }
+    .pf-save { position: sticky; bottom: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .6rem; padding: .75rem 1rem; margin: 0 -.25rem; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); border-top: 1px solid #eef2f7; border-radius: 1rem 1rem 0 0; }
     .pf-btn { padding: .65rem 1.2rem; border-radius: .8rem; font-size: .875rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #f97316, #c2410c); }
     .pf-switch { position: relative; width: 2.75rem; height: 1.55rem; border-radius: 999px; background: #d1d5db; transition: background-color .2s; flex-shrink: 0; }
     .pf-switch::after { content: ''; position: absolute; top: .2rem; left: .2rem; width: 1.15rem; height: 1.15rem; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
@@ -217,7 +218,7 @@
             {{-- 3. Who --}}
             <div class="pf-card">
                 <p class="pf-h">3 · Who sees it</p>
-                <div class="pf-row" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="pf-row pf-row3">
                     @foreach(['device' => [\App\Models\PromoPopup::DEVICES, 'Device'], 'audience' => [\App\Models\PromoPopup::AUDIENCES, 'Visitor'], 'source' => [\App\Models\PromoPopup::SOURCES, 'Came from']] as $name => [$opts, $label])
                         <div>
                             <label class="pf-label">{{ $label }}</label>

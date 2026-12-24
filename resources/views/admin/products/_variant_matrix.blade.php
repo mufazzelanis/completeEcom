@@ -16,6 +16,7 @@
     </div>
     <div class="space-y-2">
         <template x-if="colors.length === 0"><p class="text-sm text-gray-400 py-2">No colors added. Add one, or skip straight to Sizes below.</p></template>
+        <div class="overflow-x-auto"><div class="min-w-[36rem] space-y-2">
         <div class="grid grid-cols-12 gap-2 text-xs text-gray-500 font-medium px-1 mb-1" x-show="colors.length > 0">
             <div class="col-span-4">Name *</div><div class="col-span-4">Hex Code</div>
             <div class="col-span-2">Swatch Image</div><div class="col-span-1">On</div><div class="col-span-1"></div>
@@ -37,6 +38,7 @@
                 </div>
             </div>
         </template>
+        </div></div>
     </div>
 </div>
 
@@ -78,7 +80,7 @@
     <template x-if="combinations.length === 0">
         <p class="text-sm text-gray-400 py-2">Add a color and/or a size above — every combination appears here automatically with its own stock and optional price/SKU.</p>
     </template>
-    <div class="space-y-2">
+    <div class="overflow-x-auto"><div class="min-w-[36rem] space-y-2">
         <div class="grid grid-cols-12 gap-2 text-xs text-gray-500 font-medium px-1 mb-1" x-show="combinations.length > 0">
             <div class="col-span-3">Color</div><div class="col-span-3">Size</div>
             <div class="col-span-2">SKU</div><div class="col-span-2">Price (৳)</div>
@@ -108,6 +110,6 @@
                 <div class="col-span-1 flex justify-center"><input type="checkbox" :name="`combinations[${i}][is_active]`" value="1" x-model="combo.is_active" class="w-4 h-4 text-indigo-600 rounded"></div>
             </div>
         </template>
-    </div>
+    </div></div>
     <p class="text-xs text-gray-400 mt-2">Leave Price blank to use the product's base price. Total stock in Pricing &amp; Inventory is the sum of all combinations.</p>
 </div>

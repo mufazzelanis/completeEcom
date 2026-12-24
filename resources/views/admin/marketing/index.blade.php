@@ -7,7 +7,7 @@
     <p class="text-sm text-gray-500 mt-0.5">Manage all promotional tools from one place</p>
 </div>
 
-<div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
     {{-- Coupons --}}
     <a href="{{ route('admin.coupons.index') }}" class="bg-white rounded-2xl shadow-sm p-6 hover:shadow-md transition group">
@@ -98,7 +98,7 @@
     </a>
 
     {{-- Email Marketing --}}
-    <a href="{{ route('admin.email-campaigns.index') }}" class="bg-white rounded-2xl shadow-sm p-6 hover:shadow-md transition group lg:col-span-3 col-span-2">
+    <a href="{{ route('admin.email-campaigns.index') }}" class="bg-white rounded-2xl shadow-sm p-6 hover:shadow-md transition group sm:col-span-2 lg:col-span-3">
         <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
             <div class="flex items-center gap-4 flex-1 min-w-0">
                 <div class="w-12 h-12 bg-teal-100 rounded-2xl flex items-center justify-center group-hover:bg-teal-200 dark:group-hover:bg-teal-500/30 transition flex-shrink-0">

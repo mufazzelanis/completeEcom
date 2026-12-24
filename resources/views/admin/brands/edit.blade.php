@@ -13,7 +13,6 @@
         @foreach($errors->all() as $e)<p class="text-sm text-red-600">{{ $e }}</p>@endforeach
     </div>
     @endif
-    @if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
 
     <form action="{{ route('admin.brands.update', $brand) }}" method="POST" enctype="multipart/form-data">
         @csrf @method('PUT')

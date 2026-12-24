@@ -10,9 +10,6 @@
     </a>
     <h1 class="text-xl font-bold text-gray-800 mb-6">Two-Factor Authentication</h1>
 
-    @if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-    @if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
-
     <div class="bg-white rounded-2xl shadow-sm p-6 mb-5 flex items-center gap-3">
         <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
             <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>

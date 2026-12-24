@@ -19,6 +19,7 @@
 </div>
 @else
 <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
     <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-100"><tr class="text-xs text-gray-500 uppercase">
             <th class="px-5 py-3 text-left">Subject</th>
@@ -50,6 +51,7 @@
             @endforeach
         </tbody>
     </table>
+    </div>
     <div class="px-5 py-4 border-t border-gray-100">{{ $tickets->links() }}</div>
 </div>
 @endif

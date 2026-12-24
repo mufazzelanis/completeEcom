@@ -9,9 +9,6 @@
     </div>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
-@if($errors->any())<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ $errors->first() }}</div>@endif
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -92,7 +89,7 @@
                     @endforelse
                 </tbody>
             </table>
-            @if($attributes->hasPages())<div class="px-6 py-4 border-t border-gray-100">{{ $attributes->links() }}</div>@endif
+            @if($attributes->hasPages())<div class="px-6 py-4 border-t border-gray-100">{{ $attributes->withQueryString()->links() }}</div>@endif
         </div>
     </div>
 </div>

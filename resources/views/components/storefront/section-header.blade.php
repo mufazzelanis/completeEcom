@@ -2,7 +2,7 @@
 <div class="flex items-end justify-between gap-3 {{ $spacing }} reveal">
     <div class="min-w-0">
         <div class="flex items-center gap-2.5">
-            <span class="w-1.5 h-5 rounded-full flex-shrink-0 {{ $theme === 'sale' ? 'bg-white' : 'bg-gradient-to-b from-orange-500 to-red-500' }}"></span>
+            <span class="w-1.5 h-5 rounded-full flex-shrink-0 {{ $theme === 'sale' ? 'bg-[#fff]' : 'bg-gradient-to-b from-orange-500 to-red-500' }}"></span>
             <h2 class="text-lg md:text-xl font-extrabold tracking-tight truncate {{ $theme === 'sale' ? 'text-white' : 'text-gray-900 dark:text-white' }}">{{ $title }}</h2>
             {{-- A real count (not a fabricated "hot" tag) — a quiet abundance/trust signal
                  that costs nothing to show since the caller already queried it. --}}

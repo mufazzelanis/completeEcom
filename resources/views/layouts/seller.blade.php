@@ -67,7 +67,7 @@ $sellerNavItems = [
         <div class="flex items-center gap-3">
             <a href="{{ route('shop.index') }}" class="text-sm text-gray-500 hover:text-indigo-600 transition hidden sm:block">View Store</a>
 
-            <button @click="menuOpen = !menuOpen" class="flex items-center gap-2 pl-1 pr-1 py-1 rounded-full hover:bg-gray-100 transition">
+            <button type="button" @click="menuOpen = !menuOpen" class="lg:hidden flex items-center gap-2 pl-1 pr-1 py-1 rounded-full hover:bg-gray-100 transition">
                 @if($vendorLogoUrl)
                     <img src="{{ $vendorLogoUrl }}" alt="{{ $vendor->business_name }}" class="w-7 h-7 rounded-full object-cover flex-shrink-0">
                 @else

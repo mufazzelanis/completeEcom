@@ -17,9 +17,6 @@
     </div>
 </div>
 
-@if(session('success'))
-<div class="bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 mb-6 text-sm">{{ session('success') }}</div>
-@endif
 
 {{-- Stats --}}
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
@@ -45,7 +42,7 @@
 <div class="flex gap-1.5 mb-4 overflow-x-auto">
     @foreach(['all' => 'All', 'live' => 'Live', 'upcoming' => 'Upcoming', 'ended' => 'Ended', 'inactive' => 'Paused'] as $key => $label)
         <a href="{{ route('admin.flash-sales.index', $key === 'all' ? [] : ['status' => $key]) }}"
-           class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition {{ $status === $key ? 'bg-gray-900 text-white' : 'bg-white text-gray-600 shadow-sm hover:bg-gray-50' }}">{{ $label }}</a>
+           class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition {{ $status === $key ? 'bg-gray-900 dark:bg-gray-700 text-white' : 'bg-white text-gray-600 shadow-sm hover:bg-gray-50' }}">{{ $label }}</a>
     @endforeach
 </div>
 

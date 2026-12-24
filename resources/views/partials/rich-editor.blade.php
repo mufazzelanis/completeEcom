@@ -46,6 +46,25 @@
             .rich-editor .note-editable .blog-embed { position: relative; margin: 1rem 0; padding: 1.6rem .9rem .75rem; border: 2px dashed rgb(251 146 60); border-radius: .75rem; background: rgb(255 247 237); color: rgb(124 45 18); font-size: .8125rem; font-weight: 600; line-height: 1.45; cursor: default; user-select: none; }
             .rich-editor .note-editable .blog-embed::before { content: "PRODUCT BLOCK — shows as product cards on the post"; position: absolute; top: .45rem; left: .9rem; font-size: .625rem; letter-spacing: .06em; font-weight: 800; color: rgb(234 88 12); }
             .rich-editor .note-editable .blog-embed:hover { border-style: solid; }
+
+            /* Dark mode. Summernote's own CSS sets .note-frame{color:#000} and gives the editing
+               area no background, so it showed black text on the dark card — while the toolbar,
+               buttons and menus stayed bright white. The editing area stays a white "page" (what
+               gets written here is mostly read on light pages — landing pages are light-only — so
+               it stays WYSIWYG); the chrome around it follows the theme. Dialogs/popovers can
+               live outside .rich-editor, hence unscoped. */
+            html.dark .rich-editor .note-editor.note-frame { border-color: rgb(55 65 81); }
+            html.dark .rich-editor .note-editable { background: #fff; color: rgb(17 24 39); }
+            html.dark .rich-editor .note-toolbar,
+            html.dark .rich-editor .note-statusbar { background: rgb(31 41 55); border-color: rgb(55 65 81); color: rgb(229 231 235); }
+            html.dark .note-btn { background-color: rgb(17 24 39); border-color: rgb(55 65 81); color: rgb(229 231 235); }
+            html.dark .note-btn:hover, html.dark .note-btn:focus, html.dark .note-btn.active { background-color: rgb(55 65 81); border-color: rgb(75 85 99); color: #fff; }
+            html.dark .note-dropdown-menu, html.dark .note-popover, html.dark .note-popover-content,
+            html.dark .note-modal-content { background: rgb(17 24 39); border-color: rgb(55 65 81); color: rgb(229 231 235); }
+            html.dark .rich-editor .note-dropdown-item, html.dark a.note-dropdown-item { color: rgb(229 231 235); }
+            html.dark .rich-editor .note-dropdown-item:hover { background: rgb(55 65 81); color: #fff; }
+            html.dark .note-modal-header, html.dark .note-modal-footer { border-color: rgb(55 65 81); }
+            html.dark .note-modal .close { color: #fff; }
         </style>
     @endpush
 @endonce

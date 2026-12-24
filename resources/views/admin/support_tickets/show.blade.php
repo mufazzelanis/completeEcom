@@ -13,9 +13,6 @@
     <span class="text-xs px-2.5 py-1 rounded-full font-semibold flex-shrink-0 {{ $ticket->status_badge }}">{{ ucfirst($ticket->status) }}</span>
 </div>
 
-@if(session('success'))
-<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>
-@endif
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2 space-y-5">
@@ -29,7 +26,7 @@
                     </div>
                     <div class="flex-1 {{ $msg->is_staff ? 'text-right' : '' }}">
                         <div class="inline-block {{ $msg->is_staff ? 'bg-indigo-600 text-white' : 'bg-gray-50 border border-gray-100' }} rounded-2xl px-4 py-3 shadow-sm text-sm text-left max-w-lg">
-                            <p class="{{ $msg->is_staff ? 'text-white' : 'text-gray-800' }}">{{ $msg->message }}</p>
+                            <p class="break-words {{ $msg->is_staff ? 'text-white' : 'text-gray-800' }}">{{ $msg->message }}</p>
                         </div>
                         <p class="text-xs text-gray-400 mt-1">
                             {{ $msg->is_staff ? 'Support Team' : ($msg->user->name ?? 'Customer') }} · {{ $msg->created_at->format('M d, Y H:i') }}

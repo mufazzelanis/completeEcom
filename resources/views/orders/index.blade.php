@@ -38,7 +38,7 @@
                         </div>
                         <div class="flex items-center space-x-3">
                             <a href="{{ route('orders.show', $order->id) }}" class="text-orange-600 hover:text-orange-700 text-sm font-medium">View Details</a>
-                            @if(in_array($order->status, ['pending', 'processing']))
+                            @if($order->status === 'pending')
                                 <form action="{{ route('orders.cancel', $order->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="text-red-500 hover:text-red-700 text-sm font-medium"

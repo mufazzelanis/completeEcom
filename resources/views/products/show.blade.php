@@ -470,7 +470,7 @@
                     @if($product->colors->isNotEmpty())
                         <div class="mb-5">
                             <p class="text-sm font-medium text-gray-700 mb-2">
-                                Color<template x-if="productColors.find(c => c.id === selectedColorId)">: <span x-text="productColors.find(c => c.id === selectedColorId)?.name"></span></template>
+                                Color<template x-if="productColors.find(c => c.id === selectedColorId)"><span x-text="': ' + productColors.find(c => c.id === selectedColorId)?.name"></span></template>
                             </p>
                             <div class="flex flex-wrap gap-2">
                                 <template x-for="color in productColors" :key="color.id">
@@ -496,7 +496,7 @@
                                         :disabled="!sizeAvailable(size.id)"
                                         :class="selectedSizeId === size.id
                                             ? 'border-orange-600 bg-orange-50 text-orange-700'
-                                            : (sizeAvailable(size.id) ? 'border-gray-200 text-gray-700 hover:border-gray-300 dark:hover:border-gray-500' : 'border-gray-100 text-gray-300 cursor-not-allowed')"
+                                            : (sizeAvailable(size.id) ? 'border-gray-200 text-gray-700 hover:border-gray-300 dark:hover:border-gray-500' : 'border-gray-100 text-gray-300 dark:text-gray-600 cursor-not-allowed')"
                                         class="px-4 py-2 rounded-xl border text-sm font-medium transition"
                                         x-text="size.name"></button>
                                 </template>

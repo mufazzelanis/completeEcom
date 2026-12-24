@@ -2,14 +2,11 @@
 @section('title', 'Languages')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Languages</h1>
     <a href="{{ route('admin.translations.index') }}" class="text-sm text-orange-600 hover:text-orange-800 font-medium">Manage Translations &rarr;</a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
-@if($errors->any())<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ $errors->first() }}</div>@endif
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -86,12 +83,19 @@
                         </td>
                         <td class="px-6 py-3 text-center text-xs text-gray-500 dark:text-gray-400 uppercase">{{ $lang->direction }}</td>
                         <td class="px-6 py-3 text-center">
-                            <form action="{{ route('admin.languages.toggle', $lang) }}" method="POST" onsubmit="return {{ $lang->is_default && $lang->is_active ? 'uiConfirm(event, \'This is the default language and cannot be disabled directly. Set another language as default first.\')' : 'true' }}">
+                            @if($lang->is_default && $lang->is_active)
+                            <div x-data="{ note: false }" @click.outside="note = false">
+                                <button type="button" @click="note = !note" class="text-xs px-2.5 py-1 rounded-full font-medium bg-green-100 text-green-700 cursor-help">Active</button>
+                                <p x-show="note" x-cloak class="mt-1.5 w-48 mx-auto text-xs leading-snug text-gray-500 dark:text-gray-400">This is the default language and cannot be disabled directly. Set another language as default first.</p>
+                            </div>
+                            @else
+                            <form action="{{ route('admin.languages.toggle', $lang) }}" method="POST">
                                 @csrf @method('PATCH')
                                 <button type="submit" class="text-xs px-2.5 py-1 rounded-full font-medium {{ $lang->is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' }}">
                                     {{ $lang->is_active ? 'Active' : 'Inactive' }}
                                 </button>
                             </form>
+                            @endif
                         </td>
                         <td class="px-6 py-3 text-center">
                             @if($lang->is_default)
@@ -103,14 +107,16 @@
                                 </form>
                             @endif
                         </td>
-                        <td class="px-6 py-3 text-right flex items-center justify-end gap-3">
-                            <button @click="editing=!editing" x-show="!editing" class="text-orange-600 text-sm hover:text-orange-800">Edit</button>
+                        <td class="px-6 py-3 text-right">
+                            <div class="flex items-center justify-end gap-3">
+                            <button type="button" @click="editing=!editing" x-show="!editing" class="text-orange-600 text-sm hover:text-orange-800">Edit</button>
                             @unless($lang->is_default)
                             <form action="{{ route('admin.languages.destroy', $lang) }}" method="POST" onsubmit="return uiConfirm(event, 'Delete this language? Its translations will remain but the switcher will no longer offer it.')">
                                 @csrf @method('DELETE')
                                 <button class="text-red-500 text-sm hover:text-red-700">Delete</button>
                             </form>
                             @endunless
+                            </div>
                         </td>
                     </tr>
                     @empty

@@ -75,7 +75,7 @@ $gateways = [
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             @foreach($gw['fields'] as $field)
             @if($field['type'] === 'checkbox')
-            <label class="flex items-center gap-2 cursor-pointer col-span-2">
+            <label class="flex items-center gap-2 cursor-pointer md:col-span-2">
                 <input type="hidden" name="{{ $field['key'] }}" value="0">
                 <input type="checkbox" name="{{ $field['key'] }}" value="1" class="rounded text-orange-600"
                        @checked(setting($field['key'],'0') == '1')>

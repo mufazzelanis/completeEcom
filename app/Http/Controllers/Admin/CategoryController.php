@@ -99,6 +99,7 @@ class CategoryController extends Controller
             'image'     => 'nullable|image|max:2048',
             'og_image'  => 'nullable|image|max:2048',
             'parent_id' => 'nullable|exists:categories,id',
+            'sort_order' => 'nullable|integer|min:0',
         ]);
 
         $data = $request->only([
@@ -108,6 +109,7 @@ class CategoryController extends Controller
         ]);
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
         $data['is_active'] = $request->boolean('is_active', true);
+        $data['sort_order'] = (int) $request->input('sort_order', 0);
         $data['noindex'] = $request->boolean('noindex');
         $data['nofollow'] = $request->boolean('nofollow');
         $data['nosnippet'] = $request->boolean('nosnippet');
@@ -141,6 +143,7 @@ class CategoryController extends Controller
             'image' => 'nullable|image|max:2048',
             'og_image' => 'nullable|image|max:2048',
             'parent_id' => ['nullable', 'exists:categories,id', Rule::notIn($category->allDescendantIds())],
+            'sort_order' => 'nullable|integer|min:0',
         ]);
 
         $data = $request->only([
@@ -150,6 +153,7 @@ class CategoryController extends Controller
         ]);
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
         $data['is_active'] = $request->boolean('is_active');
+        $data['sort_order'] = (int) $request->input('sort_order', $category->sort_order);
         $data['noindex'] = $request->boolean('noindex');
         $data['nofollow'] = $request->boolean('nofollow');
         $data['nosnippet'] = $request->boolean('nosnippet');

@@ -69,8 +69,11 @@
                 this.load(a.href, true);
                 if (a.closest('nav')) document.getElementById('activity-log-results').scrollIntoView({ behavior: 'smooth', block: 'start' });
             });
-            window.addEventListener('popstate', () => { if (location.pathname.endsWith('/activity-logs')) this.load(location.href, false); });
+            // Removed in destroy() — a window listener outlives the Turbo body swap. Turbo restores its own history entries itself.
+            this._pop = () => { if (location.pathname.endsWith('/activity-logs') && !(history.state && history.state.turbo)) this.load(location.href, false); };
+            window.addEventListener('popstate', this._pop);
         },
+        destroy() { window.removeEventListener('popstate', this._pop); clearTimeout(this.timer); this.controller?.abort(); },
      }">
     <form x-ref="form" action="{{ route('admin.activity-logs.index') }}" method="GET" class="flex flex-wrap items-end gap-3"
           @change="if ($event.target.name !== 'search') apply()" @submit.prevent="apply()">

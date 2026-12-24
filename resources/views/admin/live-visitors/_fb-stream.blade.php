@@ -66,7 +66,7 @@
     .fbx-sub { display:flex !important; flex-wrap:wrap; align-items:center; gap:.3rem; margin-top:.15rem; }
     .fbx-sub .fbx-tag { font-size:.64rem; padding:.05rem .4rem; }
     .fbx-vis { min-width:0; font-size:.7rem; line-height:1.35; }
-    .fbx-ip { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.72rem; font-weight:600; color:#64748b; }
+    .fbx-ip { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.72rem; font-weight:600; color:#64748b; word-break:break-all; text-align:left; }
     .fbx-ip:hover { color:var(--fb); text-decoration:underline; }
     .fbx-vis-tags { display:flex; flex-wrap:wrap; gap:.2rem; margin:.15rem 0; }
     .fbx-pill { display:inline-block; padding:0 .4rem; border-radius:999px; font-size:.64rem; font-weight:800; white-space:nowrap; }
@@ -104,6 +104,8 @@
     .dark .fbx-row { border-color:#1e293b; }
     .dark .fbx-row:hover, .dark .fbx-head { background:#111c33; }
     .dark .fbx-row.is-failed { background:#2a1215; }
+    .dark .fbx-new { animation-name:fbxNewDark; }
+    @keyframes fbxNewDark { 0% { background:#1e3a8a66; box-shadow:inset 0 0 0 2px #3b82f6 } 100% { background:transparent; box-shadow:none } }
     .dark .fbx-name { color:#e2e8f0; }
     .dark .fbx-thumb { background:color-mix(in srgb, var(--c) 14%, #0f172a); }
     .dark .fbx-id code { background:#1e293b; color:#cbd5e1; }
@@ -154,7 +156,7 @@
     @media (max-width: 1023px) { .fbx-mq { grid-template-columns:minmax(0,1fr); } .fbx-stat { flex-direction:row; align-items:center; } .fbx-mq-bar { grid-template-columns:6.5rem minmax(0,1fr) 2.4rem; } }
 
     /* phones / narrow: each event becomes a small card */
-    @media (max-width: 1023px) {
+    @media (max-width: 1279px) {
         .fbx-head { display:none; }
         .fbx-row { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"what what" "ev status" "vis vis" "id id" "time val"; row-gap:.45rem; padding:.8rem .9rem; }
         .fbx-row > :nth-child(1) { grid-area:time; } .fbx-row > :nth-child(2) { grid-area:ev; } .fbx-row > :nth-child(3) { grid-area:what; }

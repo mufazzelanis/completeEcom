@@ -32,7 +32,7 @@ class UserController extends Controller
         // Never show the currently logged-in admin in the list
         $query->where('id', '!=', auth()->id());
 
-        $users = $query->withCount('orders')->latest()->paginate(15);
+        $users = $query->withCount('orders')->latest()->paginate(15)->withQueryString();
         $roles = Role::orderBy('display_name')->get();
         return view('admin.users.index', compact('users', 'roles'));
     }

@@ -35,14 +35,15 @@
 
     <form action="{{ route('admin.blog.posts.update', $blogPost) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
         @csrf @method('PUT')
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {{-- Main Content --}}
-            <div class="col-span-2 space-y-5">
+            <div class="lg:col-span-2 space-y-5">
                 <div class="bg-white rounded-2xl shadow-sm p-6 space-y-5">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Title <span class="text-red-500">*</span></label>
                         <input type="text" name="title" x-model="title" required
                             class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        @error('title')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
@@ -70,6 +71,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Content <span class="text-red-500">*</span></label>
                         @include('partials.rich-editor', ['name' => 'content', 'value' => old('content', $blogPost->content), 'id' => 'content', 'placeholder' => 'Write the post…', 'productBlocks' => true])
+                        @error('content')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
@@ -87,7 +89,7 @@
                     {{-- Google SERP preview --}}
                     <div class="border border-gray-100 rounded-xl p-4 bg-gray-50">
                         <p class="text-xs text-gray-400 mb-2" x-text="blogUrl + slug"></p>
-                        <p class="text-[#1a0dab] text-lg leading-snug truncate" x-text="serpTitle" style="font-family: arial, sans-serif;"></p>
+                        <p class="text-[#1a0dab] dark:text-[#8ab4f8] text-lg leading-snug truncate" x-text="serpTitle" style="font-family: arial, sans-serif;"></p>
                         <p class="text-sm text-gray-600 mt-1 line-clamp-2" x-text="serpDesc"></p>
                     </div>
 
@@ -184,6 +186,7 @@
                         <img src="{{ Storage::url($blogPost->image) }}" class="w-full h-32 object-cover rounded-xl mb-3">
                     @endif
                     <input type="file" name="image" accept="image/*" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                    @error('image')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                     <p class="text-xs text-gray-400 mt-1">Recommended: 1600×1000px (16:10 ratio) — used as the blog list thumbnail and post header.</p>
                     <p class="text-xs text-gray-400 mt-2">Also used as the article's social share (Open Graph) image.</p>
                 </div>

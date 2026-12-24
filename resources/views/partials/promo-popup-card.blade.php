@@ -40,6 +40,7 @@
     .dark .pp-card:not(.pp-text) .pp-body { color: #d1d5db; }
     .dark .pp-card:not(.pp-text) .pp-coupon { background: #1f2937; }
     .dark .pp-card:not(.pp-text) .pp-coupon b { color: #f9fafb; }
+    .dark .pp-card:not(.pp-text) .pp-content .pp-cd { background: color-mix(in srgb, var(--pp-accent) 18%, #111827); }
     .dark .pp-media { background: #0b1220; }
     @media (max-width: 767px) {
         .pp-mobile .pp-card, .pp-sheet .pp-card { max-width: none; border-radius: 1.4rem 1.4rem 0 0; padding-bottom: env(safe-area-inset-bottom); }

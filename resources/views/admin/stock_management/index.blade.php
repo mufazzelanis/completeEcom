@@ -2,7 +2,7 @@
 @section('title', 'Stock Management')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Stock Management</h1>
         <p class="text-sm text-gray-500 mt-1">Update product stock levels and view history</p>
@@ -23,9 +23,6 @@
     @endforeach
 </datalist>
 
-@if(session('success'))
-<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>
-@endif
 
 {{-- Filters: one-click stock chips (with how many products each would show, under the other
      filters) + search / category / brand / status / exact range / sort. Then "Select all N
@@ -179,7 +176,7 @@
     <form action="{{ route('admin.stock-management.update') }}" method="POST" id="bulkStockForm">
     @csrf
     <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <p class="text-sm text-gray-500">Check a few rows to bulk-apply one change above, or edit quantities inline below and click <strong>Save All Changes</strong>.</p>
             <button type="submit" class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">
                 Save All Changes
@@ -244,7 +241,7 @@
                     </td>
                     <td class="px-6 py-3 text-center">
                         <input type="number" name="products[{{ $index }}][stock]" min="0"
-                            x-model="stock"
+                            x-model.number="stock"
                             class="w-24 text-center border border-gray-200 rounded-lg px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
                             :class="stock != {{ $product->stock }} ? 'border-indigo-400 bg-indigo-50' : ''">
                     </td>
@@ -256,7 +253,7 @@
                         <div class="flex justify-end gap-1">
                             <button type="button" @click="stock = Math.max(0, stock - 1)"
                                 class="w-7 h-7 flex items-center justify-center border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 text-sm font-bold">−</button>
-                            <button type="button" @click="stock = stock + 1"
+                            <button type="button" @click="stock = (+stock || 0) + 1"
                                 class="w-7 h-7 flex items-center justify-center border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 text-sm font-bold">+</button>
                         </div>
                     </td>
@@ -268,7 +265,7 @@
         </table>
         </div>
         @if($products->hasPages())
-        <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+        <div class="px-6 py-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <div>{{ $products->withQueryString()->links() }}</div>
             <button type="submit" class="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">
                 Save All Changes

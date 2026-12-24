@@ -2,7 +2,7 @@
 @section('title', 'Vendor Details')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <a href="{{ route('admin.vendors.index') }}" class="text-indigo-600 hover:text-indigo-700 text-sm flex items-center space-x-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         <span>Back to Vendors</span>
@@ -10,7 +10,6 @@
     <a href="{{ route('admin.vendors.edit', $vendor) }}" class="bg-gray-800 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-gray-700 transition">Edit Vendor</a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="bg-white rounded-2xl shadow-sm p-6 text-center">
@@ -22,10 +21,10 @@
             </div>
         @endif
         <h2 class="text-lg font-bold text-gray-900">{{ $vendor->business_name }}</h2>
-        <p class="text-gray-500 text-sm">{{ $vendor->email }}</p>
+        <p class="text-gray-500 text-sm break-all">{{ $vendor->email }}</p>
         <p class="text-gray-500 text-sm mt-1">{{ $vendor->phone }}</p>
         @if($vendor->website)
-        <a href="{{ $vendor->website }}" target="_blank" class="text-indigo-600 text-xs hover:underline block mt-1">{{ $vendor->website }}</a>
+        <a href="{{ $vendor->website }}" target="_blank" class="text-indigo-600 text-xs hover:underline block mt-1 break-all">{{ $vendor->website }}</a>
         @endif
         <div class="mt-4">
             <span class="px-3 py-1 rounded-full text-xs font-medium {{ $vendor->statusBadge() }}">{{ ucfirst($vendor->status) }}</span>
@@ -217,7 +216,7 @@
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm p-6" x-data="{ payingOut: false }">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h2 class="font-semibold text-gray-800">Earnings &amp; Payouts</h2>
                 @if($earnings['available'] > 0)
                 <button type="button" @click="payingOut = !payingOut" class="bg-green-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-green-700 transition">

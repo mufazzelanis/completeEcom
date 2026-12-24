@@ -88,6 +88,9 @@
     .dark .pos-tab { background: #1e293b; border-color: #334155; color: #e2e8f0; }
     .pos-tab img { width: 1.6rem; height: 1.6rem; object-fit: contain; }
     .pos-pay { border-radius: 1.1rem; padding: 1rem; margin-top: .75rem; border: 1.5px dashed; }
+    .dark .pos-pay .pos-big { color: #111827; }
+    .dark .pos-pay .pos-how { color: #374151; }
+    .dark .pos-pay .text-gray-500 { color: #6b7280; }
     .pos-big { font-size: 1.55rem; font-weight: 900; letter-spacing: .01em; line-height: 1.15; font-variant-numeric: tabular-nums; }
     .pos-copy { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; font-weight: 800; padding: .4rem .7rem; border-radius: .65rem; color: #fff; flex-shrink: 0; }
     .pos-how { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .4rem; font-size: .82rem; color: #374151; }

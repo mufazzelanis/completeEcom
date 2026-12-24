@@ -25,7 +25,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Export Excel
         </a>
-        <div class="flex gap-2 ml-auto">
+        <div class="flex flex-wrap gap-2 ml-auto">
             @foreach([['7d','7 Days'],['30d','30 Days'],['90d','90 Days'],['ytd','Year to Date']] as [$preset,$label])
             <a href="{{ route('admin.reports.sales', ['from' => match($preset){ '7d'=>site_now()->subDays(6)->toDateString(), '30d'=>site_now()->subDays(29)->toDateString(), '90d'=>site_now()->subDays(89)->toDateString(), 'ytd'=>site_now()->startOfYear()->toDateString() }, 'to' => site_now()->toDateString(), 'group_by' => $groupBy]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $label }}</a>
@@ -35,7 +35,7 @@
 </div>
 
 {{-- Summary cards --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
     @php
     $cards = [
         ['Total Revenue', '৳'.number_format($summary->total_revenue ?? 0, 2), 'text-green-600', 'bg-green-50'],
@@ -47,14 +47,14 @@
     @foreach($cards as [$label, $value, $tc, $bg])
     <div class="bg-white rounded-2xl shadow-sm p-5">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">{{ $label }}</p>
-        <p class="text-2xl font-bold {{ $tc }}">{{ $value }}</p>
+        <p class="text-2xl font-bold {{ $tc }} break-all">{{ $value }}</p>
     </div>
     @endforeach
 </div>
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
     {{-- Sales Trend Chart --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm p-6">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-4">Sales Trend</h3>
         <canvas id="salesTrendChart" height="120"></canvas>
     </div>
@@ -80,7 +80,7 @@
         <h3 class="font-semibold text-gray-800 mb-4">Orders by Status</h3>
         <table class="w-full text-sm">
             <thead><tr class="text-xs text-gray-500 uppercase border-b border-gray-100"><th class="pb-2 text-left">Status</th><th class="pb-2 text-right">Orders</th><th class="pb-2 text-right">Revenue</th></tr></thead>
-            <tbody class="divide-y divide-gray-50">
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                 @foreach($byStatus as $s)
                 <tr>
                     <td class="py-2"><span class="capitalize px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">{{ $s->status }}</span></td>
@@ -133,7 +133,7 @@
                 <th class="px-6 py-3 text-right">Shipping</th>
                 <th class="px-6 py-3 text-right">Avg Order</th>
             </tr></thead>
-            <tbody class="divide-y divide-gray-50">
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                 @forelse($salesTrend as $row)
                 <tr class="hover:bg-gray-50">
                     <td class="px-6 py-3 font-medium text-gray-700">{{ $row->period }}</td>
@@ -179,7 +179,7 @@
                 <th class="px-6 py-3 text-right">Cancelled</th>
                 <th class="px-6 py-3 text-left">Top Category</th>
             </tr></thead>
-            <tbody class="divide-y divide-gray-50">
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                 @forelse($dailyReports as $r)
                 <tr class="hover:bg-gray-50">
                     <td class="px-6 py-3 font-medium text-gray-700">{{ $r->report_date->format('d M Y') }}</td>

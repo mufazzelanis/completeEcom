@@ -8,8 +8,6 @@
         <span>Back to Payments</span>
     </a>
 
-    @if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-    @if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -150,8 +148,8 @@
             {{-- Order info --}}
             <div class="bg-white rounded-2xl shadow-sm p-6 space-y-3 text-sm">
                 <h3 class="font-semibold text-gray-800">Customer</h3>
-                <p class="font-medium text-gray-900">{{ $payment->order->user->name }}</p>
-                <p class="text-gray-500">{{ $payment->order->user->email }}</p>
+                <p class="font-medium text-gray-900">{{ $payment->order->user->name ?? 'Guest' }}</p>
+                <p class="text-gray-500 break-all">{{ $payment->order->user->email ?? $payment->order->guest_email }}</p>
                 <div class="border-t border-gray-100 pt-3">
                     <p class="text-gray-500 text-xs">Shipping To</p>
                     <p class="text-gray-800 mt-1">{{ $payment->order->shipping_name }}</p>

@@ -70,7 +70,7 @@
             @foreach($funnel as $i => [$label, $count])
                 @php $pct = $kpi['views'] ? round($count / $n * 100) : 0; @endphp
                 <div class="flex items-center gap-3 mb-2.5 last:mb-0">
-                    <span class="w-40 text-xs text-gray-600 flex-shrink-0">{{ $label }}</span>
+                    <span class="w-28 xl:w-40 text-xs text-gray-600 flex-shrink-0">{{ $label }}</span>
                     <div class="flex-1 h-6 rounded-lg bg-gray-50 overflow-hidden">
                         <div class="h-full rounded-lg" style="width: {{ $kpi['views'] ? max(1.5, $pct) : 0 }}%; background:#2a78d6"></div>
                     </div>
@@ -79,7 +79,7 @@
                 @if($i > 0 && $funnel[$i - 1][1] > 0)
                     @php $drop = round((1 - $count / $funnel[$i - 1][1]) * 100); @endphp
                     @if($drop > 0)
-                        <p class="text-[11px] text-red-500 ml-[11.5rem] -mt-1 mb-2">↓ {{ $drop }}% dropped off here</p>
+                        <p class="text-[11px] text-red-500 ml-[8.5rem] xl:ml-[11.5rem] -mt-1 mb-2">↓ {{ $drop }}% dropped off here</p>
                     @endif
                 @endif
             @endforeach

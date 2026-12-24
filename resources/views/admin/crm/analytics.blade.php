@@ -19,7 +19,7 @@
         ['Typical reorder gap', $summary['avg_gap'] ? $summary['avg_gap'] . ' days' : '—'],
         ['Top 10% share of revenue', $summary['top10_share'] !== null ? $summary['top10_share'] . '%' : '—'],
     ] as [$l, $v])
-        <div class="bg-white rounded-2xl shadow-sm p-4"><div class="text-[11px] uppercase tracking-wide text-gray-400 font-medium">{{ $l }}</div><div class="text-xl font-bold text-gray-800 mt-1">{{ $v }}</div></div>
+        <div class="bg-white rounded-2xl shadow-sm p-4"><div class="text-[11px] uppercase tracking-wide text-gray-400 font-medium">{{ $l }}</div><div class="text-xl font-bold text-gray-800 mt-1 break-all">{{ $v }}</div></div>
     @endforeach
 </div>
 
@@ -47,7 +47,7 @@
                     <th class="pr-3 text-right text-xs font-medium text-gray-500 whitespace-nowrap">{{ $rNames[$r] }} <span class="text-gray-300">R{{ $r }}</span></th>
                     @foreach(range(1, 5) as $f)
                         @php $n = $heat[$r][$f] ?? 0; $alpha = $n ? 0.15 + 0.85 * ($n / $heatMax) : 0; @endphp
-                        <td class="p-1"><a href="{{ route('admin.crm.contacts.index', ['sort' => 'spent']) }}" class="w-20 h-12 rounded-lg flex items-center justify-center font-semibold {{ $alpha > .55 ? 'text-white' : 'text-gray-600' }}" style="background: rgba(234,88,12,{{ $alpha ?: 0.04 }})" title="Recency {{ $r }} · Frequency {{ $f }}">{{ $n ?: '' }}</a></td>
+                        <td class="p-1"><a href="{{ route('admin.crm.contacts.index', ['rfm_r' => $r, 'rfm_f' => $f, 'sort' => 'spent']) }}" class="w-20 h-12 rounded-lg flex items-center justify-center font-semibold {{ $alpha > .55 ? 'text-white' : 'text-gray-600' }}" style="background: rgba(234,88,12,{{ $alpha ?: 0.04 }})" title="Recency {{ $r }} · Frequency {{ $f }}">{{ $n ?: '' }}</a></td>
                     @endforeach
                 </tr>
             @endforeach
@@ -100,8 +100,9 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     if (!window.Chart) return;
-    var dark = document.documentElement.classList.contains('dark');
-    var grid = dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.05)', tick = dark ? '#9ca3af' : '#6b7280';
+    // Functions, not values: re-read on every redraw, so a theme toggle recolors the axes too.
+    var dark = function () { return document.documentElement.classList.contains('dark'); };
+    var grid = function () { return dark() ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.05)'; }, tick = function () { return dark() ? '#9ca3af' : '#6b7280'; };
     var rev = @json($revenue);
     new Chart(document.getElementById('revChart'), {
         type: 'bar',

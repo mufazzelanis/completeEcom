@@ -47,6 +47,12 @@ class CrmContactController extends Controller
                 $q->where($f, $request->input($f));
             }
         }
+        // RFM heat-map cell drill-down (the stored 1–5 scores the heat-map groups by).
+        foreach (['rfm_r', 'rfm_f'] as $f) {
+            if (in_array((int) $request->input($f), [1, 2, 3, 4, 5], true)) {
+                $q->where($f, (int) $request->input($f));
+            }
+        }
         if ($request->filled('tag')) {
             $q->whereHas('tags', fn ($t) => $t->where('crm_tags.id', (int) $request->input('tag')));
         }

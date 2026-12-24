@@ -67,6 +67,11 @@
             }
             apply();
             new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+            // Turbo swaps the body but Chart.js keeps every chart it ever made in Chart.instances
+            // (and the redraw above kept updating detached ones) — free the old page's charts.
+            document.addEventListener('turbo:before-render', function () {
+                Object.values(Chart.instances || {}).forEach(function (c) { c.destroy(); });
+            });
         })();
     </script>
     {{-- Same reasoning, same fix, for the Summernote rich-text editor (partials/rich-editor)
@@ -119,7 +124,7 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
 
 @endphp
 
-<div class="relative flex h-screen overflow-hidden" x-data>
+<div class="admin-shell relative flex h-screen h-dvh overflow-hidden" x-data>
     <!-- Mobile Sidebar Overlay -->
     <div x-show="$store.adminSidebar.open" x-cloak
          class="fixed inset-0 bg-black/50 z-40 lg:hidden"
@@ -174,7 +179,7 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
                     </div>
                 @endif
             </a>
-            <button @click="$store.adminSidebar.open = false" class="lg:hidden text-gray-400 hover:text-gray-900 dark:hover:text-white">
+            <button type="button" @click="$store.adminSidebar.open = false" aria-label="Close menu" class="lg:hidden text-gray-400 hover:text-gray-900 dark:hover:text-white">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -210,7 +215,7 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
             </a>
             <a href="{{ route('admin.live-visitors.index') }}" title="Live Visitors"
                 class="sb-toplevel flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.live-visitors.*') ? 'bg-orange-600 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
-                <span class="relative flex w-5 h-5 flex-shrink-0 items-center justify-center">
+                <span class="sb-icon relative flex w-5 h-5 flex-shrink-0 items-center justify-center">
                     <span class="animate-ping absolute inline-flex h-2.5 w-2.5 rounded-full" style="background:#4ade80; opacity:.7"></span>
                     <span class="relative inline-flex rounded-full h-2.5 w-2.5" style="background:#22c55e"></span>
                 </span>
@@ -798,7 +803,7 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
 
         </nav>
 
-        <div class="px-4 py-4 border-t border-gray-100 dark:border-gray-700 flex-shrink-0">
+        <div class="sb-footer px-4 py-4 border-t border-gray-100 dark:border-gray-700 flex-shrink-0">
             <a href="{{ route('home') }}" title="Back to Store" class="sb-toplevel flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 <span>Back to Store</span>
@@ -816,11 +821,11 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
             <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-orange-500 via-red-500 to-orange-500 opacity-70"></div>
 
             <!-- Mobile hamburger -->
-            <button @click="$store.adminSidebar.open = true" class="lg:hidden text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white -ml-1 p-1">
+            <button type="button" @click="$store.adminSidebar.open = true" aria-label="Open menu" class="lg:hidden text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white -ml-1 p-1">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
 
-            <h1 class="text-lg font-bold text-gray-800 dark:text-gray-100 tracking-tight flex-shrink-0 hidden sm:block">@yield('title', 'Dashboard')</h1>
+            <h1 class="text-lg font-bold text-gray-800 dark:text-gray-100 tracking-tight min-w-0 truncate hidden sm:block">@yield('title', 'Dashboard')</h1>
 
             <!-- Global Admin Quick Search -->
             <div class="relative flex-1 max-w-sm hidden sm:block" x-data="{
@@ -858,8 +863,11 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
                     if (this.query.length < 2) { this.open = false; this.products = []; this.orders = []; this.customers = []; this.categories = []; return; }
                     this.loading = true;
                     const seq = ++this.requestSeq;
-                    const res = await fetch('{{ route('admin.search.suggest') }}?q=' + encodeURIComponent(this.query));
-                    const data = await res.json();
+                    let data = {};
+                    try {
+                        const res = await fetch('{{ route('admin.search.suggest') }}?q=' + encodeURIComponent(this.query), { headers: { Accept: 'application/json' } });
+                        if (res.ok) data = await res.json();
+                    } catch (e) { /* offline / expired session: show no suggestions */ }
                     if (seq !== this.requestSeq) return; // a newer query already superseded this one
                     this.products = data.products || [];
                     this.orders = data.orders || [];
@@ -869,7 +877,7 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
                     this.loading = false;
                     this.open = this.flatResults.length > 0;
                 },
-                go(url) { window.location.href = url; },
+                go(url) { this.open = false; window.Turbo ? window.Turbo.visit(url) : (window.location.href = url); },
                 onEnter() {
                     if (this.activeIndex >= 0 && this.flatResults[this.activeIndex]) {
                         this.go(this.flatResults[this.activeIndex].url);
@@ -1015,10 +1023,13 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
             <div class="flex items-center gap-3 ml-auto flex-shrink-0">
                 {{-- Flash Messages --}}
                 @if(session('success'))
-                    <div class="bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 px-3 py-1 rounded-lg text-sm hidden md:block">{{ session('success') }}</div>
+                    <div class="bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 px-3 py-1 rounded-lg text-sm hidden md:block max-w-xs truncate" title="{{ session('success') }}">{{ session('success') }}</div>
                 @endif
                 @if(session('error'))
-                    <div class="bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 px-3 py-1 rounded-lg text-sm hidden md:block">{{ session('error') }}</div>
+                    <div class="bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 px-3 py-1 rounded-lg text-sm hidden md:block max-w-xs truncate" title="{{ session('error') }}">{{ session('error') }}</div>
+                @endif
+                @if(session('warning'))
+                    <div class="bg-amber-100 text-amber-800 px-3 py-1 rounded-lg text-sm hidden md:block max-w-xs truncate" title="{{ session('warning') }}">{{ session('warning') }}</div>
                 @endif
 
                 {{-- Alerts: new orders / newsletter signups — bell, toast, sound, phone push --}}
@@ -1072,19 +1083,34 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
         </header>
 
         <!-- Mobile Flash Messages -->
-        @if(session('success') || session('error'))
-        <div class="sm:hidden px-4 pt-2">
+        {{-- md:hidden, matching the header copy's `hidden md:block` (was sm:hidden: 640–767px showed neither) --}}
+        @if(session('success') || session('error') || session('warning'))
+        <div class="md:hidden px-4 pt-2 space-y-2">
             @if(session('success'))
                 <div class="bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 px-3 py-2 rounded-lg text-sm">{{ session('success') }}</div>
             @endif
             @if(session('error'))
                 <div class="bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 px-3 py-2 rounded-lg text-sm">{{ session('error') }}</div>
             @endif
+            @if(session('warning'))
+                <div class="bg-amber-100 text-amber-800 px-3 py-2 rounded-lg text-sm">{{ session('warning') }}</div>
+            @endif
         </div>
         @endif
 
         <!-- Page Content -->
-        <main class="relative flex-1 overflow-y-auto p-4 sm:p-6 pb-24 lg:pb-6" data-turbo-scroll @if($errors->any() || session('error')) data-has-errors @endif>
+        {{-- Below lg the scroll box ends above the fixed bottom nav (margin, not padding), so a
+             page's `sticky bottom-0` save bar sticks just above the nav instead of under it. --}}
+        <main class="relative flex-1 overflow-y-auto p-4 sm:p-6 mb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:mb-0" data-turbo-scroll @if($errors->any() || session('error')) data-has-errors @endif>
+            {{-- Most admin forms have no @error lines of their own, so a failed validation used to
+                 look like the save button did nothing. Short on purpose: forms that do list their
+                 errors get only this one-line duplicate. --}}
+            @if($errors->any())
+            <div class="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <p class="min-w-0 break-words"><span class="font-semibold">Couldn't save:</span> {{ $errors->first() }}@if($errors->count() > 1) <span class="opacity-75">(and {{ $errors->count() - 1 }} more)</span>@endif</p>
+            </div>
+            @endif
             @yield('content')
         </main>
     </div>

@@ -2,8 +2,8 @@
 @section('title', 'Promo Campaign')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
-    <div class="flex items-center gap-4">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
         <a href="{{ route('admin.promo-codes.index') }}" class="text-indigo-600 hover:text-indigo-700 text-sm flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> Back
         </a>
@@ -33,7 +33,7 @@
 </div>
 
 <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
-    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+    <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-semibold text-gray-800">Codes (showing latest 200)</h2>
         <span class="text-sm text-gray-400">
             {{ $batch->discount_type === 'percentage' ? $batch->discount_value.'% off' : '৳'.number_format($batch->discount_value).' off' }}

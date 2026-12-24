@@ -59,9 +59,16 @@
                     <p class="text-xs text-gray-400 mt-1">Recommended: square, e.g. 300×300px — shown as a small icon on the homepage.</p>
                 </div>
 
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Sort Order</label>
+                    <input type="number" name="sort_order" value="{{ old('sort_order', $category->sort_order) }}"
+                        class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    @error('sort_order')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+
                 <div class="flex items-center space-x-3">
                     <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" {{ $category->is_active ? 'checked' : '' }} class="sr-only peer">
+                        <input type="checkbox" name="is_active" value="1" {{ (session()->hasOldInput() ? old('is_active') : $category->is_active) ? 'checked' : '' }} class="sr-only peer">
                         <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
                     </label>
                     <span class="text-sm font-medium text-gray-700">Active</span>

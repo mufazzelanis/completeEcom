@@ -115,6 +115,9 @@
                      border-radius: 1rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 0 0 1px rgba(15, 23, 42, .04); }
         .dark .home-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, .05); }
     }
+    /* the retrofit's bg-gray-50/border-gray-100 rules outrank dark:bg-white on the brand tiles */
+    html.dark a.home-brand-tile { background-color: #fff; border-color: #e5e7eb; }
+    html.dark a.home-brand-tile span { color: #6b7280; }
 </style>
 @endpush
 
@@ -315,7 +318,7 @@
                             <p class="text-white/80 text-sm font-medium mb-2">Welcome to {{ setting('site_name', 'ShopVista') }}</p>
                             <h2 class="text-white text-2xl md:text-5xl font-extrabold mb-3 leading-tight">Discover Amazing Deals</h2>
                             <p class="text-white/70 text-sm mb-5 hidden md:block">Shop thousands of products at unbeatable prices</p>
-                            <a href="{{ route('shop.index') }}" class="btn-glow inline-block bg-white text-gray-900 px-6 md:px-8 py-2 md:py-2.5 rounded-full text-sm font-bold hover:bg-gray-100 hover:scale-105 transition-all shadow-lg">Shop Now</a>
+                            <a href="{{ route('shop.index') }}" class="btn-glow inline-block bg-[#fff] text-[#111827] px-6 md:px-8 py-2 md:py-2.5 rounded-full text-sm font-bold hover:bg-[#f3f4f6] hover:scale-105 transition-all shadow-lg">Shop Now</a>
                         </div>
                     </div>
                 </div>
@@ -493,7 +496,7 @@
                         <span class="text-[11px] font-semibold hidden sm:block">{{ $fsUpcoming ? 'Starts in' : 'Ends in' }}</span>
                         @include('partials.flash-countdown', ['target' => $fsUpcoming ? $flashSale->starts_at : $flashSale->ends_at, 'size' => 'sm'])
                     </div>
-                    <a href="{{ $flashSale->url }}" aria-label="View all flash sale deals" class="group hidden sm:inline-flex items-center gap-1 rounded-full bg-white text-gray-900 px-3.5 py-1.5 text-xs font-bold shadow-sm hover:shadow transition">
+                    <a href="{{ $flashSale->url }}" aria-label="View all flash sale deals" class="group hidden sm:inline-flex items-center gap-1 rounded-full bg-[#fff] text-[#111827] px-3.5 py-1.5 text-xs font-bold shadow-sm hover:shadow transition">
                         View all
                         <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
                     </a>
@@ -687,7 +690,7 @@
                 $seeMoreStyle = trim(($seeMoreBgStyle ?? '') . ($sec->see_more_text_color ? " color: {$sec->see_more_text_color};" : ''));
                 $seeMoreColorClasses = $seeMoreBgStyle
                     ? 'hover:shadow-lg hover:shadow-black/10'
-                    : ($sec->theme === 'sale' ? 'bg-white text-orange-600 hover:bg-gray-100' : 'bg-gradient-to-r from-orange-500 to-red-500 text-white hover:shadow-lg hover:shadow-orange-500/30');
+                    : ($sec->theme === 'sale' ? 'bg-[#fff] text-orange-600 hover:bg-[#f3f4f6]' : 'bg-gradient-to-r from-orange-500 to-red-500 text-white hover:shadow-lg hover:shadow-orange-500/30');
             @endphp
             <div class="grid {{ $sec->getGridColsClass() }} gap-3 reveal-group" x-ref="grid">
                 @if($lazySection)
@@ -838,7 +841,7 @@ $reviewThemes = [
                          "Site-wide dark mode retrofit" comment, which calls out exactly this kind of
                          spot as the one to carve out with its own selector. --}}
                     <a href="{{ route('shop.brand', $brand) }}"
-                       class="flex-shrink-0 w-32 h-20 bg-gray-50 dark:bg-white border border-gray-100 dark:border-gray-200 rounded-xl flex items-center justify-center hover:border-orange-300 hover:shadow-md dark:hover:shadow-black/30 transition-all duration-200 group">
+                       class="home-brand-tile flex-shrink-0 w-32 h-20 bg-gray-50 dark:bg-white border border-gray-100 dark:border-gray-200 rounded-xl flex items-center justify-center hover:border-orange-300 hover:shadow-md dark:hover:shadow-black/30 transition-all duration-200 group">
                         @if($brand->logo)
                             <img src="{{ image_thumb($brand->logo, 200) }}" alt="{{ $brand->name }}" loading="lazy" decoding="async" class="max-w-[80%] max-h-[60%] object-contain group-hover:scale-105 transition">
                         @else

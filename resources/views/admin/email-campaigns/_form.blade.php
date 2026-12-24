@@ -70,6 +70,9 @@ window.campaignDesigner = function (cfg) {
             this.$watch('f.from_email', () => { clearTimeout(delivTimer); delivTimer = setTimeout(() => this.checkDeliv(), 700); });
             this.refresh();
             this.checkDeliv();
+            const leave = (e) => { if (this.dirty && !this.$root.dataset.saving && !confirm('Leave without saving this campaign?')) e.preventDefault(); };
+            document.addEventListener('turbo:before-visit', leave);
+            document.addEventListener('turbo:before-render', () => document.removeEventListener('turbo:before-visit', leave), { once: true });
         },
         get designJson() { return JSON.stringify(this.blocks.map(({ _id, _open, ...b }) => b)); },
         typeLabel(t) { return (this.types.find(x => x.t === t) || {}).l || t; },

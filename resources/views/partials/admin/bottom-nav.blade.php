@@ -10,7 +10,7 @@
      so its "More" tab can flip the shared Alpine.store('adminSidebar').open — the exact same
      flag the topbar hamburger and sidebar overlay already use — to open the real sidebar for
      everything else. --}}
-<nav x-data class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-gray-900/95 backdrop-blur border-t border-gray-100 dark:border-gray-700 rounded-t-2xl shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
+<nav x-data data-admin-bottom-nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-gray-900/95 backdrop-blur border-t border-gray-100 dark:border-gray-700 rounded-t-2xl shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
      style="padding-bottom: env(safe-area-inset-bottom);">
     <div class="grid grid-cols-4 px-1 pt-1.5">
         @php

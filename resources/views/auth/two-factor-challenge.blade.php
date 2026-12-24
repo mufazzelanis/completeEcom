@@ -45,6 +45,7 @@
                   this.resendCooldown = 30;
                   this.$nextTick(() => this.focusBox(this.digits.findIndex(d => !d) === -1 ? 5 : this.digits.findIndex(d => !d)));
               },
+              destroy() { clearInterval(this.timer); },
               formatTime(s) {
                   const m = Math.floor(s / 60), r = s % 60;
                   return m + ':' + String(r).padStart(2, '0');

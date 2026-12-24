@@ -20,7 +20,7 @@
      no-JS degradation at the same time; erring toward "still works" over "still confirms"). --}}
 <div id="ui-confirm-modal" hidden class="fixed inset-0 z-[9999] bg-gray-900/50 backdrop-blur-sm" data-confirm-backdrop>
     <div class="w-full h-full flex items-center justify-center px-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 uc-pop-in">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 uc-pop-in" data-confirm-card>
             <div class="w-11 h-11 rounded-full bg-red-50 flex items-center justify-center mb-4">
                 <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
@@ -81,8 +81,12 @@
         event.preventDefault();
         const target = event.target;
         const form = (target instanceof HTMLFormElement) ? target : (target.form || target.closest('form'));
+        // also used on plain links (e.g. "seed defaults") — confirming used to do nothing there
+        const link = form ? null : target.closest('a[href]');
         showConfirmModal(message).then(function (ok) {
-            if (ok && form) form.submit();
+            if (!ok) return;
+            if (form) form.submit();
+            else if (link) (window.Turbo && link.dataset.turbo !== 'false') ? window.Turbo.visit(link.href) : (window.location.href = link.href);
         });
         return false;
     };
@@ -97,8 +101,10 @@
         if (!modal) return;
         modal.querySelector('[data-confirm-btn]').addEventListener('click', function () { settle(true); });
         modal.querySelector('[data-cancel-btn]').addEventListener('click', function () { settle(false); });
+        // anywhere outside the card — the full-size centering wrapper covers the backdrop
+        // itself, so checking for the backdrop element as the target never matched
         modal.addEventListener('click', function (e) {
-            if (e.target.hasAttribute('data-confirm-backdrop')) settle(false);
+            if (!e.target.closest('[data-confirm-card]')) settle(false);
         });
         if (!window.__uiConfirmKeydownBound) {
             window.__uiConfirmKeydownBound = true;

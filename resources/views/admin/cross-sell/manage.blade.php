@@ -2,20 +2,17 @@
 @section('title', 'Recommendations')
 
 @section('content')
-<div class="flex items-center gap-4 mb-6">
+<div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
     <a href="{{ route('admin.cross-sell.index') }}" class="text-indigo-600 hover:text-indigo-700 text-sm flex items-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> Back
     </a>
     <h1 class="text-xl font-bold text-gray-800">{{ $product->name }}</h1>
 </div>
 
-@if(session('success'))
-<div class="bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 mb-6 text-sm">{{ session('success') }}</div>
-@endif
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
     {{-- Add Recommendation --}}
-    <div class="col-span-1">
+    <div class="sm:col-span-1">
         <div class="bg-white rounded-2xl shadow-sm p-6">
             <h2 class="font-semibold text-gray-800 mb-1">Add Recommendation</h2>
             <p class="text-xs text-gray-400 mb-4">Products already linked are excluded from this list.</p>
@@ -43,7 +40,6 @@
                             </div>
                         </label>
                     </div>
-                    <input type="hidden" name="type" x-bind:value="type" x-data x-init="$el.value = 'cross_sell'">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">Product</label>
@@ -72,7 +68,7 @@
     </div>
 
     {{-- Current Recommendations --}}
-    <div class="col-span-2 space-y-6">
+    <div class="sm:col-span-2 space-y-6">
         {{-- Cross-Sells --}}
         <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-2">

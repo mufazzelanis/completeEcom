@@ -16,7 +16,7 @@ class BrandController extends Controller
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
         }
-        $brands = $query->orderBy('sort_order')->orderBy('name')->paginate(20);
+        $brands = $query->orderBy('sort_order')->orderBy('name')->paginate(20)->withQueryString();
         return view('admin.brands.index', compact('brands'));
     }
 

@@ -20,9 +20,9 @@
                 <div class="w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-bold {{ $msg->is_staff ? 'bg-orange-100 text-orange-600' : 'bg-gray-100 text-gray-600' }}">
                     {{ $msg->is_staff ? 'S' : strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
-                <div class="flex-1 {{ $msg->is_staff ? '' : 'text-right' }}">
+                <div class="flex-1 min-w-0 {{ $msg->is_staff ? '' : 'text-right' }}">
                     <div class="inline-block {{ $msg->is_staff ? 'bg-white border border-gray-100' : 'bg-orange-600 text-white' }} rounded-2xl px-4 py-3 shadow-sm text-sm text-left max-w-lg">
-                        <p class="{{ $msg->is_staff ? 'text-gray-800' : 'text-white' }}">{{ $msg->message }}</p>
+                        <p class="whitespace-pre-line break-words {{ $msg->is_staff ? 'text-gray-800' : 'text-white' }}">{{ $msg->message }}</p>
                     </div>
                     <p class="text-xs text-gray-400 mt-1">
                         {{ $msg->is_staff ? 'Support Team' : 'You' }} · {{ $msg->created_at->format('M d, Y H:i') }}

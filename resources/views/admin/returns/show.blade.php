@@ -112,28 +112,15 @@
         {{-- Right: actions + customer --}}
         <div class="space-y-4">
 
-            {{-- Change Status — same always-visible dropdown the order page's "Update
-                 Status" card uses, for jumping straight to any status (fixing a mistake,
-                 skipping a step already handled elsewhere) instead of only moving forward
-                 one guided step at a time via the cards below. A plain form submit (full
-                 page reload), not the order page's fetch()-without-reload version — the
-                 cards below are conditional on the return's current status, so the page
-                 needs to actually re-render for them to match whatever was just picked
-                 here; an order's page has no such status-gated cards to go stale. Doesn't
-                 touch stock either way — Approve & Restock below is still the one path
-                 that actually restores inventory using the per-item quantities. --}}
+            {{-- Change Status — only the forward moves allowed from the current status; approving and rejecting go through their own forms below. --}}
+            @if(!empty($statusOptions))
             <div class="bg-white rounded-2xl shadow-sm p-6">
                 <h3 class="font-semibold text-gray-800 mb-4">Change Status</h3>
                 <form action="{{ route('admin.returns.status', $return->id) }}" method="POST">
                     @csrf @method('PATCH')
-                    {{-- 'Pending' and 'Approved' aren't offered here — reaching Approved must
-                         always go through "Approve & Restock" below (the only path that
-                         actually moves stock); allowing this generic dropdown to set
-                         'Pending' again would let that stock movement run a second time for
-                         the same return once Approve & Restock is used again afterward. --}}
                     <select name="status" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        @foreach(['in_progress' => 'In Progress', 'completed' => 'Completed', 'rejected' => 'Rejected'] as $val => $label)
-                            <option value="{{ $val }}" {{ $return->status === $val ? 'selected' : '' }}>{{ $label }}</option>
+                        @foreach(array_intersect_key(['in_progress' => 'In Progress', 'completed' => 'Completed'], array_flip($statusOptions)) as $val => $label)
+                            <option value="{{ $val }}">{{ $label }}</option>
                         @endforeach
                     </select>
                     <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition">
@@ -141,6 +128,7 @@
                     </button>
                 </form>
             </div>
+            @endif
 
             @if($return->status === 'pending')
             {{-- Approve --}}

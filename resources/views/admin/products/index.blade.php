@@ -88,6 +88,16 @@
     .dark .pl-step button { background: #111827; color: #d1d5db; }
     .dark .pl-tg { border-color: #374151; }
     .dark .pl-in:disabled { background: #0b1220; }
+    .dark .pl-sel.is-set { background: rgba(99,102,241,.18); border-color: #6366f1; color: #c7d2fe; }
+    .dark .pl-chip { background: rgba(99,102,241,.18); color: #c7d2fe; }
+    .dark .pl-chip a { color: #a5b4fc; }
+    .dark .pl-chip a:hover { background: rgba(99,102,241,.35); color: #e0e7ff; }
+    .dark .pl-quick:hover { color: #c4b5fd; background: rgba(139,92,246,.15); }
+    .dark .pl-bulk .pl-bbtn:hover { background: rgba(255,255,255,.08); }
+    .dark .pl-flash { animation-name: plFlashDark; }
+    @keyframes plFlashDark { 0%, 30% { background: rgba(16,185,129,.18); } 100% { background: transparent; } }
+    .pl-t-ok { color: #047857; } .pl-t-on { color: #059669; } .pl-t-bad { color: #dc2626; } .pl-t-star { color: #a16207; } .pl-t-mute { color: #6b7280; }
+    .dark .pl-t-ok, .dark .pl-t-on { color: #6ee7b7; } .dark .pl-t-bad { color: #fca5a5; } .dark .pl-t-star { color: #fcd34d; } .dark .pl-t-mute { color: #9ca3af; }
 
     @media (max-width: 767px) {
         .pl-filter-more { display: none; }
@@ -101,6 +111,7 @@
         .pl-table thead { display: none; }
         .pl-table, .pl-table tbody { display: block; }
         .pl-table tr.pl-row { display: grid; grid-template-columns: 1.5rem 1fr 1fr; grid-template-areas: "chk prod prod" ". cat price" ". stock status" ". appr act"; gap: .55rem .75rem; padding: .9rem 1rem; border-bottom: 1px solid #f3f4f6; }
+        .dark .pl-table tr.pl-row { border-bottom-color: #1f2937; }
         .pl-table tr.pl-row > td { display: block; padding: 0 !important; text-align: left !important; }
         .pl-c-chk { grid-area: chk; padding-top: .9rem !important; }
         .pl-c-prod { grid-area: prod; }
@@ -498,12 +509,12 @@
             <button type="button" @click="selected = []" class="text-xs text-gray-500 hover:text-gray-700 ml-auto px-2 py-1">✕ Clear</button>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 mt-2">
-            <button type="button" @click="bulk('activate')" class="pl-bbtn" style="color:#047857">Activate</button>
+            <button type="button" @click="bulk('activate')" class="pl-bbtn pl-t-ok">Activate</button>
             <button type="button" @click="bulk('deactivate')" class="pl-bbtn text-gray-600">Deactivate</button>
-            <button type="button" @click="bulk('mark_available')" class="pl-bbtn" style="color:#059669">Show Available</button>
-            <button type="button" @click="bulk('mark_out')" class="pl-bbtn" style="color:#dc2626">Show Out of Stock</button>
-            <button type="button" @click="bulk('feature')" class="pl-bbtn" style="color:#a16207">★ Featured</button>
-            <button type="button" @click="bulk('unfeature')" class="pl-bbtn" style="color:#6b7280">☆ Unfeature</button>
+            <button type="button" @click="bulk('mark_available')" class="pl-bbtn pl-t-on">Show Available</button>
+            <button type="button" @click="bulk('mark_out')" class="pl-bbtn pl-t-bad">Show Out of Stock</button>
+            <button type="button" @click="bulk('feature')" class="pl-bbtn pl-t-star">★ Featured</button>
+            <button type="button" @click="bulk('unfeature')" class="pl-bbtn pl-t-mute">☆ Unfeature</button>
             <span class="flex items-center gap-1">
                 <select x-model="bulkCategory" aria-label="Move selected to category">
                     <option value="">Set category…</option>
@@ -526,7 +537,7 @@
                 </select>
                 <button type="button" x-show="bulkBrand" x-cloak @click="bulk('set_brand', { brand_id: bulkBrand === 'none' ? null : bulkBrand })" class="pl-bbtn" style="background:#4f46e5;color:#fff">Apply</button>
             </span>
-            <button type="button" @click="bulk('delete')" class="pl-bbtn ml-auto" style="color:#dc2626">Delete</button>
+            <button type="button" @click="bulk('delete')" class="pl-bbtn pl-t-bad ml-auto">Delete</button>
         </div>
     </div>
 

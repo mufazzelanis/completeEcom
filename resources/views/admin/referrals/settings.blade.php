@@ -2,7 +2,7 @@
 @section('title', 'Rewards & Points Settings')
 
 @section('content')
-<div class="mb-6 flex items-center justify-between">
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <div>
         <h1 class="text-xl font-bold text-gray-800">Rewards & Points Settings</h1>
         <p class="text-sm text-gray-500 mt-0.5">Configure how customers earn and spend points from referrals and purchases</p>

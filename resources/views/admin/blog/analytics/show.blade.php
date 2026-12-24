@@ -214,7 +214,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td class="px-5 py-10 text-center text-sm text-gray-400">No visits yet.</td></tr>
+                            <tr><td colspan="6" class="px-5 py-10 text-center text-sm text-gray-400">No visits yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

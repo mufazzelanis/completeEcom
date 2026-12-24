@@ -8,15 +8,11 @@
         <span>Back to Products</span>
     </a>
 
-    @if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-    @if(session('warning'))
+    @if(session('import_errors'))
     <div class="mb-4 bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-xl text-sm">
-        <p class="font-medium">{{ session('warning') }}</p>
-        @if(session('import_errors'))
-        <ul class="mt-2 space-y-1 text-xs">
+        <ul class="space-y-1 text-xs">
             @foreach(session('import_errors') as $err)<li>• {{ $err }}</li>@endforeach
         </ul>
-        @endif
     </div>
     @endif
 
@@ -33,7 +29,7 @@
         </ol>
 
         <div class="mt-4 flex flex-wrap gap-3">
-            <a href="{{ route('admin.products.bulk-upload.template') }}"
+            <a href="{{ route('admin.products.bulk-upload.template') }}" data-turbo="false"
                 class="inline-flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 <span>Download CSV Template</span>
@@ -114,7 +110,7 @@
     </div>
 
     {{-- Upload form --}}
-    <div class="bg-white rounded-2xl shadow-sm p-8">
+    <div class="bg-white rounded-2xl shadow-sm p-6 sm:p-8">
         <h3 class="font-semibold text-gray-800 mb-4">Upload Files</h3>
         @if($errors->any())
         <div class="mb-5 bg-red-50 border border-red-200 rounded-xl p-4">
@@ -123,23 +119,23 @@
         @endif
         <form action="{{ route('admin.products.bulk-upload.import') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
-            <div class="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-indigo-300 transition">
+            <div class="border-2 border-dashed border-gray-200 rounded-xl p-4 sm:p-8 text-center hover:border-indigo-300 transition">
                 <svg class="w-10 h-10 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                 </svg>
                 <p class="text-sm text-gray-500 mb-3">Select a CSV file to import products</p>
                 <input type="file" name="csv_file" accept=".csv,.txt" required
-                    class="block mx-auto text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-indigo-50 dark:file:bg-indigo-500/10 file:text-indigo-700 dark:file:text-indigo-300 hover:file:bg-indigo-100 dark:hover:file:bg-indigo-500/20 cursor-pointer">
+                    class="block mx-auto max-w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-indigo-50 dark:file:bg-indigo-500/10 file:text-indigo-700 dark:file:text-indigo-300 hover:file:bg-indigo-100 dark:hover:file:bg-indigo-500/20 cursor-pointer">
                 <p class="text-xs text-gray-400 mt-2">Max file size: 500MB. CSV format only.</p>
             </div>
 
-            <div class="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-indigo-300 transition">
+            <div class="border-2 border-dashed border-gray-200 rounded-xl p-4 sm:p-8 text-center hover:border-indigo-300 transition">
                 <svg class="w-10 h-10 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
                 <p class="text-sm text-gray-500 mb-3">Optional: ZIP file of product images</p>
                 <input type="file" name="images_zip" accept=".zip"
-                    class="block mx-auto text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-indigo-50 dark:file:bg-indigo-500/10 file:text-indigo-700 dark:file:text-indigo-300 hover:file:bg-indigo-100 dark:hover:file:bg-indigo-500/20 cursor-pointer">
+                    class="block mx-auto max-w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-indigo-50 dark:file:bg-indigo-500/10 file:text-indigo-700 dark:file:text-indigo-300 hover:file:bg-indigo-100 dark:hover:file:bg-indigo-500/20 cursor-pointer">
                 <p class="text-xs text-gray-400 mt-2">Only needed if image_filename holds ZIP filenames rather than URLs. Max file size: 500MB.</p>
             </div>
 

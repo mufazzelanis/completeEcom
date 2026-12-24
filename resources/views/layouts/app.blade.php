@@ -1691,12 +1691,15 @@ function showToast(message, type = 'success') {
      casual copying; it can't stop a screenshot, dev tools, or view-source, since the
      browser has to fetch the image to show it regardless. --}}
 <script>
-document.addEventListener('contextmenu', (e) => {
-    if (e.target.tagName === 'IMG') e.preventDefault();
-});
-document.addEventListener('dragstart', (e) => {
-    if (e.target.tagName === 'IMG') e.preventDefault();
-});
+if (!window.__mvImgGuard) {
+    window.__mvImgGuard = 1;
+    document.addEventListener('contextmenu', (e) => {
+        if (e.target.tagName === 'IMG') e.preventDefault();
+    });
+    document.addEventListener('dragstart', (e) => {
+        if (e.target.tagName === 'IMG') e.preventDefault();
+    });
+}
 </script>
 @endif
 

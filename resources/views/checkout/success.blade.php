@@ -46,7 +46,7 @@
     .ty-title { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; color: var(--ty-text); letter-spacing: -.02em; line-height: 1.2; }
     .ty-sub { color: var(--ty-muted); margin-top: .5rem; font-size: .975rem; line-height: 1.6; }
     .ty-sub strong { color: var(--ty-text); }
-    .ty-pill { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.25rem; padding: .5rem .6rem .5rem 1rem; border-radius: 999px; background: var(--ty-soft); border: 1px dashed color-mix(in srgb, var(--ty-brand) 45%, transparent); }
+    .ty-pill { display: inline-flex; flex-wrap: wrap; justify-content: center; max-width: 100%; align-items: center; gap: .5rem; margin-top: 1.25rem; padding: .5rem .6rem .5rem 1rem; border-radius: 999px; background: var(--ty-soft); border: 1px dashed color-mix(in srgb, var(--ty-brand) 45%, transparent); }
     .ty-pill b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ty-brand); letter-spacing: .02em; font-size: .95rem; }
     .ty-copy { border-radius: 999px; padding: .3rem .75rem; font-size: .75rem; font-weight: 700; background: var(--ty-brand); color: #fff; transition: transform .15s; }
     .ty-copy:active { transform: scale(.95); }

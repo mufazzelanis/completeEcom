@@ -108,7 +108,7 @@ class NotificationController extends Controller
             $query->where('event_type', $request->event);
         }
 
-        $logs = $query->paginate(50);
+        $logs = $query->paginate(50)->withQueryString();
 
         return view('admin.notifications.logs', compact('logs'));
     }

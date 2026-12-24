@@ -2,7 +2,7 @@
 @section('title', 'Manage Bundle')
 
 @section('content')
-<div class="flex items-center gap-4 mb-6">
+<div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
     <a href="{{ route('admin.bundles.index') }}" class="text-indigo-600 hover:text-indigo-700 text-sm flex items-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> Back
     </a>
@@ -10,13 +10,10 @@
     <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">Bundle</span>
 </div>
 
-@if(session('success'))
-<div class="bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 mb-6 text-sm">{{ session('success') }}</div>
-@endif
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
     {{-- Add Item --}}
-    <div class="col-span-1">
+    <div class="sm:col-span-1">
         <div class="bg-white rounded-2xl shadow-sm p-6">
             <h2 class="font-semibold text-gray-800 mb-4">Add Item to Bundle</h2>
             <form action="{{ route('admin.bundles.items.add', $product) }}" method="POST" class="space-y-4">
@@ -61,7 +58,7 @@
     </div>
 
     {{-- Items List --}}
-    <div class="col-span-2">
+    <div class="sm:col-span-2">
         <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
             <div class="px-6 py-4 border-b border-gray-100">
                 <h2 class="font-semibold text-gray-800">Bundle Items ({{ $product->bundleItems->count() }})</h2>

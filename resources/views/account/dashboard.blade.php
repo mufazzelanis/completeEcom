@@ -37,8 +37,8 @@
             <a href="{{ route('orders.index') }}" class="text-xs text-orange-600 hover:text-orange-700 font-medium">View all</a>
         </div>
         @forelse($recentOrders as $order)
-        <div class="px-5 py-3.5 border-b border-gray-50 dark:border-gray-800 hover:bg-gray-50 transition flex items-center gap-4">
-            <div class="flex items-center gap-2 overflow-x-auto flex-1 min-w-0">
+        <div class="px-5 py-3.5 border-b border-gray-50 dark:border-gray-800 hover:bg-gray-50 transition flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+            <div class="flex items-center gap-2 overflow-x-auto w-full sm:flex-1 min-w-0">
                 @foreach($order->items->take(2) as $item)
                 <div class="w-10 h-10 bg-gray-100 rounded-lg flex-shrink-0 overflow-hidden p-1">
                     @if($item->product?->image)

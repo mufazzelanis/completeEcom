@@ -2,7 +2,7 @@
 @section('title', 'Payment Methods')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex items-center justify-between gap-3 mb-6">
     <p class="text-sm text-gray-500">Configure how customers pay at checkout</p>
     <a href="{{ route('admin.payment-methods.create') }}" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition flex items-center space-x-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -10,8 +10,6 @@
     </a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm overflow-x-auto">
     <table class="w-full">
@@ -26,7 +24,7 @@
                 <th class="px-6 py-3 text-right">Actions</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-50">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
             @forelse($methods as $method)
             <tr class="hover:bg-gray-50 transition {{ $method->is_active ? '' : 'opacity-60' }}">
                 <td class="px-6 py-4">

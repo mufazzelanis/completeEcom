@@ -10,7 +10,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
         {{-- Contact Form --}}
-        <div class="bg-white rounded-2xl shadow-sm p-8">
+        <div class="bg-white rounded-2xl shadow-sm p-5 sm:p-8">
             @if(session('success'))
             <div class="mb-6 p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm">
                 {{ session('success') }}

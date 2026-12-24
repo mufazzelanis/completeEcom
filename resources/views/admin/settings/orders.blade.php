@@ -51,7 +51,7 @@
      delivery charge by bKash / Nagad (Payment Methods → their numbers) and the rest on delivery --}}
 @php $poMethods = \App\Models\PaymentMethod::where('is_active', true)->where('type', 'mobile_banking')->get(['name', 'account_number']); @endphp
 <div class="bg-white rounded-xl shadow-sm border p-6 space-y-4">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="font-semibold text-gray-800">📦 Pre-orders</h3>
         <label class="flex items-center gap-2 cursor-pointer">
             <input type="hidden" name="preorder_enabled" value="0">
@@ -131,7 +131,7 @@
     @endphp
 
     <div class="overflow-x-auto">
-        <table class="w-full text-sm">
+        <table class="w-full min-w-[640px] text-sm">
             <thead class="bg-gray-50"><tr class="text-xs text-gray-500 uppercase">
                 <th class="px-3 py-2 text-left">Field</th>
                 <th class="px-3 py-2 text-left">Custom Label</th>

@@ -15,7 +15,7 @@
             <input type="date" name="to" value="{{ site_time($to)->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-indigo-700 transition">Apply</button>
-        <div class="flex gap-2 ml-auto">
+        <div class="flex flex-wrap gap-2 ml-auto">
             @foreach([['30d','30 Days'],['90d','90 Days'],['ytd','This Year']] as [$p,$l])
             <a href="{{ route('admin.reports.marketing', ['from' => match($p){ '30d'=>site_now()->subDays(29)->toDateString(), '90d'=>site_now()->subDays(89)->toDateString(), 'ytd'=>site_now()->startOfYear()->toDateString() }, 'to' => site_now()->toDateString()]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $l }}</a>
@@ -25,19 +25,19 @@
 </div>
 
 {{-- Coupon Summary --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
     @php
     $cards = [
         ['Coupon Orders', number_format($couponSummary->orders_with_coupon), 'text-indigo-700', 'bg-indigo-50', 'Out of '.number_format($totalOrders).' total ('.$couponRate.'%)'],
         ['Total Discounts', '৳'.number_format($couponSummary->total_discount,2), 'text-orange-700', 'bg-orange-50', 'Avg ৳'.number_format($couponSummary->avg_discount,2).' per coupon order'],
-        ['Revenue w/ Coupon', '৳'.number_format($couponSummary->revenue_with_coupon,2), 'text-purple-700', 'bg-purple-50', 'Avg order $'.number_format($couponSummary->avg_order_with_coupon,2)],
-        ['Revenue w/o Coupon', '৳'.number_format($couponSummary->revenue_without_coupon,2), 'text-green-700', 'bg-green-50', 'Avg order $'.number_format($couponSummary->avg_order_without,2)],
+        ['Revenue w/ Coupon', '৳'.number_format($couponSummary->revenue_with_coupon,2), 'text-purple-700', 'bg-purple-50', 'Avg order ৳'.number_format($couponSummary->avg_order_with_coupon,2)],
+        ['Revenue w/o Coupon', '৳'.number_format($couponSummary->revenue_without_coupon,2), 'text-green-700', 'bg-green-50', 'Avg order ৳'.number_format($couponSummary->avg_order_without,2)],
     ];
     @endphp
     @foreach($cards as [$label,$value,$tc,$bg,$sub])
     <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{{ $label }}</p>
-        <p class="text-2xl font-bold {{ $tc }}">{{ $value }}</p>
+        <p class="text-2xl font-bold {{ $tc }} break-all">{{ $value }}</p>
         <p class="text-xs text-gray-400 mt-1">{{ $sub }}</p>
     </div>
     @endforeach
@@ -45,7 +45,7 @@
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
     {{-- Discount Trend Chart --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm p-6">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-4">Discount Trend — Last 12 Months</h3>
         <canvas id="discountTrendChart" height="130"></canvas>
     </div>
@@ -71,12 +71,12 @@
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
     <div class="bg-white rounded-2xl shadow-sm p-6 flex flex-col items-center justify-center text-center">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Avg Order — With Coupon</p>
-        <p class="text-3xl font-bold text-indigo-600">৳{{ number_format($couponSummary->avg_order_with_coupon,2) }}</p>
+        <p class="text-3xl font-bold text-indigo-600 break-all">৳{{ number_format($couponSummary->avg_order_with_coupon,2) }}</p>
         <p class="text-xs text-gray-400 mt-1">Including discount</p>
     </div>
     <div class="bg-white rounded-2xl shadow-sm p-6 flex flex-col items-center justify-center text-center">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Avg Order — No Coupon</p>
-        <p class="text-3xl font-bold text-green-600">৳{{ number_format($couponSummary->avg_order_without,2) }}</p>
+        <p class="text-3xl font-bold text-green-600 break-all">৳{{ number_format($couponSummary->avg_order_without,2) }}</p>
         <p class="text-xs text-gray-400 mt-1">Full price</p>
     </div>
     <div class="bg-white rounded-2xl shadow-sm p-6 flex flex-col items-center justify-center text-center">
@@ -84,7 +84,7 @@
             ? round(($couponSummary->total_discount / ($couponSummary->revenue_with_coupon + $couponSummary->revenue_without_coupon + $couponSummary->total_discount)) * 100, 1) : 0;
         @endphp
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Discount % of Gross</p>
-        <p class="text-3xl font-bold text-orange-600">{{ $discountPct }}%</p>
+        <p class="text-3xl font-bold text-orange-600 break-all">{{ $discountPct }}%</p>
         <p class="text-xs text-gray-400 mt-1">Revenue given away</p>
     </div>
 </div>
@@ -106,7 +106,7 @@
                     <th class="px-6 py-3 text-right">Avg Discount</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-50">
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                 @forelse($topCoupons as $i => $coupon)
                 <tr class="hover:bg-gray-50">
                     <td class="px-6 py-3 text-gray-400 text-xs">{{ $i+1 }}</td>

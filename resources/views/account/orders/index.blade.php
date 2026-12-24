@@ -73,7 +73,7 @@
         {{-- Row 4: Actions --}}
         <div class="flex items-center gap-3 mt-3 pt-3 border-t border-gray-100">
             <a href="{{ route('orders.show', $order) }}" class="flex-1 text-center bg-orange-50 text-orange-600 hover:bg-orange-100 transition text-xs font-semibold px-3 py-2 rounded-xl">View Details</a>
-            @if(in_array($order->status, ['pending','processing']))
+            @if($order->status === 'pending')
             <form action="{{ route('orders.cancel', $order) }}" method="POST">
                 @csrf
                 <button class="text-xs text-red-500 hover:text-red-700 font-medium px-3 py-2" onclick="return uiConfirm(event, 'Cancel this order?')">Cancel</button>

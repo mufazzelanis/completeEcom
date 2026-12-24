@@ -22,7 +22,7 @@ class SubcategoryController extends Controller
             $query->where('name', 'like', '%' . $request->search . '%');
         }
 
-        $subcategories = $query->orderBy('parent_id')->orderBy('sort_order')->orderBy('name')->paginate(20);
+        $subcategories = $query->orderBy('parent_id')->orderBy('sort_order')->orderBy('name')->paginate(20)->withQueryString();
         $parents       = Category::whereNull('parent_id')->orderBy('name')->get();
 
         return view('admin.subcategories.index', compact('subcategories', 'parents'));

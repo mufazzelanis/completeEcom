@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-2xl font-bold text-gray-900">Notification Logs</h1>
         <a href="{{ route('admin.notifications.index') }}" class="text-sm text-indigo-600 hover:underline">&larr; Back to Overview</a>
     </div>

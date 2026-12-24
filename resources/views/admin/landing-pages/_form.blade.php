@@ -25,8 +25,12 @@
 
 @include('admin.landing-pages._preview')
 
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-    <div class="col-span-2 space-y-5">
+@if($errors->any())
+    <div class="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
+@endif
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-5">
         {{-- Basic Info --}}
         <div class="bg-white rounded-2xl shadow-sm p-6 space-y-5">
             <h3 class="font-medium text-gray-800">Basic Info</h3>
@@ -422,7 +426,7 @@
                         <input type="url" name="tv_url[]" x-model="row.video_url" placeholder="https://youtube.com/watch?v=…"
                             class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <input type="text" name="tv_name[]" x-model="row.name" placeholder="Customer name (optional)"
-                            class="w-40 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            class="w-28 sm:w-40 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <button type="button" @click="remove(i)" class="text-red-400 hover:text-red-600 p-2" aria-label="Remove"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                     </div>
                 </template>
@@ -502,16 +506,16 @@
             </div>
             <div class="space-y-2">
                 <template x-for="(row, i) in rows" :key="i">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <select name="tier_qty[]" x-model="row.qty"
-                            class="w-28 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            class="w-24 sm:w-28 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             <option value="">Qty</option>
                             <option value="2">2 units</option>
                             <option value="3">3 units</option>
                             <option value="4">4 units</option>
                             <option value="5">5 units</option>
                         </select>
-                        <div class="relative flex-1">
+                        <div class="relative flex-1 min-w-[8rem]">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">৳</span>
                             <input type="number" step="0.01" min="0" name="tier_price[]" x-model="row.price" placeholder="Total price for this quantity"
                                 class="w-full border border-gray-200 rounded-lg pl-7 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -575,7 +579,7 @@
                             </label>
                             <input type="text" name="field_options[]" x-model="field.options" x-show="field.type === 'select'"
                                 placeholder="Options, comma separated: Small, Medium, Large"
-                                class="col-span-2 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                class="sm:col-span-2 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <button type="button" @click="removeField(i)" class="text-red-400 hover:text-red-600 p-2" aria-label="Remove field">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -655,7 +659,6 @@
                         <button type="button" @click="remove(i)" class="text-red-400 hover:text-red-600 p-2" aria-label="Remove"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                     </div>
                 </template>
-            </div>
             <button type="button" @click="add()" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1.5">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Add Zone
             </button>

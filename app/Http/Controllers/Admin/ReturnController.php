@@ -11,6 +11,12 @@ use Illuminate\Support\Facades\DB;
 
 class ReturnController extends Controller
 {
+    // Moves the generic status dropdown may make, matching markInProgress()/complete().
+    public const STATUS_TRANSITIONS = [
+        'approved'    => ['in_progress', 'completed'],
+        'in_progress' => ['completed'],
+    ];
+
     public function index(Request $request)
     {
         $query = ProductReturn::with(['order', 'user', 'items'])
@@ -45,7 +51,8 @@ class ReturnController extends Controller
     {
         $return = ProductReturn::with(['order.items', 'user', 'items.product', 'processedBy'])
             ->findOrFail($id);
-        return view('admin.returns.show', compact('return'));
+        $statusOptions = self::STATUS_TRANSITIONS[$return->status] ?? [];
+        return view('admin.returns.show', compact('return', 'statusOptions'));
     }
 
     public function approve(Request $request, int $id)
@@ -177,12 +184,8 @@ class ReturnController extends Controller
     }
 
     /**
-     * A direct status dropdown — the same "Update Status" pattern admin/orders/show.blade.php
-     * already uses — for picking any status outright instead of only moving forward one
-     * guided step at a time via approve()/reject()/markInProgress()/complete() above. Doesn't
-     * touch stock: Approve & Restock (with its per-item quantities) stays the one path that
-     * actually restores inventory, so this is for fixing a mistaken status or skipping ahead
-     * on one already handled correctly elsewhere, not a replacement for it.
+     * The "Change Status" dropdown: only the forward moves in STATUS_TRANSITIONS. Doesn't touch
+     * stock; approving (restock) and rejecting (reason required) go through approve()/reject().
      */
     public function updateStatus(Request $request, int $id)
     {
@@ -194,10 +197,24 @@ class ReturnController extends Controller
         // no stock change at all, then approve() would see 'pending' again and restock the
         // same items a second time. Reaching 'approved' must always go through approve()
         // itself, which is the only path that actually moves stock.
+        if ($request->input('status') === 'rejected') {
+            $msg = 'Use the Reject form to reject a return, a reason is required.';
+            return $request->expectsJson()
+                ? response()->json(['message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
+
         $request->validate([
-            'status'     => 'required|in:in_progress,completed,rejected',
+            'status'     => 'required|in:in_progress,completed',
             'admin_note' => 'nullable|string|max:1000',
         ]);
+
+        if (! in_array($request->status, self::STATUS_TRANSITIONS[$return->status] ?? [], true)) {
+            $msg = 'A return in "' . $return->statusLabel() . '" status can\'t be moved to that status.';
+            return $request->expectsJson()
+                ? response()->json(['message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
 
         $return->update([
             'status'       => $request->status,

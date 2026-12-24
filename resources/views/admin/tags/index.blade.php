@@ -6,9 +6,6 @@
     <h1 class="text-2xl font-bold text-gray-900">Product Tags</h1>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
-@if($errors->any())<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ $errors->first() }}</div>@endif
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -56,12 +53,14 @@
                         </td>
                         <td class="px-6 py-3 text-xs font-mono text-gray-400">{{ $tag->slug }}</td>
                         <td class="px-6 py-3 text-center text-sm text-gray-600">{{ $tag->products_count }}</td>
-                        <td class="px-6 py-3 text-right flex items-center justify-end gap-3">
-                            <button @click="editing=!editing" x-show="!editing" class="text-indigo-600 text-sm hover:text-indigo-800">Edit</button>
-                            <form action="{{ route('admin.tags.destroy', $tag) }}" method="POST" onsubmit="return uiConfirm(event, 'Delete tag?')">
-                                @csrf @method('DELETE')
-                                <button class="text-red-500 text-sm hover:text-red-700">Delete</button>
-                            </form>
+                        <td class="px-6 py-3 text-right">
+                            <div class="flex items-center justify-end gap-3">
+                                <button type="button" @click="editing=!editing" x-show="!editing" class="text-indigo-600 text-sm hover:text-indigo-800">Edit</button>
+                                <form action="{{ route('admin.tags.destroy', $tag) }}" method="POST" onsubmit="return uiConfirm(event, 'Delete tag?')">
+                                    @csrf @method('DELETE')
+                                    <button class="text-red-500 text-sm hover:text-red-700">Delete</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
@@ -69,7 +68,7 @@
                     @endforelse
                 </tbody>
             </table>
-            @if($tags->hasPages())<div class="px-6 py-4 border-t border-gray-100">{{ $tags->links() }}</div>@endif
+            @if($tags->hasPages())<div class="px-6 py-4 border-t border-gray-100">{{ $tags->withQueryString()->links() }}</div>@endif
         </div>
     </div>
 </div>

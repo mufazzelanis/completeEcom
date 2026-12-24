@@ -20,7 +20,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Export Excel
         </a>
-        <div class="flex gap-2 ml-auto">
+        <div class="flex flex-wrap gap-2 ml-auto">
             @foreach([['30d','30 Days'],['90d','90 Days']] as [$p,$l])
             <a href="{{ route('admin.reports.products', ['from'=>match($p){'30d'=>site_now()->subDays(29)->toDateString(),'90d'=>site_now()->subDays(89)->toDateString()},'to'=>site_now()->toDateString()]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $l }}</a>
@@ -31,20 +31,20 @@
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
     {{-- Top by Revenue --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm p-6">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-1">Top Products by Revenue</h3>
         <p class="text-xs text-gray-400 mb-4">{{ site_time($from)->toDateString() }} – {{ site_time($to)->toDateString() }}</p>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead><tr class="text-xs text-gray-500 uppercase border-b border-gray-100"><th class="pb-2 text-left">#</th><th class="pb-2 text-left">Product</th><th class="pb-2 text-right">Units</th><th class="pb-2 text-right">Orders</th><th class="pb-2 text-right">Revenue</th></tr></thead>
-                <tbody class="divide-y divide-gray-50">
+                <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                     @forelse($topByRevenue as $i => $p)
                     <tr class="hover:bg-gray-50">
                         <td class="py-2.5 pr-3">
                             <span class="w-6 h-6 {{ $i < 3 ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-500' }} rounded-full text-xs font-bold flex items-center justify-center">{{ $i+1 }}</span>
                         </td>
                         <td class="py-2.5">
-                            <a href="{{ $p->product_id ? route('admin.products.edit', $p->product_id) : '#' }}" class="font-medium text-gray-800 hover:text-indigo-600">{{ $p->product_name }}</a>
+                            @if($p->product_id)<a href="{{ route('admin.products.edit', $p->product_id) }}" class="font-medium text-gray-800 hover:text-indigo-600">{{ $p->product_name }}</a>@else<span class="font-medium text-gray-800">{{ $p->product_name }}</span>@endif
                         </td>
                         <td class="py-2.5 text-right text-gray-600">{{ number_format($p->qty_sold) }}</td>
                         <td class="py-2.5 text-right text-gray-600">{{ number_format($p->orders) }}</td>

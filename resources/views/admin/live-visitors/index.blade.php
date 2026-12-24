@@ -35,7 +35,7 @@
     .lv-xs { font-size: 11px; } .lv-xxs { font-size: 10px; }
     @media (min-width: 640px) { .lv-who { display: block; } .lv-who-m { display: none; } }
     @media (min-width: 1100px) { .lv-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
-    @media (max-width: 639px) { .lv-big { font-size: 3rem; } .lv-stats { gap: .5rem; } }
+    @media (max-width: 639px) { .lv-big { font-size: 3rem; } .lv-stats { gap: .5rem; } .lv-stats > div { padding-left: .5rem; padding-right: .5rem; } .lv-stats p { overflow-wrap: anywhere; } }
 
     /* traffic analytics */
     .ta-card { background: #fff; border: 1px solid #eef2f7; border-radius: 1rem; }
@@ -72,7 +72,9 @@
     .dark .ta-fun .bar, .dark .ta-meter { background: #1f2937; }
     .dark .ta-row + .ta-row { border-color: #1f2937; }
     .dark .ta-thumb { background: #1f2937; border-color: #374151; }
-    @media (max-width: 1279px) { .ta-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dark .ta-h, .dark .ta-kpi span { color: #9ca3af; }
+    .dark .ta-card svg line { stroke: #374151; }
+    @media (max-width: 1279px) { .ta-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ta-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 1023px) { .ta-2, .ta-3 { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 639px) {
         .ta-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }

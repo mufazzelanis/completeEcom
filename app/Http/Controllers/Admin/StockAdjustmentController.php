@@ -32,7 +32,7 @@ class StockAdjustmentController extends Controller
             $query->where('created_at', '<=', from_site_time($request->date_to, true));
         }
 
-        $adjustments = $query->latest()->paginate(25);
+        $adjustments = $query->latest()->paginate(25)->withQueryString();
         $products    = Product::orderBy('name')->get(['id', 'name']);
         return view('admin.stock_adjustments.index', compact('adjustments', 'products'));
     }

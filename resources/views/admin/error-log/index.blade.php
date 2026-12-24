@@ -47,7 +47,7 @@
                     @if($g['count'] > 1)<span class="text-gray-400">· first {{ $at($g['first'])->format('d M, h:i A') }}</span>@endif
                 </div>
                 <p class="text-sm font-mono text-gray-800 dark:text-gray-100 break-words">{{ $g['message'] }}</p>
-                @if($g['where'])<p class="text-xs font-mono text-indigo-600 dark:text-indigo-400 mt-1">{{ $g['where'] }}</p>@endif
+                @if($g['where'])<p class="text-xs font-mono text-indigo-600 dark:text-indigo-400 mt-1 break-all">{{ $g['where'] }}</p>@endif
                 @foreach($g['urls'] as $u)<p class="text-xs text-gray-400 mt-0.5 truncate">{{ $u }}</p>@endforeach
             </div>
         @empty

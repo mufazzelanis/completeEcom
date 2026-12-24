@@ -11,8 +11,6 @@
     <h1 class="text-xl font-bold text-gray-800 mb-2">Turn On Two-Factor Authentication</h1>
     <p class="text-sm text-gray-500 mb-6">We've sent a 6-digit code to <strong>{{ $email }}</strong> — enter it below to finish setup.</p>
 
-    @if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
-
     <div class="bg-white rounded-2xl shadow-sm p-8 space-y-6">
         <form action="{{ route('seller.two-factor.confirm') }}" method="POST" class="max-w-xs mx-auto" data-turbo="false">
             @csrf

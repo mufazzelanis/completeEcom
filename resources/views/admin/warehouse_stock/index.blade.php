@@ -2,7 +2,7 @@
 @section('title', 'Multi-Warehouse Stock')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Multi-Warehouse Stock</h1>
         <p class="text-sm text-gray-500 mt-1">View and manage product stock per warehouse</p>
@@ -13,7 +13,6 @@
     </a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
 
 {{-- Filters --}}
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-6">
@@ -33,7 +32,6 @@
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Name or SKU…"
                 class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48">
         </div>
-        @if(request('warehouse_id'))<input type="hidden" name="warehouse_id" value="{{ request('warehouse_id') }}">@endif
         <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded-xl text-sm hover:bg-gray-700 transition">Search</button>
     </form>
 </div>
@@ -44,7 +42,7 @@
     <input type="hidden" name="warehouse_id" value="{{ $selectedWarehouse->id }}">
 
     <div class="bg-white rounded-2xl shadow-sm overflow-x-auto mb-4">
-        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h3 class="font-semibold text-gray-800">{{ $selectedWarehouse->name }}</h3>
                 <p class="text-xs text-gray-400">Code: <span class="font-mono">{{ $selectedWarehouse->code }}</span>@if($selectedWarehouse->city) · {{ $selectedWarehouse->city }}@endif</p>
@@ -79,7 +77,7 @@
                             @endif
                             <div>
                                 <p class="text-sm font-medium text-gray-800">{{ $product->name }}</p>
-                                <p class="text-xs text-gray-400">{{ $product->category->name }}</p>
+                                <p class="text-xs text-gray-400">{{ $product->category->name ?? '—' }}</p>
                             </div>
                         </div>
                     </td>

@@ -15,6 +15,7 @@
         errors: {{ Js::from($import->errors ?? []) }},
         poll() {
             if (this.status === 'completed' || this.status === 'failed') return;
+            if (!this.$root.isConnected) return; // left the page (Turbo) — stop polling
             fetch('{{ route('admin.products.bulk-upload.status-data', $import) }}')
                 .then(r => r.json())
                 .then(data => {

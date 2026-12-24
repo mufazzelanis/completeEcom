@@ -69,7 +69,7 @@
                 <th class="px-5 py-3 text-left">Response</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-50">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
             @forelse($logs as $log)
             <tr class="hover:bg-gray-50 transition">
                 <td class="px-5 py-3 whitespace-nowrap text-xs text-gray-500">

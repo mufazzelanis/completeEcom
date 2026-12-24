@@ -52,7 +52,7 @@
         {{-- Shipping --}}
         <div class="bg-white rounded-xl shadow-sm p-6">
             <h2 class="font-bold text-gray-800 mb-3">Shipping Details</h2>
-            <div class="space-y-2 text-sm">
+            <div class="space-y-2 text-sm break-words">
                 <p><span class="text-gray-500">Name:</span> <span class="font-medium">{{ $order->shipping_name }}</span></p>
                 <p><span class="text-gray-500">Phone:</span> <span class="font-medium">{{ $order->shipping_phone }}</span></p>
                 <p><span class="text-gray-500">Address:</span> <span class="font-medium">{{ $order->shipping_address }}, {{ $order->shipping_city }}{{ $order->shipping_state ? ', ' . $order->shipping_state : '' }}{{ $order->shipping_zip ? ' - ' . $order->shipping_zip : '' }}</span></p>

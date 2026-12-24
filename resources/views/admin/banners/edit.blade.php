@@ -12,20 +12,23 @@
         <form action="{{ route('admin.banners.update', $banner) }}" method="POST" enctype="multipart/form-data" class="space-y-5"
               x-data="{ position: '{{ old('position', $banner->position) }}' }">
             @csrf @method('PUT')
+            @if($errors->any())
+                <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
+            @endif
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="col-span-2">
+                <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
                     <input type="text" name="title" value="{{ old('title', $banner->title) }}"
                         class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <p class="mt-1 text-xs text-gray-400">Optional — leave blank if your image already has its own headline, so the page doesn't stack a second one on top of it.</p>
                 </div>
-                <div class="col-span-2">
+                <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Subtitle</label>
                     <input type="text" name="subtitle" value="{{ old('subtitle', $banner->subtitle) }}"
                         class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
-                <div class="col-span-2">
+                <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
                     <textarea name="description" rows="2"
                         class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ old('description', $banner->description) }}</textarea>
@@ -43,15 +46,15 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Background Color</label>
                     <div class="flex gap-2">
-                        <input type="color" name="bg_color" value="{{ old('bg_color', $banner->bg_color ?? '#1e1b4b') }}" class="w-10 h-10 rounded border border-gray-200 cursor-pointer">
-                        <input type="text" value="{{ old('bg_color', $banner->bg_color) }}" class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                        <input type="color" name="bg_color" value="{{ old('bg_color', $banner->bg_color ?? '#1e1b4b') }}" oninput="this.nextElementSibling.value = this.value" class="w-10 h-10 rounded border border-gray-200 cursor-pointer">
+                        <input type="text" value="{{ old('bg_color', $banner->bg_color) }}" oninput="if (/^#[0-9a-f]{6}$/i.test(this.value)) this.previousElementSibling.value = this.value" class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
                     </div>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Text Color</label>
                     <div class="flex gap-2">
-                        <input type="color" name="text_color" value="{{ old('text_color', $banner->text_color ?? '#ffffff') }}" class="w-10 h-10 rounded border border-gray-200 cursor-pointer">
-                        <input type="text" value="{{ old('text_color', $banner->text_color) }}" class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                        <input type="color" name="text_color" value="{{ old('text_color', $banner->text_color ?? '#ffffff') }}" oninput="this.nextElementSibling.value = this.value" class="w-10 h-10 rounded border border-gray-200 cursor-pointer">
+                        <input type="text" value="{{ old('text_color', $banner->text_color) }}" oninput="if (/^#[0-9a-f]{6}$/i.test(this.value)) this.previousElementSibling.value = this.value" class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm">
                     </div>
                 </div>
                 <div>
@@ -77,7 +80,7 @@
                     <input type="datetime-local" name="ends_at" value="{{ old('ends_at', site_time($banner->ends_at)?->format('Y-m-d\TH:i')) }}"
                         class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
-                <div class="col-span-2">
+                <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Image</label>
                     @if($banner->image)
                         <img src="{{ Storage::url($banner->image) }}" class="w-full h-24 object-cover rounded-xl mb-3">
@@ -94,7 +97,7 @@
                     </p>
                     <p class="text-xs text-gray-400 mt-1">Upload at that exact ratio (or a larger multiple of it, e.g. double for a sharper look on big screens) — a different ratio will get cropped to fit.</p>
                 </div>
-                <div class="col-span-2">
+                <div class="sm:col-span-2">
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" {{ old('is_active', $banner->is_active) ? 'checked' : '' }} class="rounded text-indigo-600">
                         <span class="text-sm font-medium text-gray-700">Active</span>

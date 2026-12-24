@@ -69,13 +69,13 @@ $des = old('description',   $seo?->description   ?? '');
     <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
 
         {{-- Header --}}
-        <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-emerald-50 to-teal-50">
+        <div class="flex flex-wrap items-center gap-3 px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-emerald-50 to-teal-50">
             <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center flex-shrink-0">
                 <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
             </div>
-            <div class="flex-1">
+            <div class="flex-1 min-w-48">
                 <h3 class="font-semibold text-gray-800">Product SEO</h3>
                 <p class="text-xs text-gray-500">Optimize for search engines, social sharing, and AI overviews</p>
             </div>

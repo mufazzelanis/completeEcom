@@ -21,7 +21,7 @@ class ReviewController extends Controller
             $query->where('is_approved', $request->status === 'approved');
         }
 
-        $reviews = $query->latest()->paginate(15);
+        $reviews = $query->latest()->paginate(15)->withQueryString();
         return view('admin.reviews.index', compact('reviews'));
     }
 

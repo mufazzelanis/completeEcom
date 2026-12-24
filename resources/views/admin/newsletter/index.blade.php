@@ -11,7 +11,6 @@
     </p>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
     <form method="GET" class="flex flex-wrap gap-3">
@@ -39,7 +38,7 @@
                 <th class="px-6 py-3 text-right">Actions</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-50">
+        <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
             @forelse($subscribers as $subscriber)
             <tr class="hover:bg-gray-50 transition">
                 <td class="px-6 py-4 text-sm text-gray-800">{{ $subscriber->email }}</td>

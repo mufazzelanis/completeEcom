@@ -168,7 +168,7 @@
             </div>
 
             @if(is_numeric($stat['count']))
-                <p class="relative text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tabular-nums"
+                <p class="relative text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tabular-nums break-all"
                    data-count-to="{{ $stat['count'] }}" data-count-prefix="{{ $stat['prefix'] ?? '' }}">{{ $stat['prefix'] ?? '' }}0</p>
             @else
                 <p class="relative text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white tabular-nums">{{ $stat['value'] }}</p>
@@ -239,6 +239,9 @@
         .dark .do-eye { background: rgba(249,115,22,.12); color: #fb923c; }
         .dark .do-eye:hover { background: rgba(249,115,22,.22); }
         .dark .do-live { background: rgba(16,185,129,.12); color: #34d399; }
+        .dark .do-pay { color: #9ca3af; }
+        .dark .do-row.is-new { animation-name: doNewDark; }
+        @keyframes doNewDark { 0%, 40% { background: rgba(249,115,22,.18); } 100% { background: transparent; } }
         @media (max-width: 640px) {
             .do-row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "av main side" "av acts acts"; padding: .8rem 1rem; gap: .5rem .7rem; align-items: start; }
             .do-av { grid-area: av; width: 2.1rem; height: 2.1rem; }

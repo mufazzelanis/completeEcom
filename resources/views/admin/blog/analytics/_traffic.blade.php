@@ -5,10 +5,10 @@
     $all = max(1, $traffic['total']);
     $logParams = $logParams ?? [];
     $tiles = [
-        ['human', '👤', 'Real people', 'touched, scrolled or moved the mouse', '#047857', '#ecfdf5'],
-        ['bot', '🤖', 'Bots', 'said so, or a script posing as a browser', '#c2410c', '#fff7ed'],
-        ['cloud', '☁️', 'Cloud servers', 'Amazon, Google Cloud … — not homes or phones', '#1d4ed8', '#eff6ff'],
-        ['unknown', '❔', 'No interaction', 'opened and left at once, or a quiet bot', '#4b5563', '#f3f4f6'],
+        ['human', '👤', 'Real people', 'touched, scrolled or moved the mouse', '#047857', 'bg-emerald-50', 'text-emerald-700'],
+        ['bot', '🤖', 'Bots', 'said so, or a script posing as a browser', '#c2410c', 'bg-orange-50', 'text-orange-700'],
+        ['cloud', '☁️', 'Cloud servers', 'Amazon, Google Cloud … — not homes or phones', '#1d4ed8', 'bg-blue-50', 'text-blue-700'],
+        ['unknown', '❔', 'No interaction', 'opened and left at once, or a quiet bot', '#4b5563', 'bg-gray-100', 'text-gray-600'],
     ];
 @endphp
 <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
@@ -20,11 +20,11 @@
         <a href="{{ route('admin.blog.analytics.visits', $logParams) }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Open visitor log →</a>
     </div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-gray-100">
-        @foreach($tiles as [$key, $icon, $label, $sub, $ink, $bg])
+        @foreach($tiles as [$key, $icon, $label, $sub, $ink, $bg, $fg])
             <a href="{{ route('admin.blog.analytics.visits', $logParams + ['type' => $key]) }}" class="bg-white p-4 hover:bg-gray-50 transition">
                 <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style="background: {{ $bg }}">{{ $icon }}</span>
-                    <span class="text-xs font-semibold" style="color: {{ $ink }}">{{ $label }}</span>
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm {{ $bg }}">{{ $icon }}</span>
+                    <span class="text-xs font-semibold {{ $fg }}">{{ $label }}</span>
                 </div>
                 <p class="mt-2 text-2xl font-extrabold text-gray-900 tabular-nums">{{ number_format($t[$key]) }} <span class="text-xs font-semibold text-gray-400">{{ round($t[$key] / $all * 100) }}%</span></p>
                 <p class="text-[11px] text-gray-400 leading-snug">{{ $sub }}</p>

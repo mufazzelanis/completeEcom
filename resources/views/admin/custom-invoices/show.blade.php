@@ -32,7 +32,7 @@
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </a>
         <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <h1 class="text-xl font-bold text-gray-800 dark:text-gray-100 font-mono">{{ $invoice->number }}</h1>
                 <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" style="background: {{ $typeColor }}1a; color: {{ $typeColor }};">{{ $typeLabel }}</span>
                 <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold" style="background: {{ $statusColor }}1a; color: {{ $statusColor }};"><span class="w-1.5 h-1.5 rounded-full" style="background: {{ $statusColor }};"></span>{{ $statusLabel }}</span>

@@ -70,7 +70,7 @@ class CrmLeadController extends Controller
         return back()->with('success', 'Lead updated.');
     }
 
-    /** Drag-and-drop on the board. Returns JSON so the card can snap back if the server refuses. */
+    /** Drag-and-drop / stage menu on the board (JSON, so the card can snap back) and the lead page's stage form. */
     public function move(Request $request, CrmLead $lead)
     {
         // Explicit JSON 422: bootstrap/app.php only renders JSON errors for api/*, so a plain validate() would redirect here.
@@ -80,7 +80,9 @@ class CrmLeadController extends Controller
             'lost_reason' => 'nullable|string|max:200',
         ]);
         if ($v->fails()) {
-            return response()->json(['message' => $v->errors()->first(), 'errors' => $v->errors()], 422);
+            return $request->expectsJson()
+                ? response()->json(['message' => $v->errors()->first(), 'errors' => $v->errors()], 422)
+                : back()->withErrors($v);
         }
         $data = $v->validated();
 
@@ -100,6 +102,11 @@ class CrmLeadController extends Controller
                 'subject' => 'Stage: ' . CrmLead::STAGES[$from]['label'] . ' → ' . CrmLead::STAGES[$data['stage']]['label'],
                 'meta' => ['system' => true], 'occurred_at' => now(),
             ]);
+        }
+
+        // Plain form post from the lead page's stage menu.
+        if (! $request->expectsJson()) {
+            return back()->with('success', 'Lead moved to ' . CrmLead::STAGES[$lead->stage]['label'] . '.');
         }
 
         return response()->json(['ok' => true, 'stage' => $lead->stage]);

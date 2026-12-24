@@ -2,7 +2,7 @@
 @section('title', 'Stock Reasons')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Stock Reasons</h1>
         <p class="text-sm text-gray-500 mt-1">Manage the reason options shown when adjusting stock</p>
@@ -12,9 +12,6 @@
     </a>
 </div>
 
-@if(session('success'))
-<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>
-@endif
 
 <div class="space-y-6">
     {{-- Add Reason Form --}}
@@ -62,9 +59,9 @@
             @foreach($reasons as $reason)
             <div x-data="{ editing: false }" class="px-6 py-4">
                 <div x-show="!editing">
-                    <div class="flex items-center justify-between gap-4">
-                        <div class="flex-1 min-w-0 flex items-center gap-3">
-                            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">{{ $reason->typeLabel() }}</span>
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <div class="flex-1 min-w-48 flex items-center gap-3">
+                            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 whitespace-nowrap">{{ $reason->typeLabel() }}</span>
                             <p class="font-medium text-gray-800 text-sm truncate">{{ $reason->label }}</p>
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0">
@@ -75,7 +72,7 @@
                                     {{ $reason->is_active ? 'Active' : 'Inactive' }}
                                 </button>
                             </form>
-                            <button @click="editing = true" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Edit</button>
+                            <button type="button" @click="editing = true" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Edit</button>
                             <form action="{{ route('admin.stock-reasons.destroy', $reason) }}" method="POST" onsubmit="return uiConfirm(event, 'Delete this reason?')">
                                 @csrf @method('DELETE')
                                 <button class="text-red-500 hover:text-red-700 text-sm font-medium">Delete</button>

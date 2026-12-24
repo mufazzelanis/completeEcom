@@ -3,7 +3,7 @@
 @section('pageTitle', 'My Products')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <h1 class="text-xl font-bold text-gray-800">My Products</h1>
     <a href="{{ route('seller.products.create') }}" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition">
         + Add Product
@@ -11,15 +11,16 @@
 </div>
 
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
-    <form method="GET" class="flex gap-3">
+    <form method="GET" class="flex flex-wrap gap-3">
         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search your products…"
-            class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-64">
+            class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64">
         <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-indigo-700 transition">Search</button>
         @if(request('search'))<a href="{{ route('seller.products.index') }}" class="px-4 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50">Clear</a>@endif
     </form>
 </div>
 
 <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
     <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-100">
             <tr class="text-xs text-gray-500 uppercase tracking-wider">
@@ -37,7 +38,7 @@
                 <td class="px-5 py-3">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
-                            @if($product->image)<img src="{{ Storage::url($product->image) }}" class="w-full h-full object-cover">@endif
+                            @if($product->image)<img src="{{ Storage::url($product->image) }}" alt="" class="w-full h-full object-cover">@endif
                         </div>
                         <p class="font-medium text-gray-800 truncate max-w-56">{{ $product->name }}</p>
                     </div>
@@ -82,6 +83,7 @@
             @endforelse
         </tbody>
     </table>
+    </div>
     <div class="px-5 py-4 border-t border-gray-100">{{ $products->links() }}</div>
 </div>
 @endsection

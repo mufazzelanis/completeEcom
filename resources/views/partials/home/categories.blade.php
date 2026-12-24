@@ -269,7 +269,7 @@
 (function () {
     // reveal the cards one after another once the section scrolls into view; a section that is
     // already on screen when the page opens is left as it is (no hide-then-show flicker)
-    var sec = document.currentScript && document.currentScript.previousElementSibling && document.currentScript.previousElementSibling.previousElementSibling;
+    var sec = document.currentScript && document.currentScript.previousElementSibling;
     if (!sec || !sec.hasAttribute('data-hk-anim') || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // "is it on screen already?" is asked through an observer rather than getBoundingClientRect(),
     // which would force the browser to lay out the half-parsed page right here (a forced reflow).

@@ -30,7 +30,7 @@
 
     @if($cartItems->isEmpty())
         <div class="bg-white rounded-2xl shadow-sm p-8 md:p-16 text-center">
-            <svg class="w-20 h-20 md:w-24 md:h-24 text-gray-200 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-20 h-20 md:w-24 md:h-24 text-gray-200 dark:text-gray-700 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
             </svg>
             <h2 class="text-xl font-semibold text-gray-700 mb-3">Your cart is empty</h2>
@@ -166,7 +166,7 @@
                     <div class="flex items-center justify-center gap-4 mt-4 pt-4 border-t border-gray-100 text-sm">
                         <a href="{{ route('shop.index') }}" class="font-semibold text-gray-500 hover:text-orange-700">← Continue shopping</a>
                         @if($cartHelpWa)
-                            <span class="text-gray-200">|</span>
+                            <span class="text-gray-200 dark:text-gray-700">|</span>
                             <a href="{{ $cartHelpWa }}" target="_blank" rel="noopener" class="font-semibold text-green-600 hover:text-green-700">💬 Need help?</a>
                         @endif
                     </div>

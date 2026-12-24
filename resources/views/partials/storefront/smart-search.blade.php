@@ -99,7 +99,7 @@
                                 <template x-for="(s, i) in trending.searches" :key="'t' + s">
                                     <a :href="searchUrl(s)" @click.prevent="pick(s)" :data-ss-active="active === idx('trend', i) ? 1 : 0"
                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-medium border transition"
-                                       :class="active === idx('trend', i) ? 'border-orange-400 bg-orange-50 text-orange-700 dark:bg-gray-800' : 'border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-orange-300 hover:text-orange-600'">
+                                       :class="active === idx('trend', i) ? 'border-orange-400 bg-orange-50 text-orange-700 dark:bg-gray-800 dark:text-orange-300' : 'border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-orange-300 hover:text-orange-600'">
                                         <svg class="w-3 h-3 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                                         <span x-text="s"></span>
                                     </a>

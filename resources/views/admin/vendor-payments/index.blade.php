@@ -10,26 +10,26 @@
 </div>
 
 {{-- Platform-wide totals --}}
-<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-    <div class="bg-white rounded-2xl shadow-sm p-5">
+<div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+    <div class="bg-white rounded-2xl shadow-sm p-5 min-w-0">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Total Sales</p>
-        <p class="text-xl font-bold text-gray-800">৳{{ number_format($totals['total_sales']) }}</p>
+        <p class="text-xl font-bold break-all text-gray-800">৳{{ number_format($totals['total_sales']) }}</p>
     </div>
-    <div class="bg-white rounded-2xl shadow-sm p-5">
+    <div class="bg-white rounded-2xl shadow-sm p-5 min-w-0">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Platform Commission</p>
-        <p class="text-xl font-bold text-indigo-600">৳{{ number_format($totals['total_commission']) }}</p>
+        <p class="text-xl font-bold break-all text-indigo-600">৳{{ number_format($totals['total_commission']) }}</p>
     </div>
-    <div class="bg-white rounded-2xl shadow-sm p-5">
+    <div class="bg-white rounded-2xl shadow-sm p-5 min-w-0">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">On Hold</p>
-        <p class="text-xl font-bold text-yellow-600">৳{{ number_format($totals['hold']) }}</p>
+        <p class="text-xl font-bold break-all text-yellow-600">৳{{ number_format($totals['hold']) }}</p>
     </div>
-    <div class="bg-white rounded-2xl shadow-sm p-5">
+    <div class="bg-white rounded-2xl shadow-sm p-5 min-w-0">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Available (Owed)</p>
-        <p class="text-xl font-bold text-blue-600">৳{{ number_format($totals['available']) }}</p>
+        <p class="text-xl font-bold break-all text-blue-600">৳{{ number_format($totals['available']) }}</p>
     </div>
-    <div class="bg-white rounded-2xl shadow-sm p-5">
+    <div class="bg-white rounded-2xl shadow-sm p-5 min-w-0">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Paid Out</p>
-        <p class="text-xl font-bold text-green-600">৳{{ number_format($totals['paid']) }}</p>
+        <p class="text-xl font-bold break-all text-green-600">৳{{ number_format($totals['paid']) }}</p>
     </div>
 </div>
 

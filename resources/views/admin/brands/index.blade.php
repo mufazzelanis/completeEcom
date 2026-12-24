@@ -2,13 +2,11 @@
 @section('title', 'Brands')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <h1 class="text-2xl font-bold text-gray-900">Brands</h1>
     <a href="{{ route('admin.brands.create') }}" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">+ Add Brand</a>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
     <form method="GET" class="flex flex-wrap gap-3">
@@ -83,6 +81,6 @@
             @endforelse
         </tbody>
     </table>
-    @if($brands->hasPages())<div class="px-6 py-4 border-t border-gray-100">{{ $brands->links() }}</div>@endif
+    @if($brands->hasPages())<div class="px-6 py-4 border-t border-gray-100">{{ $brands->withQueryString()->links() }}</div>@endif
 </div>
 @endsection

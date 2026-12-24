@@ -145,6 +145,7 @@
     .dark .sc-h1 { color: #fff; }
     @media (min-width: 768px) { .sc-h1 { font-size: 2.1rem; } }
     .sc-intro { margin-top: .6rem; color: #475569; }
+    .dark .sc-intro { color: #cbd5e1; }
     .sc-meta { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .8rem; font-size: .8rem; color: #64748b; }
     .sc-meta b { color: rgb(var(--brand-700)); }
     .dark .sc-meta b { color: #fff; }

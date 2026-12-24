@@ -3,9 +3,13 @@
 
 @section('content')
 @php
-    $grade = fn ($ms) => $ms === null ? ['—', '#6b7280', '#f3f4f6'] : ($ms <= 200 ? ['Good', '#047857', '#ecfdf5'] : ($ms <= 500 ? ['Needs improvement', '#b45309', '#fffbeb'] : ['Poor', '#b91c1c', '#fef2f2']));
+    $grade = fn ($ms) => $ms === null ? ['—', '#6b7280', '#f3f4f6', 'ps-none'] : ($ms <= 200 ? ['Good', '#047857', '#ecfdf5', 'ps-good'] : ($ms <= 500 ? ['Needs improvement', '#b45309', '#fffbeb', 'ps-warn'] : ['Poor', '#b91c1c', '#fef2f2', 'ps-poor']));
     $types = ['home' => 'Homepage', 'product' => 'Product pages', 'category' => 'Category pages', 'brand' => 'Brand pages', 'shop' => 'Shop / search', 'collection' => 'Keyword pages', 'blog' => 'Blog', 'checkout' => 'Cart & checkout', 'other' => 'Other pages'];
 @endphp
+<style>
+    .ps-none { color: #6b7280; } .ps-good { color: #047857; } .ps-warn { color: #b45309; } .ps-poor { color: #b91c1c; }
+    html.dark .ps-none { color: #9ca3af; } html.dark .ps-good { color: #34d399; } html.dark .ps-warn { color: #fbbf24; } html.dark .ps-poor { color: #f87171; }
+</style>
 <div class="max-w-6xl">
     <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div>
@@ -30,7 +34,7 @@
     @else
         @php [$g, $c, $bg] = $grade($overall->p75); @endphp
         <div class="grid sm:grid-cols-4 gap-3 mb-5">
-            <div class="rounded-2xl p-4" style="background: {{ $bg }}"><p class="text-xs font-semibold text-gray-500">INP (75th percentile)</p><p class="text-2xl font-extrabold" style="color: {{ $c }}">{{ $overall->p75 }} ms</p><p class="text-xs font-bold" style="color: {{ $c }}">{{ $g }}</p></div>
+            <div class="rounded-2xl p-4" style="background: {{ $bg }}"><p class="text-xs font-semibold" style="color:#6b7280">INP (75th percentile)</p><p class="text-2xl font-extrabold" style="color: {{ $c }}">{{ $overall->p75 }} ms</p><p class="text-xs font-bold" style="color: {{ $c }}">{{ $g }}</p></div>
             <div class="rounded-2xl p-4 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800"><p class="text-xs font-semibold text-gray-500">Page views measured</p><p class="text-2xl font-extrabold text-gray-900 dark:text-gray-100">{{ number_format($overall->views) }}</p><p class="text-xs text-gray-500">{{ number_format($overall->slow) }} with a tap slower than 200 ms</p></div>
             <div class="rounded-2xl p-4 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 sm:col-span-2">
                 <p class="text-xs font-semibold text-gray-500 mb-1">Where the time goes (75th percentile)</p>
@@ -40,15 +44,17 @@
 
         <div class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden mb-5">
             <p class="px-5 py-3 font-bold text-gray-800 dark:text-gray-100 border-b border-gray-100 dark:border-gray-800">By page type</p>
+            <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="text-xs text-gray-500 text-left"><tr><th class="px-5 py-2">Pages</th><th class="px-3 py-2 text-right">INP p75</th><th class="px-3 py-2 text-right">Views</th><th class="px-3 py-2 text-right">Waiting</th><th class="px-3 py-2 text-right">Handlers</th><th class="px-5 py-2 text-right">Drawing</th></tr></thead>
                 <tbody>
                 @foreach($byType as $type => $s)
-                    @php [$g, $c] = $grade($s->p75); @endphp
-                    <tr class="border-t border-gray-50 dark:border-gray-800"><td class="px-5 py-2">{{ $types[$type] ?? $type }}</td><td class="px-3 py-2 text-right font-bold" style="color: {{ $c }}">{{ $s->p75 }} ms</td><td class="px-3 py-2 text-right">{{ number_format($s->views) }}</td><td class="px-3 py-2 text-right">{{ $s->delay }} ms</td><td class="px-3 py-2 text-right">{{ $s->processing }} ms</td><td class="px-5 py-2 text-right">{{ $s->presentation }} ms</td></tr>
+                    @php [$g, $c, $bg, $cls] = $grade($s->p75); @endphp
+                    <tr class="border-t border-gray-50 dark:border-gray-800"><td class="px-5 py-2">{{ $types[$type] ?? $type }}</td><td class="px-3 py-2 text-right font-bold {{ $cls }}">{{ $s->p75 }} ms</td><td class="px-3 py-2 text-right">{{ number_format($s->views) }}</td><td class="px-3 py-2 text-right">{{ $s->delay }} ms</td><td class="px-3 py-2 text-right">{{ $s->processing }} ms</td><td class="px-5 py-2 text-right">{{ $s->presentation }} ms</td></tr>
                 @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
 
         <div class="grid lg:grid-cols-2 gap-5">

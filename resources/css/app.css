@@ -169,6 +169,14 @@ html, body { overflow-x: clip; }
     html.dark [class~="divide-gray-100"] > :not([hidden]) ~ :not([hidden]) { border-color: theme('colors.gray.800'); }
 
 
+    /* A bare `border` / `border-b` / `divide-y` (no color class — hundreds of admin cards and
+       headings) takes preflight's default #e5e7eb, a bright outline on dark surfaces. Zero
+       specificity, like preflight's own rule, so any explicit border-color utility still wins. */
+    /* (any themed layout — admin, storefront, account, guest; light-locked ones carry no key) */
+    :where(html.dark [data-theme-key] *),
+    :where(html.dark [data-theme-key] *)::before,
+    :where(html.dark [data-theme-key] *)::after { border-color: theme('colors.gray.700'); }
+
     /* Plain form fields almost never carry an explicit bg-white class — text
        inputs/selects/textareas just inherit the browser's own white default,
        which this retrofit's class-based rules above can't touch. Without
@@ -515,6 +523,15 @@ html.dark .admin-nav-group[data-has-active="1"] .admin-nav-group__title { color:
 .sb-pre-init { transform: translateX(-100%); }
 @media (min-width: 1024px) { .sb-pre-init { transform: none; } }
 
+/* Printing any admin page (Ctrl+P on a report, order list…): the app shell is a fixed
+   viewport-height box whose <main> scrolls inside it, so print showed one screenful of the page
+   and cut the rest. Let it flow as a normal document, without the navigation chrome. */
+@media print {
+    .admin-shell { display: block !important; height: auto !important; overflow: visible !important; }
+    .admin-shell > div, .admin-shell main { overflow: visible !important; height: auto !important; margin: 0 !important; }
+    #admin-sidebar, .admin-shell > div > header, [data-admin-bottom-nav] { display: none !important; }
+}
+
 /* ── Turbo Drive progress bar (resources/js/app.js) ───────────────────────────────────
  * Turbo injects this element itself on every intercepted navigation; restyled here to
  * match the brand color instead of its default blue, on both the storefront and admin. */
@@ -541,18 +558,27 @@ html.dark .admin-nav-group[data-has-active="1"] .admin-nav-group__title { color:
     #admin-sidebar[data-collapsed="1"] { width: 4.5rem; }
 
     #admin-sidebar[data-collapsed="1"] .sb-header { justify-content: center; padding-left: 0; padding-right: 0; }
+    /* Direct children only, minus .sb-icon: Live Visitors' pulsing dot is built from spans too. */
     #admin-sidebar[data-collapsed="1"] .sb-logo-full,
     #admin-sidebar[data-collapsed="1"] .admin-nav-toolbar,
-    #admin-sidebar[data-collapsed="1"] .sb-toplevel span,
+    #admin-sidebar[data-collapsed="1"] .sb-toplevel > span:not(.sb-icon),
     #admin-sidebar[data-collapsed="1"] .admin-nav-group__title,
     #admin-sidebar[data-collapsed="1"] .admin-nav-group__chev { display: none; }
     #admin-sidebar[data-collapsed="1"] .sb-logo-icon { display: block; }
+
+    /* A 72px rail minus the normal px-4 left ~40px for a 20px icon plus its padding — and a
+       classic (Windows) scrollbar took 6px more, pushing the icons off-center into a sideways
+       scroll. Narrower padding, no visible scrollbar (wheel/touch still scroll it). */
+    #admin-sidebar[data-collapsed="1"] .admin-nav-scroll,
+    #admin-sidebar[data-collapsed="1"] .sb-footer { padding-left: 0.5rem; padding-right: 0.5rem; }
+    #admin-sidebar[data-collapsed="1"] .admin-nav-scroll { overflow-x: hidden; scrollbar-width: none; }
+    #admin-sidebar[data-collapsed="1"] .admin-nav-scroll::-webkit-scrollbar { display: none; }
 
     #admin-sidebar[data-collapsed="1"] .sb-toplevel,
     #admin-sidebar[data-collapsed="1"] .admin-nav-group__head { justify-content: center; padding-left: 0.6rem; padding-right: 0.6rem; }
     #admin-sidebar[data-collapsed="1"] .admin-nav-group__icon { display: flex; color: rgb(156 163 175); }
     #admin-sidebar[data-collapsed="1"] .admin-nav-group__icon svg { width: 1.15rem; height: 1.15rem; }
-    #admin-sidebar[data-collapsed="1"] .admin-nav-group[data-has-active="1"] .admin-nav-group__icon { color: rgb(249 115 22); }
+    #admin-sidebar[data-collapsed="1"] .admin-nav-group[data-has-active="1"] .admin-nav-group__icon { color: rgb(var(--brand-500)); }
 
     /* The group head becomes a plain icon button; hovering/focusing it pops the group's
        normal (label-and-all) link list out to the right as a floating panel — the
@@ -574,14 +600,23 @@ html.dark .admin-nav-group[data-has-active="1"] .admin-nav-group__title { color:
         display: block;                 /* override the grid-rows accordion for this mode */
         position: fixed; left: 100%;
         width: 14rem; max-height: 75vh; overflow-y: auto;
-        background: rgb(31 41 55); border: 1px solid rgb(55 65 81);
+        background: #fff; border: 1px solid rgb(229 231 235);
         border-radius: 0.75rem; padding: 0.6rem;
-        box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.5);
-        opacity: 0; visibility: hidden !important;
+        box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.18);
+        opacity: 0; visibility: hidden !important; pointer-events: none;
         transition: opacity 0.15s ease, visibility 0s linear 0.15s;
         z-index: 60;
     }
-    #admin-sidebar[data-collapsed="1"] .admin-nav-group__inner { overflow: visible; }
+    /* gray-900, not 800: the links' own dark:hover:bg-gray-800 has to show against it */
+    html.dark #admin-sidebar[data-collapsed="1"] .admin-nav-group__body {
+        background: rgb(17 24 39); border-color: rgb(55 65 81);
+        box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    }
+    /* A closed flyout's links must be hidden too, not just see-through: the group holding the
+       current page (or one pinned open) has data-open="1", whose rule above makes its links
+       visibility:visible — inside an opacity:0 body they were invisible yet still clickable and
+       tabbable, a 14rem-wide strip of phantom sidebar links over the page content. */
+    #admin-sidebar[data-collapsed="1"] .admin-nav-group__inner { overflow: visible; visibility: hidden !important; transition: visibility 0s linear 0.15s; }
     /* Driven by [data-flyout-open], NOT :hover — the rail icons are a contiguous vertical
        strip, so a straight-line mouse path from one icon toward a LOW item in its own
        (tall) flyout necessarily sweeps across other icons in between (the flyout sits to
@@ -590,10 +625,15 @@ html.dark .admin-nav-group[data-has-active="1"] .admin-nav-group__title { color:
        classic "safe triangle" problem every hover mega-menu has. sidebar-nav-behavior.
        blade.php debounces opening (so a brief graze doesn't switch) and delays closing
        (so briefly leaving to travel toward the flyout doesn't hide it). :focus-within
-       stays instant, since keyboard Tab has no such graze problem. */
-    #admin-sidebar[data-collapsed="1"] .admin-nav-group[data-flyout-open="1"] .admin-nav-group__body,
-    #admin-sidebar[data-collapsed="1"] .admin-nav-group:focus-within .admin-nav-group__body {
-        opacity: 1; visibility: visible !important;
+       stays instant, since keyboard Tab has no such graze problem — :focus-visible, not
+       :focus-within, so a mouse click (which focuses the button too) doesn't pin it open. */
+    /* (separate rules: a browser without :has() drops a whole selector list containing it) */
+    #admin-sidebar[data-collapsed="1"] .admin-nav-group[data-flyout-open="1"] .admin-nav-group__body {
+        opacity: 1; visibility: visible !important; pointer-events: auto;
+        transition: opacity 0.15s ease;
+    }
+    #admin-sidebar[data-collapsed="1"] .admin-nav-group:has(:focus-visible) .admin-nav-group__body {
+        opacity: 1; visibility: visible !important; pointer-events: auto;
         transition: opacity 0.15s ease;
     }
     /* .admin-nav-group__inner's own visibility (above) is otherwise driven purely by
@@ -601,17 +641,16 @@ html.dark .admin-nav-group[data-has-active="1"] .admin-nav-group__title { color:
        pinned open — which has nothing to do with hovering a *collapsed* group's icon.
        Without this, hovering a closed group showed an empty flyout box: the body itself
        went visible, but its inner (actual link) content stayed hidden underneath it. */
-    #admin-sidebar[data-collapsed="1"] .admin-nav-group[data-flyout-open="1"] .admin-nav-group__inner,
-    #admin-sidebar[data-collapsed="1"] .admin-nav-group:focus-within .admin-nav-group__inner {
-        visibility: visible !important;
-    }
+    #admin-sidebar[data-collapsed="1"] .admin-nav-group[data-flyout-open="1"] .admin-nav-group__inner { visibility: visible !important; transition: none; }
+    #admin-sidebar[data-collapsed="1"] .admin-nav-group:has(:focus-visible) .admin-nav-group__inner { visibility: visible !important; transition: none; }
     /* A small floating label above the flyout, standing in for the hidden group title. */
     #admin-sidebar[data-collapsed="1"] .admin-nav-group__body::before {
         content: attr(data-flyout-title);
         display: block; padding: 0.2rem 0.6rem 0.5rem;
         font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
-        color: rgb(156 163 175);
+        color: rgb(107 114 128);
     }
+    html.dark #admin-sidebar[data-collapsed="1"] .admin-nav-group__body::before { color: rgb(156 163 175); }
 }
 
 /*
@@ -1155,3 +1194,13 @@ html.dark { color-scheme: dark; }
 :where(html.dark) body .hover\:text-gray-800:hover { color: theme('colors.gray.200'); }
 :where(html.dark) body .hover\:text-gray-900:hover,
 :where(html.dark) body .group:hover .group-hover\:text-gray-900 { color: theme('colors.gray.100'); }
+/* Same problem for coloured hovers on gray links (`text-gray-600 hover:text-orange-600`): the
+   gray retrofit won, so the hover did nothing in dark. Storefront/account/seller only, since the
+   admin has its own tint plugin (tailwind.config.js). Same (0,2,1) specificity as the retrofit,
+   so it must stay below it; an element's own dark:hover:text-* still wins. */
+:where(html.dark) body:where(:not([data-theme-key="admin-theme"])) :is(.hover\:text-orange-300, .hover\:text-orange-400):hover { color: rgb(var(--brand-300)); }
+:where(html.dark) body:where(:not([data-theme-key="admin-theme"])) :is(.hover\:text-orange-500, .hover\:text-orange-600, .hover\:text-orange-700, .hover\:text-orange-800, .hover\:text-orange-900):hover { color: rgb(var(--brand-400)); }
+:where(html.dark) body:where(:not([data-theme-key="admin-theme"])) :is(.hover\:text-red-500, .hover\:text-red-600, .hover\:text-red-700, .hover\:text-red-800):hover { color: rgb(var(--accent-400)); }
+:where(html.dark) body:where(:not([data-theme-key="admin-theme"])) :is(.hover\:text-indigo-500, .hover\:text-indigo-600, .hover\:text-indigo-700, .hover\:text-indigo-800, .hover\:text-indigo-900):hover { color: theme('colors.indigo.400'); }
+:where(html.dark) body:where(:not([data-theme-key="admin-theme"])) :is(.hover\:text-green-600, .hover\:text-green-700, .hover\:text-green-800):hover { color: theme('colors.green.400'); }
+:where(html.dark) body:where(:not([data-theme-key="admin-theme"])) .hover\:text-emerald-800:hover { color: theme('colors.emerald.400'); }

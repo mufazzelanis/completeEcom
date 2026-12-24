@@ -521,11 +521,11 @@
                     @if($isPreorder ?? false)
                         {{-- pre-order: only the delivery charge (+ the method's fee) is sent now --}}
                         <div class="rounded-xl p-4 mb-4" style="background: rgba(124,58,237,.08); border: 1px solid rgba(124,58,237,.3);">
-                            <p class="text-sm font-bold" style="color:#6d28d9;">📦 Pre-order — pay only the delivery charge now</p>
+                            <p class="text-sm font-bold text-violet-700 dark:text-violet-300">📦 Pre-order — pay only the delivery charge now</p>
                             <div class="mt-2 grid grid-cols-2 gap-3 text-center">
                                 <div class="rounded-lg bg-white dark:bg-gray-900 p-3">
                                     <p class="text-[11px] uppercase tracking-wide text-gray-500">Send now by <span x-text="current.name"></span></p>
-                                    <p class="text-2xl font-extrabold" style="color:#6d28d9;" x-text="cs + Math.round(advanceNow).toLocaleString('en-US')"></p>
+                                    <p class="text-2xl font-extrabold text-violet-700 dark:text-violet-300" x-text="cs + Math.round(advanceNow).toLocaleString('en-US')"></p>
                                 </div>
                                 <div class="rounded-lg bg-white dark:bg-gray-900 p-3">
                                     <p class="text-[11px] uppercase tracking-wide text-gray-500">Pay on delivery</p>

@@ -2,7 +2,7 @@
 @section('title', 'Batch / Lot Management')
 
 @section('content')
-<div class="flex items-center justify-between mb-6">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900">Batch / Lot Management</h1>
         <p class="text-sm text-gray-500 mt-1">Track product lots with manufacture and expiry dates</p>
@@ -29,13 +29,12 @@
     </div>
 </div>
 
-@if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
 
 <div class="bg-white rounded-2xl shadow-sm p-4 mb-4">
     <form method="GET" class="flex flex-wrap gap-3 items-end">
         <input type="text" name="search" value="{{ request('search') }}" placeholder="Lot number…"
             class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44">
-        <select name="product_id" class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <select name="product_id" class="border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-full">
             <option value="">All Products</option>
             @foreach($products as $p)
             <option value="{{ $p->id }}" {{ request('product_id') == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>

@@ -434,7 +434,7 @@ window.campaignLive = function (url, initial) {
                     </div>
                 </div>
                 <div class="bg-gray-100 dark:bg-gray-950 p-3 flex justify-center">
-                    <iframe src="{{ route('admin.email-campaigns.view', $c) }}" sandbox="allow-popups allow-popups-to-escape-sandbox" class="bg-white rounded-lg transition-all" :style="device === 'mobile' ? 'width:375px; height:640px' : 'width:100%; height:640px'" title="Email preview"></iframe>
+                    <iframe src="{{ route('admin.email-campaigns.view', $c) }}" sandbox="allow-popups allow-popups-to-escape-sandbox" class="bg-white rounded-lg transition-all max-w-full" :style="device === 'mobile' ? 'width:375px; height:640px' : 'width:100%; height:640px'" title="Email preview"></iframe>
                 </div>
             </section>
         </aside>

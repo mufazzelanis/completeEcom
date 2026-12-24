@@ -2,10 +2,14 @@
 @php
     $t = $topic ?? null;
     $tz = \App\Services\AiBlog\Settings::timezone();
+    // a failed save: rebuild the picked products from what was submitted
+    $picked = is_array(old('product_ids'))
+        ? \App\Models\Product::whereIn('id', old('product_ids'))->get()->map(fn ($p) => \App\Http\Controllers\Admin\BlogPostController::productRow($p))->values()
+        : ($products ?? []);
 @endphp
 <form method="POST" action="{{ $t ? route('admin.ai-blog.topics.update', $t) : route('admin.ai-blog.topics.store') }}" class="space-y-4"
       x-data="{
-          q: '', results: [], picked: {{ Js::from(old('product_ids') ? [] : ($products ?? [])) }}, loading: false, timer: null,
+          q: '', results: [], picked: {{ Js::from($picked) }}, loading: false, timer: null,
           search() {
               clearTimeout(this.timer);
               if (this.q.trim().length < 2) { this.results = []; return; }

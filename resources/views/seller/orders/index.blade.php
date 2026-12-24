@@ -7,6 +7,7 @@
 <p class="text-sm text-gray-500 -mt-4 mb-6">Order status is managed by admin — this is a read-only view of your own items in each order.</p>
 
 <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
     <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-100">
             <tr class="text-xs text-gray-500 uppercase tracking-wider">
@@ -21,7 +22,7 @@
         <tbody class="divide-y divide-gray-50">
             @forelse($orders as $order)
             <tr class="hover:bg-gray-50 transition align-top">
-                <td class="px-5 py-3 font-mono text-xs text-gray-700">{{ $order->order_number }}</td>
+                <td class="px-5 py-3 font-mono text-xs text-gray-700 whitespace-nowrap">{{ $order->order_number }}</td>
                 <td class="px-5 py-3 text-gray-500 text-xs">{{ $order->created_at->format('M d, Y') }}</td>
                 <td class="px-5 py-3">
                     @foreach($order->items as $item)
@@ -63,6 +64,7 @@
             @endforelse
         </tbody>
     </table>
+    </div>
     <div class="px-5 py-4 border-t border-gray-100">{{ $orders->links() }}</div>
 </div>
 @endsection

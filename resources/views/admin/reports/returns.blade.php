@@ -15,7 +15,7 @@
             <input type="date" name="to" value="{{ site_time($to)->toDateString() }}" class="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm hover:bg-indigo-700 transition">Apply</button>
-        <div class="flex gap-2 ml-auto">
+        <div class="flex flex-wrap gap-2 ml-auto">
             @foreach([['30d','30 Days'],['90d','90 Days'],['ytd','This Year']] as [$p,$l])
             <a href="{{ route('admin.reports.returns', ['from' => match($p){ '30d'=>site_now()->subDays(29)->toDateString(), '90d'=>site_now()->subDays(89)->toDateString(), 'ytd'=>site_now()->startOfYear()->toDateString() }, 'to' => site_now()->toDateString()]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $l }}</a>
@@ -25,7 +25,7 @@
 </div>
 
 {{-- Summary Cards --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
     @php
     $cards = [
         ['Return Rate', $returnRate.'%', 'text-red-700', 'bg-red-50', 'Of '.(number_format($summary->total_orders ?? 0)).' total orders'],
@@ -37,7 +37,7 @@
     @foreach($cards as [$label,$value,$tc,$bg,$sub])
     <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{{ $label }}</p>
-        <p class="text-2xl font-bold {{ $tc }}">{{ $value }}</p>
+        <p class="text-2xl font-bold {{ $tc }} break-all">{{ $value }}</p>
         <p class="text-xs text-gray-400 mt-1">{{ $sub }}</p>
     </div>
     @endforeach
@@ -45,7 +45,7 @@
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
     {{-- Return Trend --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm p-6">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-4">Return Trend — Last 12 Months</h3>
         <canvas id="returnTrendChart" height="130"></canvas>
     </div>
@@ -137,7 +137,7 @@
                     <th class="px-6 py-3 text-right">Date</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-50">
+            <tbody class="divide-y divide-gray-50 dark:divide-gray-800">
                 @forelse($recentReturns as $order)
                 <tr class="hover:bg-gray-50">
                     <td class="px-6 py-3 font-medium text-gray-700">{{ $order->order_number }}</td>

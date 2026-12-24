@@ -20,7 +20,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
             Export Excel
         </a>
-        <div class="flex gap-2 ml-auto">
+        <div class="flex flex-wrap gap-2 ml-auto">
             @foreach([['30d','30 Days'],['90d','90 Days'],['ytd','This Year']] as [$p,$l])
             <a href="{{ route('admin.reports.revenue', ['from' => match($p){ '30d'=>site_now()->subDays(29)->toDateString(), '90d'=>site_now()->subDays(89)->toDateString(), 'ytd'=>site_now()->startOfYear()->toDateString() }, 'to' => site_now()->toDateString()]) }}"
                class="px-3 py-2 text-xs rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition">{{ $l }}</a>
@@ -30,7 +30,7 @@
 </div>
 
 {{-- Summary --}}
-<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+<div class="grid grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
     @php
     // orders.total is already computed as subtotal - discount + shipping + tax,
     // so gross_revenue is already net of discount — don't subtract it again.
@@ -46,7 +46,7 @@
     @foreach($cards as [$label,$value,$tc,$bg])
     <div class="bg-white rounded-2xl shadow-sm p-5">
         <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{{ $label }}</p>
-        <p class="text-xl font-bold {{ $tc }}">{{ $value }}</p>
+        <p class="text-xl font-bold {{ $tc }} break-all">{{ $value }}</p>
         @if($label === 'Gross Revenue')
         <p class="text-xs mt-1 {{ $revenueGrowth >= 0 ? 'text-green-600' : 'text-red-500' }}">
             {{ $revenueGrowth >= 0 ? '↑' : '↓' }} {{ abs($revenueGrowth) }}% vs prev period
@@ -58,7 +58,7 @@
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
     {{-- Monthly Revenue Chart --}}
-    <div class="col-span-2 bg-white rounded-2xl shadow-sm p-6">
+    <div class="sm:col-span-2 bg-white rounded-2xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-800 mb-4">Monthly Revenue — Last 12 Months</h3>
         <canvas id="monthlyChart" height="120"></canvas>
     </div>

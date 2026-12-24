@@ -3,12 +3,12 @@
 
 @section('content')
 <div class="max-w-4xl">
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <a href="{{ route('admin.purchases.index') }}" class="text-indigo-600 hover:text-indigo-700 text-sm flex items-center space-x-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             <span>Back to Purchases</span>
         </a>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
             @if(!in_array($purchase->status, ['received','cancelled']))
             <a href="{{ route('admin.purchases.edit', $purchase) }}" class="px-4 py-2 border border-gray-200 rounded-xl text-sm font-medium hover:bg-gray-50 transition">Edit</a>
             @endif
@@ -21,8 +21,6 @@
         </div>
     </div>
 
-    @if(session('success'))<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>@endif
-    @if(session('error'))<div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>@endif
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 space-y-6">
@@ -108,7 +106,7 @@
                 @endif
                 <div class="flex justify-between text-sm">
                     <span class="text-gray-500">Created By</span>
-                    <span class="text-gray-800">{{ $purchase->creator->name }}</span>
+                    <span class="text-gray-800">{{ $purchase->creator->name ?? '—' }}</span>
                 </div>
             </div>
 
@@ -135,7 +133,7 @@
 
 {{-- Receive modal --}}
 <div id="receive-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
         <h3 class="font-semibold text-gray-800 mb-4">Receive Stock</h3>
         <p class="text-sm text-gray-500 mb-4">Enter quantities actually received. Stock will be updated immediately.</p>
         <form action="{{ route('admin.purchases.receive', $purchase) }}" method="POST">
@@ -155,7 +153,7 @@
                         <td class="py-2 text-center text-sm text-gray-500">{{ $item->quantity_ordered }}</td>
                         <td class="py-2 text-center">
                             <input type="number" name="quantities[{{ $item->id }}]"
-                                value="{{ $item->quantity_ordered }}" min="0" max="{{ $item->quantity_ordered }}"
+                                value="{{ $item->quantity_ordered }}" min="{{ $item->quantity_received }}" max="{{ $item->quantity_ordered }}"
                                 class="w-20 border border-gray-200 rounded-lg px-2 py-1 text-sm text-center focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </td>
                     </tr>
