@@ -2,8 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Setting;
 use App\Services\SearchConsole;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Pulls Google Search Console data for Admin → SEO Insights. Scheduled daily (bootstrap/app.php);
@@ -32,9 +34,13 @@ class SyncSearchConsole extends Command
         try {
             $n = SearchConsole::sync($from, $to);
         } catch (\Throwable $e) {
+            // the reason itself in the Error Log and on SEO Insights. Not a failure exit: that would only add
+            // the scheduler's "failed with exit code [1]", which says nothing about why
             $this->error($e->getMessage());
+            Setting::set('gsc_last_error', mb_substr($e->getMessage(), 0, 500), 'seo');
+            Log::error('Search Console daily sync: ' . $e->getMessage());
 
-            return self::FAILURE;
+            return self::SUCCESS;
         }
         $this->info("Stored {$n} rows for {$from->toDateString()} → {$to->toDateString()}.");
 

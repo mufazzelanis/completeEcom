@@ -1191,6 +1191,8 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
                 </button>
                 @include('partials.admin.create-menu')
 
+                @include('partials.admin.cache-menu')
+
                 {{-- Alerts: new orders / newsletter signups — bell, toast, sound, phone push --}}
                 @include('partials.admin.alerts-bell')
 
@@ -1228,6 +1230,13 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
                             <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             View Storefront
                         </a>
+                        {{-- phones: the top bar has no room for its own button --}}
+                        @if(auth()->user()->canRoute('admin.cache.clear'))
+                            <details class="sm:hidden border-t border-gray-100 dark:border-gray-700">
+                                <summary class="px-4 py-2.5 text-sm text-gray-600 dark:text-gray-300 cursor-pointer">Clear cache</summary>
+                                <div class="px-1 pb-2">@include('partials.admin.cache-actions')</div>
+                            </details>
+                        @endif
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit"

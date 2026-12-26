@@ -9,6 +9,9 @@ use App\Models\SearchConsoleRow;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -123,7 +126,7 @@ class SearchConsole
         if (self::usesOauth()) {
             return Cache::remember('gsc:token:oauth', 3000, function () {
                 $o = self::oauth();
-                $r = Http::asForm()->timeout(20)->post(self::TOKEN_URL, [
+                $r = self::patient(Http::asForm()->timeout(20))->post(self::TOKEN_URL, [
                     'client_id' => $o['client_id'] ?? '', 'client_secret' => $o['client_secret'] ?? '',
                     'refresh_token' => $o['refresh_token'], 'grant_type' => 'refresh_token',
                 ]);
@@ -147,7 +150,7 @@ class SearchConsole
             if (! openssl_sign($unsigned, $signature, $c['private_key'], OPENSSL_ALGO_SHA256)) {
                 throw new RuntimeException('Could not sign with the service-account key (is the file complete?).');
             }
-            $r = Http::asForm()->timeout(20)->post($c['token_uri'] ?? 'https://oauth2.googleapis.com/token', [
+            $r = self::patient(Http::asForm()->timeout(20))->post($c['token_uri'] ?? 'https://oauth2.googleapis.com/token', [
                 'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
                 'assertion' => $unsigned . '.' . $b64($signature),
             ]);
@@ -159,10 +162,25 @@ class SearchConsole
         });
     }
 
+    /** A short network hiccup or a busy Google is tried again before it counts as a failure. */
+    private static function patient(PendingRequest $http): PendingRequest
+    {
+        return $http->retry([1000, 4000], when: fn ($e) => $e instanceof ConnectionException
+            || ($e instanceof RequestException && ($e->response->status() === 429 || $e->response->serverError())), throw: false);
+    }
+
     private static function api(string $method, string $path, array $body = [])
     {
-        $http = Http::withToken(self::token())->acceptJson()->timeout(60);
-        $r = $method === 'get' ? $http->get(self::API . $path) : $http->post(self::API . $path, $body);
+        $send = function () use ($method, $path, $body) {
+            $http = self::patient(Http::withToken(self::token())->acceptJson()->timeout(60));
+
+            return $method === 'get' ? $http->get(self::API . $path) : $http->post(self::API . $path, $body);
+        };
+        $r = $send();
+        if ($r->status() === 401) { // the remembered access token was withdrawn early: ask for a new one, once
+            Cache::forget(self::usesOauth() ? 'gsc:token:oauth' : 'gsc:token:' . md5(self::credentials()['client_email']));
+            $r = $send();
+        }
         if (! $r->successful()) {
             $msg = $r->json('error.message') ?: $r->body();
             throw new RuntimeException($r->status() === 403
@@ -228,6 +246,9 @@ class SearchConsole
         });
 
         \App\Models\Setting::set('gsc_last_sync', now()->toDateTimeString(), 'seo');
+        if (setting('gsc_last_error')) {
+            \App\Models\Setting::set('gsc_last_error', '', 'seo');
+        }
 
         return count($insert);
     }

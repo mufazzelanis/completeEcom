@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use Illuminate\Support\Carbon;
 
 /**
@@ -17,8 +18,19 @@ class ErrorLogController extends Controller
 
     private const LEVELS = ['emergency', 'alert', 'critical', 'error', 'warning'];
 
+    /** "Mark all as solved": hides what is there now; nothing is deleted, and whatever happens later shows. */
+    public function solved()
+    {
+        Setting::set('error_log_solved_at', now()->format('Y-m-d H:i:s'), 'system');
+
+        return redirect()->route('admin.error-log.index')->with('success', 'Marked as solved. Only new problems show from now on.');
+    }
+
     public function index()
     {
+        $solvedAt = (string) setting('error_log_solved_at', '');
+        $showAll = request()->boolean('all');
+        $hidden = 0;
         $showWarnings = request()->boolean('warnings');
         $levels = $showWarnings ? self::LEVELS : array_diff(self::LEVELS, ['warning']);
         $files = collect(glob(storage_path('logs/*.log')) ?: [])->sortByDesc(fn ($f) => filemtime($f))->take(2)->values();
@@ -27,6 +39,10 @@ class ErrorLogController extends Controller
         foreach ($files as $file) {
             foreach ($this->entries($file) as $e) {
                 if (!in_array($e['level'], $levels, true)) {
+                    continue;
+                }
+                if (!$showAll && $solvedAt !== '' && $e['at'] <= $solvedAt) {
+                    $hidden++;
                     continue;
                 }
                 // the same error with different ids / numbers counts as one
@@ -56,6 +72,8 @@ class ErrorLogController extends Controller
             'files' => $files->map(fn ($f) => ['name' => basename($f), 'size' => filesize($f), 'modified' => Carbon::createFromTimestamp(filemtime($f))]),
             'last24h' => $groups->where('last', '>=', $since24h)->sum('count'),
             'showWarnings' => $showWarnings,
+            'showAll' => $showAll,
+            'hidden' => $hidden,
         ]);
     }
 

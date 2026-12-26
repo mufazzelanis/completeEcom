@@ -92,6 +92,13 @@
     @endif
 </div>
 
+@if($connected && $syncError)
+<div class="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-800" role="status">
+    <p class="font-semibold">The last daily sync from Google did not work.</p>
+    <p class="mt-1 break-words">{{ $syncError }}</p>
+    <p class="mt-1">Press “Sync now”. If the same message comes back, connect again under the settings below.</p>
+</div>
+@endif
 
 {{-- ───────── setup ───────── --}}
 <details class="si-card mb-5" @if(! $hasData) open @endif>

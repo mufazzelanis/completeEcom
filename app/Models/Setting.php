@@ -150,7 +150,7 @@ class Setting extends Model
     public static function fingerprint(): string
     {
         $skip = array_flip(['backup_started_at', 'backup_last_success_at', 'backup_last_status', 'backup_last_message', 'backup_last_at',
-            'gsc_last_sync', \App\Support\Popularity::STAMP]);
+            'gsc_last_sync', 'gsc_last_error', 'error_log_solved_at', \App\Support\Popularity::STAMP]);
 
         return md5(serialize(array_diff_key(static::allFresh(), $skip)));
     }

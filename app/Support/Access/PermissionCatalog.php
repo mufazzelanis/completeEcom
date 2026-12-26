@@ -181,7 +181,8 @@ class PermissionCatalog
                     'admin.backups.run' => 'run', 'admin.backups.settings' => 'settings', 'admin.backups.drive.connect' => 'settings',
                     'admin.backups.drive.disconnect' => 'settings', 'admin.backups.drive.callback' => 'settings',
                 ]],
-                'system_logs' => ['Error log & audit log', ['view' => null], ['admin.error-log.', 'admin.audit-logs.']],
+                'cache' => ['Cache', ['clear' => 'Clear cache'], ['admin.cache.'], ['admin.cache.clear' => 'clear']],
+                'system_logs' => ['Error log & audit log', ['view' => null, 'solve' => 'Mark errors as solved'], ['admin.error-log.', 'admin.audit-logs.'], ['admin.error-log.solved' => 'solve']],
             ],
         ];
     }

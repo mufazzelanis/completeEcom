@@ -79,6 +79,17 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return $response;
         });
+        // the database server is away: "try again in a moment" (503), touching neither database nor settings
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if (config('app.debug') || ! \App\Support\DatabaseOutage::is($e)) {
+                return null;
+            }
+            $headers = ['Retry-After' => '60', 'Cache-Control' => 'no-store'];
+
+            return $request->expectsJson()
+                ? response()->json(['message' => 'The site is busy. Please try again in a moment.'], 503, $headers)
+                : response()->view('errors.500', [], 503, $headers);
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );

@@ -215,7 +215,7 @@ class SeoInsightsController extends Controller
         return ['serviceEmail' => SearchConsole::usesOauth() ? null : SearchConsole::identity(),
             'oauthEmail' => SearchConsole::usesOauth() ? SearchConsole::identity() : null,
             'oauthClientId' => SearchConsole::oauth()['client_id'] ?? '',
-            'oauthRedirect' => route('admin.seo-insights.oauth.callback'), 'siteUrl' => SearchConsole::siteUrl(), 'lastSync' => setting('gsc_last_sync')];
+            'oauthRedirect' => route('admin.seo-insights.oauth.callback'), 'siteUrl' => SearchConsole::siteUrl(), 'lastSync' => setting('gsc_last_sync'), 'syncError' => setting('gsc_last_error')];
     }
 
     public function connect(Request $request)

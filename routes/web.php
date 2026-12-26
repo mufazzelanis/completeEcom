@@ -878,6 +878,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
     // Audit Logs — a record of every admin action across the site, so kept at the same
     // tier as settings.manage rather than something every manager/staff account sees.
     Route::get('error-log', [\App\Http\Controllers\Admin\ErrorLogController::class, 'index'])->middleware('permission:settings.manage')->name('error-log.index');
+    Route::post('cache/clear/{scope}', [\App\Http\Controllers\Admin\CacheController::class, 'clear'])->middleware(['permission:cache.clear', 'throttle:12,1,post-cache-clear'])->name('cache.clear');
+    Route::post('error-log/solved', [\App\Http\Controllers\Admin\ErrorLogController::class, 'solved'])->middleware('permission:settings.manage')->name('error-log.solved');
     // Backups → Google Drive (weekly + "Back up now")
     Route::middleware('permission:settings.manage')->prefix('backups')->name('backups.')->controller(\App\Http\Controllers\Admin\BackupController::class)->group(function () {
         Route::get('/', 'index')->name('index');

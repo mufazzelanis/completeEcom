@@ -57,8 +57,21 @@ class PruneLogs extends Command
             }
         }
 
+        $this->rotateLog();
         $this->call('queue:prune-failed', ['--hours' => 24 * 30]);
 
         return self::SUCCESS;
+    }
+
+    /** laravel.log only ever grew: over 10 MB it is put aside under its date, the three latest of those are kept. */
+    private function rotateLog(): void
+    {
+        $log = storage_path('logs/laravel.log');
+        if (is_file($log) && filesize($log) > 10 * 1048576 && @rename($log, storage_path('logs/laravel-old-' . now()->format('Y-m-d-His') . '.log'))) {
+            $this->line('laravel.log put aside, a new one starts');
+        }
+        $old = glob(storage_path('logs/laravel-old-*.log')) ?: [];
+        rsort($old);
+        array_map('unlink', array_slice($old, 3));
     }
 }

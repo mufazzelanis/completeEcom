@@ -76,8 +76,11 @@ class PageCache
 
     public static function flush(): void
     {
-        StorefrontCache::bump();
-        self::store()->flush();
+        StorefrontCache::bump(); // every kept copy is outdated from here on
+        // emptying is only for the store that holds nothing else; a shared one (Redis) also has locks, limits, sessions
+        if (config('cache.pages_store') === 'pages' && config('cache.default') !== 'pages') {
+            self::store()->flush();
+        }
     }
 
     /** The address part of the key, or null when this address is never kept. */
