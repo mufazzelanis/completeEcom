@@ -91,7 +91,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 : response()->view('errors.500', [], 503, $headers);
         });
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*'),
+            // the photo uploader shows the reason (wrong file, signed out, too many tries) on the spot
+            fn (Request $request) => $request->is('api/*')
+                || ($request->expectsJson() && $request->is('account/photo', 'admin/users/*/photo')),
         );
         // Count storefront 404s (Settings → Redirects → 404 log) so broken links that still get
         // visits can be redirected; returning nothing keeps the normal 404 page.

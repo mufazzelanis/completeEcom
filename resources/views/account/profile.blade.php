@@ -8,26 +8,17 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
     {{-- Avatar + quick info --}}
     <div class="bg-white rounded-2xl shadow-sm p-6 text-center">
-        <div x-data="{ preview: null }" class="mb-4">
-            <img alt="{{ $user->name }}" :src="preview || '{{ $user->avatar_url }}'" class="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-4 border-orange-100" id="avatar-preview">
-            <p class="font-semibold text-gray-800">{{ $user->name }}</p>
-            <p class="text-sm text-gray-400 break-all">{{ $user->email }}</p>
-            @if($user->created_at)
-            <p class="text-xs text-gray-400 mt-1">Member since {{ $user->created_at->format('M Y') }}</p>
-            @endif
-        </div>
-        <label class="cursor-pointer inline-flex items-center gap-2 bg-orange-50 text-orange-600 hover:bg-orange-100 transition text-sm font-medium px-4 py-2 rounded-xl">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-            Upload Photo
-            <input type="file" name="avatar" form="profile-form" accept="image/*" class="sr-only"
-                onchange="const reader = new FileReader(); reader.onload = e => document.getElementById('avatar-preview').src = e.target.result; reader.readAsDataURL(this.files[0])">
-        </label>
-        <p class="text-xs text-gray-400 mt-2">JPG, PNG up to 2MB</p>
+        @include('partials.avatar-uploader', ['user' => $user, 'url' => route('account.photo')])
+        <p class="mt-4 font-semibold text-gray-800">{{ $user->name }}</p>
+        <p class="text-sm text-gray-500 break-all">{{ $user->email }}</p>
+        @if($user->created_at)
+            <p class="text-xs text-gray-500 mt-1">Member since {{ $user->created_at->format('M Y') }}</p>
+        @endif
     </div>
 
     {{-- Personal Info --}}
     <div class="lg:col-span-2 space-y-4">
-        <form id="profile-form" action="{{ route('account.profile.update') }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-2xl shadow-sm p-6 space-y-4">
+        <form id="profile-form" action="{{ route('account.profile.update') }}" method="POST" class="bg-white rounded-2xl shadow-sm p-6 space-y-4">
             @csrf @method('PATCH')
             <h2 class="font-semibold text-gray-800">Personal Information</h2>
 

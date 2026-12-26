@@ -43,9 +43,7 @@
                 <tr class="hover:bg-gray-50 transition">
                     <td class="px-6 py-4">
                         <div class="flex items-center space-x-3">
-                            <div class="w-9 h-9 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                <span class="text-indigo-600 font-semibold text-sm">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
-                            </div>
+                            <x-avatar :user="$user" class="w-9 h-9 text-sm font-semibold text-indigo-600 bg-indigo-100" />
                             <span class="font-medium text-gray-800 text-sm">{{ $user->name }}</span>
                         </div>
                     </td>

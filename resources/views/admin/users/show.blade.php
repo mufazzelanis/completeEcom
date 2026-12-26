@@ -9,10 +9,12 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="bg-white rounded-2xl shadow-sm p-6 text-center">
-        <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span class="text-indigo-600 font-bold text-2xl">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
-        </div>
-        <h2 class="text-lg font-bold text-gray-900">{{ $user->name }}</h2>
+        @if(auth()->user()->canRoute('admin.users.photo') && (! $user->isAdmin() || auth()->user()->isAdmin()))
+            @include('partials.avatar-uploader', ['user' => $user, 'url' => route('admin.users.photo', $user)])
+        @else
+            <x-avatar :user="$user" class="w-24 h-24 text-3xl font-bold text-indigo-600 bg-indigo-100" />
+        @endif
+        <h2 class="mt-4 text-lg font-bold text-gray-900">{{ $user->name }}</h2>
         <p class="text-gray-500 text-sm break-all">{{ $user->email }}</p>
         <p class="text-gray-500 text-sm mt-1">{{ $user->phone }}</p>
         <div class="mt-4">

@@ -64,7 +64,7 @@
     @endif
 
     <div class="flex flex-wrap items-center gap-3">
-        <div class="w-11 h-11 bg-indigo-100 rounded-full flex items-center justify-center shrink-0"><span class="text-indigo-700 font-semibold">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span></div>
+        <x-avatar :user="$user" class="w-11 h-11 font-semibold text-indigo-700 bg-indigo-100" />
         <div class="min-w-0"><h1 class="text-xl font-bold text-gray-900 truncate">{{ $user->name }}</h1><p class="text-sm text-gray-500 truncate">{{ $user->email }}</p></div>
     </div>
     @unless($user->canAccessAdmin())

@@ -35,7 +35,7 @@ class PermissionCatalog
     ];
 
     /** Routes every panel user may open (their own 2FA, alerts bell, PWA files). */
-    public const ALWAYS = ['admin.two-factor.', 'admin.alerts.', 'admin.manifest', 'admin.sw'];
+    public const ALWAYS = ['admin.two-factor.', 'admin.profile', 'admin.alerts.', 'admin.manifest', 'admin.sw'];
 
     /** Dangerous permissions are flagged in the role editor and the audit log. */
     private const DANGEROUS = [
@@ -162,7 +162,7 @@ class PermissionCatalog
                 'page_speed' => ['Page speed', ['view' => null], ['admin.page-speed.']],
             ],
             'People' => [
-                'users' => ['Users', $crud + ['access' => 'Manage a user’s roles & permissions'], ['admin.users.'], ['admin.users.access' => 'access', 'admin.users.access.update' => 'access']],
+                'users' => ['Users', $crud + ['access' => 'Manage a user’s roles & permissions'], ['admin.users.'], ['admin.users.photo' => 'edit', 'admin.users.photo.remove' => 'edit', 'admin.users.access' => 'access', 'admin.users.access.update' => 'access']],
                 'roles' => ['Roles & permissions', $crud + ['audit' => 'View permission history'], ['admin.roles.', 'admin.access.'], [
                     'admin.access.matrix' => 'view', 'admin.access.audit' => 'audit', 'admin.roles.clone' => 'create',
                 ]],

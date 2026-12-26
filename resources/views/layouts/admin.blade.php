@@ -1206,8 +1206,8 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
                 <div class="relative pl-2.5 border-l border-gray-100 dark:border-gray-800" x-data="{ open: false }" @keydown.escape.window="open = false">
                     <button type="button" @click="open = !open" :aria-expanded="open.toString()"
                             class="flex items-center space-x-2.5 rounded-lg pr-1.5 py-1 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                        <div class="relative w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 bg-gradient-to-br from-orange-500 to-red-600 shadow-sm shadow-orange-600/20 ring-2 ring-white dark:ring-gray-900">
-                            <span class="text-white font-bold text-sm">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                        <div class="relative flex-shrink-0">
+                            <x-avatar :user="auth()->user()" class="w-9 h-9 text-sm font-bold text-white bg-gradient-to-br from-orange-500 to-red-600 shadow-sm shadow-orange-600/20 ring-2 ring-white dark:ring-gray-900" />
                             <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-500 ring-2 ring-white dark:ring-gray-900" title="Online"></span>
                         </div>
                         <div class="hidden sm:block leading-tight text-left">
@@ -1225,6 +1225,11 @@ $adminBadges = \Illuminate\Support\Facades\Cache::remember('admin_sidebar_badges
                             <p class="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">{{ auth()->user()->name }}</p>
                             <p class="text-xs text-gray-400 dark:text-gray-500 truncate">{{ auth()->user()->email }}</p>
                         </div>
+                        <a href="{{ route('admin.profile') }}"
+                           class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            My profile &amp; photo
+                        </a>
                         <a href="{{ route('home') }}" target="_blank" rel="noopener"
                            class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                             <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>

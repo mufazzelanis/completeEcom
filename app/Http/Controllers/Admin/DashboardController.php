@@ -34,7 +34,7 @@ class DashboardController extends Controller
 
     private function recentOrders(string $tab, DashboardData $data)
     {
-        $q = Order::with(['user:id,name', 'items:id,order_id,product_id,product_name,quantity', 'items.product:id,image', 'latestRemark.user:id,name'])
+        $q = Order::with(['user:id,name,avatar,avatar_url', 'items:id,order_id,product_id,product_name,quantity', 'items.product:id,image', 'latestRemark.user:id,name'])
             ->withCount(['items', 'remarks']);
         if ($tab !== 'all') {
             $q->where('status', $tab);

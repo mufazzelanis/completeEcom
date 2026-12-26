@@ -75,9 +75,7 @@
     @auth
         <div class="relative hidden md:block" x-data="{ open: false }">
             <button @click="open = !open" class="flex items-center gap-2 px-3 py-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition text-gray-700 dark:text-gray-200">
-                <div class="w-7 h-7 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center">
-                    <span class="text-white font-bold text-xs">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
-                </div>
+                <x-avatar :user="auth()->user()" class="w-7 h-7 text-xs font-bold text-white bg-gradient-to-br from-orange-400 to-red-500" />
                 <span class="font-medium text-sm max-w-[100px] truncate">{{ auth()->user()->name }}</span>
                 <svg class="w-3.5 h-3.5 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>

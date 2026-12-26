@@ -325,6 +325,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
         Route::get('/profile', [AccountController::class, 'profileEdit'])->name('profile');
         Route::patch('/profile', [AccountController::class, 'profileUpdate'])->name('profile.update');
+        Route::post('/photo', [\App\Http\Controllers\ProfilePhotoController::class, 'store'])->middleware('throttle:10,1,post-photo')->name('photo');
+        Route::delete('/photo', [\App\Http\Controllers\ProfilePhotoController::class, 'destroy'])->middleware('throttle:10,1,delete-photo');
         Route::patch('/password', [AccountController::class, 'passwordUpdate'])->name('password.update');
 
         // Addresses
@@ -417,6 +419,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
     // but was never actually checked anywhere — every account with plain admin-panel
     // access saw full site revenue/order stats regardless of what was granted to its role.
     Route::get('/', [DashboardController::class, 'index'])->middleware('permission:dashboard.view')->name('dashboard');
+    Route::get('profile', fn () => view('admin.profile', ['user' => auth()->user()]))->name('profile');
     Route::get('dashboard/orders', [DashboardController::class, 'orders'])->middleware('permission:dashboard.view')->name('dashboard.orders');
 
     // Admin alerts — header bell, sound, and phone push for new orders / subscribers
@@ -568,6 +571,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
     Route::resource('users', AdminUserController::class)->only(['create', 'store'])->middleware('permission:users.create');
     Route::resource('users', AdminUserController::class)->only(['index', 'show'])->middleware('permission:users.view');
     Route::resource('users', AdminUserController::class)->only(['edit', 'update'])->middleware('permission:users.edit');
+    Route::post('users/{user}/photo', [AdminUserController::class, 'photo'])->middleware(['permission:users.edit', 'throttle:20,1,post-user-photo'])->name('users.photo');
+    Route::delete('users/{user}/photo', [AdminUserController::class, 'removePhoto'])->middleware('permission:users.edit')->name('users.photo.remove');
     Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->middleware('permission:users.delete')->name('users.destroy');
     // Roles & Permissions management is itself the privilege-escalation surface —
     // each action has its own permission (roles.view/create/edit/delete/audit, users.access),

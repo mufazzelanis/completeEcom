@@ -13,7 +13,7 @@
         $created = $order->created_at->timezone($tz);
     @endphp
     <div class="do-row{{ $isNew ? ' is-new' : '' }}" data-id="{{ $order->id }}" @click="rowClick($event, +$el.dataset.id)" :class="current === +$el.dataset.id && 'is-open'">
-        <span class="do-av" style="background: hsl({{ crc32($name) % 360 }} 65% 52%)">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span>
+        <x-avatar :user="$order->user" :name="$name" class="do-av" style="background: hsl({{ crc32($name) % 360 }} 65% 52%)" />
         <div class="do-main">
             <p class="do-name">
                 <span class="truncate">{{ $name }}</span>

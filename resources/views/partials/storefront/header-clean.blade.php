@@ -233,7 +233,7 @@
             @auth
                 <div class="chx-drop" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape="open = false">
                     <a href="{{ route('account.dashboard') }}" class="chx-act">
-                        <span class="chx-avatar" aria-hidden="true">{{ strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                        <x-avatar :user="auth()->user()" class="chx-avatar" />
                         <span class="chx-two"><small>Hello,</small><b class="chx-name">{{ \Illuminate\Support\Str::of(auth()->user()->name)->explode(' ')->first() }}</b></span>
                     </a>
                     <div class="chx-menu chx-menu--right" x-show="open" x-cloak x-transition.opacity.duration.150ms>

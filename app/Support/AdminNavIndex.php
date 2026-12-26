@@ -110,6 +110,7 @@ class AdminNavIndex
             ['label' => 'Error Log', 'url' => route('admin.error-log.index'), 'group' => 'Security'],
             ['label' => 'Backups (Google Drive)', 'url' => route('admin.backups.index'), 'group' => 'Security'],
             // Settings sub-pages (labels match resources/views/admin/settings/layout.blade.php)
+            ['label' => 'My profile & photo', 'url' => route('admin.profile'), 'group' => 'Settings'],
             ['label' => 'Two-Factor Authentication', 'url' => route('admin.two-factor.show'), 'group' => 'Settings'],
             ['label' => 'General Settings', 'url' => route('admin.settings.show', 'general'), 'group' => 'Settings'],
             ['label' => 'Branding Settings', 'url' => route('admin.settings.show', 'branding'), 'group' => 'Settings'],

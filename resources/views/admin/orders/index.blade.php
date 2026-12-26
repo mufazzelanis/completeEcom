@@ -323,7 +323,7 @@
                     </td>
                     <td class="ob-c-cust px-4 py-4">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0 {{ $avatarColor }}">{{ mb_strtoupper(mb_substr($custName, 0, 1)) }}</span>
+                            <x-avatar :user="$order->user" :name="$custName" class="w-8 h-8 text-white text-[11px] font-bold {{ $avatarColor }}" />
                             <div class="min-w-0">
                                 <p class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate" style="max-width: 12rem;">{{ $custName }}</p>
                                 @if($order->shipping_phone)<p class="text-xs text-gray-500">{{ $order->shipping_phone }}</p>@endif

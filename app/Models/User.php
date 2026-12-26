@@ -215,13 +215,19 @@ class User extends Authenticatable
         return $this->hasOne(Vendor::class);
     }
 
-    public function getAvatarUrlAttribute(): string
+    /** Their own photo, else the one from Google / Facebook sign-in, else null (App\Support\Avatar). */
+    public function getPhotoUrlAttribute(): ?string
     {
-        if ($this->avatar) {
-            return Storage::url($this->avatar);
+        if ($this->attributes['avatar'] ?? null) {
+            return Storage::disk('public')->url($this->attributes['avatar']);
         }
-        $initial = strtoupper(substr($this->name, 0, 1));
+        $social = (string) ($this->attributes['avatar_url'] ?? '');
 
-        return "https://ui-avatars.com/api/?name={$initial}&background=6366f1&color=ffffff&size=128";
+        return str_starts_with($social, 'https://') ? $social : null;
+    }
+
+    protected static function booted(): void
+    {
+        static::deleted(fn (User $user) => \App\Support\Avatar::forget($user->attributes['avatar'] ?? null));
     }
 }

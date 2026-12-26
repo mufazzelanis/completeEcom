@@ -103,7 +103,7 @@ class Access
     public static function home(User $user): string
     {
         foreach (\App\Support\AdminNavIndex::all($user) as $item) {
-            if (! in_array($item['url'], [route('admin.dashboard'), route('admin.alerts.index'), route('admin.two-factor.show')], true)) {
+            if (! in_array($item['url'], [route('admin.dashboard'), route('admin.alerts.index'), route('admin.profile'), route('admin.two-factor.show')], true)) {
                 return $item['url'];
             }
         }

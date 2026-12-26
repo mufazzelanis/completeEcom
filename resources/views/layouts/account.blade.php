@@ -114,9 +114,7 @@ $fontStack = collect([
 
             {{-- Profile Icon --}}
             <button type="button" @click="menuOpen = !menuOpen" aria-label="Account menu" class="lg:hidden flex items-center gap-2 pl-1 pr-1 py-1 rounded-full hover:bg-gray-100 transition">
-                <div class="w-7 h-7 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span class="text-white font-bold text-xs">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
-                </div>
+                <x-avatar :user="auth()->user()" class="w-7 h-7 text-xs font-bold text-white bg-gradient-to-br from-orange-400 to-red-500" />
                 <svg class="w-3.5 h-3.5 text-gray-400 transition-transform" :class="menuOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
         </div>
@@ -138,7 +136,7 @@ $fontStack = collect([
         <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 dark:bg-gray-600 rounded-full"></div></div>
         {{-- User Info --}}
         <div class="px-5 py-3 border-b border-gray-100 flex items-center gap-3">
-            <img alt="{{ auth()->user()->name }}" src="{{ auth()->user()->avatar_url }}" class="w-11 h-11 rounded-full object-cover flex-shrink-0">
+            <x-avatar :user="auth()->user()" class="w-11 h-11 text-base font-bold text-white bg-gradient-to-br from-orange-500 to-red-600" />
             <div class="min-w-0">
                 <p class="text-sm font-bold text-gray-900 truncate">{{ auth()->user()->name }}</p>
                 <p class="text-xs text-gray-500 truncate mt-0.5">{{ auth()->user()->email }}</p>
@@ -200,7 +198,7 @@ $fontStack = collect([
             <div class="space-y-1 sticky top-20">
                 {{-- User card --}}
                 <div class="bg-white rounded-2xl p-4 mb-3 flex items-center gap-3 shadow-sm">
-                    <img alt="{{ auth()->user()->name }}" src="{{ auth()->user()->avatar_url }}" class="w-11 h-11 rounded-full object-cover flex-shrink-0">
+                    <x-avatar :user="auth()->user()" class="w-11 h-11 text-base font-bold text-white bg-gradient-to-br from-orange-500 to-red-600" />
                     <div class="min-w-0">
                         <p class="text-sm font-semibold text-gray-800 truncate">{{ auth()->user()->name }}</p>
                         <p class="text-xs text-gray-400 truncate">{{ auth()->user()->email }}</p>

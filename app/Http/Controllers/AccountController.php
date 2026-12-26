@@ -7,7 +7,6 @@ use App\Models\Review;
 use App\Models\UserNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 
 class AccountController extends Controller
 {
@@ -44,7 +43,6 @@ class AccountController extends Controller
             'date_of_birth' => 'nullable|date|before:today',
             'gender'        => 'nullable|in:male,female,other',
             'bio'           => 'nullable|string|max:500',
-            'avatar'        => 'nullable|image|max:2048',
         ]);
 
         // Stored as 01XXXXXXXXX, and never a number another account already has in any form
@@ -65,13 +63,6 @@ class AccountController extends Controller
             $data['phone'] = $phone;
         } else {
             $data['phone'] = null;
-        }
-
-        if ($request->hasFile('avatar')) {
-            if ($user->avatar) Storage::delete($user->avatar);
-            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
-        } else {
-            unset($data['avatar']);
         }
 
         $user->update($data);

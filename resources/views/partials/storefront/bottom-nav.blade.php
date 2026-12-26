@@ -150,7 +150,7 @@
             @elseif($item === 'account')
                 @auth
                     <a href="{{ route('account.dashboard') }}" class="bn-tab {{ $bnAccountActive ? 'is-on' : '' }}" data-bn-i="4">
-                        <span class="bn-ico"><span class="bn-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span></span>
+                        <span class="bn-ico"><x-avatar :user="auth()->user()" class="bn-avatar" /></span>
                         <span class="bn-label">Account</span>
                     </a>
                 @else

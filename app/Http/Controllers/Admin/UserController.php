@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\Access\Access;
+use App\Support\Avatar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
@@ -168,6 +169,24 @@ class UserController extends Controller
         }
 
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
+    }
+
+    /** A photo for (or taken off) somebody else's account, from their page. */
+    public function photo(Request $request, User $user)
+    {
+        abort_if($this->guardTarget($user), 403, 'Only an admin can change an admin account.');
+        $request->validate(['photo' => Avatar::RULES], ['photo.*' => 'Please choose a JPG or PNG photo of up to 8 MB.']);
+        Avatar::save($user, $request->file('photo'));
+
+        return response()->json(['message' => 'Photo saved.', 'url' => $user->photo_url]);
+    }
+
+    public function removePhoto(User $user)
+    {
+        abort_if($this->guardTarget($user), 403, 'Only an admin can change an admin account.');
+        Avatar::remove($user);
+
+        return response()->json(['message' => 'Photo removed.', 'url' => null]);
     }
 
     public function destroy(User $user)

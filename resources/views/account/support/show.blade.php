@@ -17,9 +17,7 @@
         <div class="space-y-4 mb-5">
             @foreach($ticket->messages as $msg)
             <div class="flex {{ $msg->is_staff ? '' : 'flex-row-reverse' }} items-start gap-3">
-                <div class="w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-bold {{ $msg->is_staff ? 'bg-orange-100 text-orange-600' : 'bg-gray-100 text-gray-600' }}">
-                    {{ $msg->is_staff ? 'S' : strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                </div>
+                <x-avatar :user="$msg->is_staff ? null : auth()->user()" :name="$msg->is_staff ? 'S' : null" class="w-9 h-9 text-sm font-bold {{ $msg->is_staff ? 'bg-orange-100 text-orange-600' : 'bg-gray-100 text-gray-600' }}" />
                 <div class="flex-1 min-w-0 {{ $msg->is_staff ? '' : 'text-right' }}">
                     <div class="inline-block {{ $msg->is_staff ? 'bg-white border border-gray-100' : 'bg-orange-600 text-white' }} rounded-2xl px-4 py-3 shadow-sm text-sm text-left max-w-lg">
                         <p class="whitespace-pre-line break-words {{ $msg->is_staff ? 'text-gray-800' : 'text-white' }}">{{ $msg->message }}</p>

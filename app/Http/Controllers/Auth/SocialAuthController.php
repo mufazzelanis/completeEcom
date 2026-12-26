@@ -117,7 +117,7 @@ class SocialAuthController extends Controller
             }
         }
 
-        if (! $user->avatar_url && $socialUser->getAvatar()) {
+        if (! $user->photo_url && $socialUser->getAvatar()) {
             $user->update(['avatar_url' => $socialUser->getAvatar()]);
         }
 

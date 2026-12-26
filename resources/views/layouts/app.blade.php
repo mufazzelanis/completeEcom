@@ -1144,9 +1144,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
         </template>
         @auth
             <div class="flex items-center gap-3 pb-3 border-b border-gray-100 dark:border-gray-700 mb-3">
-                <div class="w-10 h-10 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center">
-                    <span class="text-white font-bold">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
-                </div>
+                <x-avatar :user="auth()->user()" class="w-10 h-10 font-bold text-white bg-gradient-to-br from-orange-400 to-red-500" />
                 <div>
                     <p class="font-bold text-sm text-gray-900 dark:text-gray-100">{{ auth()->user()->name }}</p>
                     <p class="text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()->email }}</p>

@@ -77,9 +77,7 @@
                 <td class="px-5 py-3">
                     @if($log->user)
                     <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
-                            <span class="text-indigo-600 text-xs font-bold">{{ strtoupper(substr($log->user->name, 0, 1)) }}</span>
-                        </div>
+                        <x-avatar :user="$log->user" class="w-6 h-6 text-xs font-bold text-indigo-600 bg-indigo-100" />
                         <span class="text-gray-700 text-xs font-medium">{{ $log->user->name }}</span>
                     </div>
                     @else

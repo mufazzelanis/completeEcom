@@ -79,7 +79,7 @@
     {{-- Customer --}}
     <div class="oq-card">
         <div class="flex items-start gap-3">
-            <span class="oq-avatar">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span>
+            <x-avatar :user="$order->user" :name="$name" class="oq-avatar" />
             <div class="min-w-0 flex-1">
                 <p class="oq-name">{{ $name }}
                     @include('admin.orders._copy-icon', ['text' => $name, 'label' => 'Name'])

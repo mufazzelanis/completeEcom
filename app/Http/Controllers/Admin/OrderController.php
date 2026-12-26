@@ -123,7 +123,7 @@ class OrderController extends Controller
         $statusCounts = (clone $base)->selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
 
         $query = $this->applyStatusFilter(clone $base, $request->status)
-            ->with(['user:id,name,email,phone', 'payment', 'items:id,order_id,product_id,product_name,quantity', 'items.product:id,image'])
+            ->with(['user:id,name,email,phone,avatar,avatar_url', 'payment', 'items:id,order_id,product_id,product_name,quantity', 'items.product:id,image'])
             ->with('latestRemark.user:id,name')->withCount(['items', 'remarks']);
 
         match ($request->get('sort')) {
