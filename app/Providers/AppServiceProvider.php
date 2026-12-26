@@ -28,6 +28,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // two tabs opening a page for the first time on Windows must not give one of them a 500
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->app->singleton('files', fn () => new \App\Support\SteadyFilesystem);
+        }
         // wait-and-retry when the hosting's 30-connection MySQL limit is momentarily full
         $this->app->bind('db.connector.mysql', \App\Database\RetryingMySqlConnector::class);
     }
@@ -35,10 +39,35 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
+    /**
+     * Local only: `npm run dev` leaves public/hot behind when its terminal is closed or it crashes,
+     * and Laravel then keeps sending every page to a dev server that isn't there (unstyled pages).
+     * If nothing answers on the hot address, use the built files in public/build instead.
+     */
+    private function ignoreDeadViteDevServer(): void
+    {
+        $hot = public_path('hot');
+        if (! $this->app->environment('local') || $this->app->runningInConsole() || ! is_file($hot)) {
+            return;
+        }
+        $p = parse_url(trim((string) @file_get_contents($hot)));
+        $host = trim($p['host'] ?? '', '[]');
+        $port = (int) ($p['port'] ?? 5173);
+        $socket = $host !== '' ? @fsockopen($host, $port, $errno, $errstr, 0.3) : false;
+        if ($socket) {
+            fclose($socket);
+
+            return;
+        }
+        \Illuminate\Support\Facades\Vite::useHotFile(storage_path('framework/vite-dev-server-not-running'));
+    }
+
     public function boot(): void
     {
         // a non-numeric {id} is a 404, not a TypeError (500) in an int-typed controller argument
         \Illuminate\Support\Facades\Route::pattern('id', '[0-9]+');
+
+        $this->ignoreDeadViteDevServer();
 
         // app.js (Alpine + Turbo, ~40 KB): no high-priority <link rel=modulepreload> and a
         // low-priority <script>, so on a slow phone connection the stylesheet and the hero
@@ -68,6 +97,21 @@ class AppServiceProvider extends ServiceProvider
             \App\Models\Page::class, \App\Models\PaymentMethod::class, \App\Models\PromoPopup::class,
         ] as $model) {
             $model::saved($bumpHomeCache);
+            $model::deleted($bumpHomeCache);
+        }
+        // shown on product pages and listings too. created/updated rather than saved: a variant's stock and a
+        // flash sale's sold count change through increment()/decrement(), which fire only `updated`
+        foreach ([
+            \App\Models\FlashSale::class, \App\Models\FlashSaleProduct::class, \App\Models\ProductImage::class,
+            \App\Models\ProductFaq::class, \App\Models\ProductSpec::class, \App\Models\ProductColor::class, \App\Models\ProductSize::class,
+            \App\Models\ProductVariantCombination::class, \App\Models\ProductRecommendation::class, \App\Models\BundleItem::class,
+            \App\Models\Language::class, \App\Models\Translation::class, \App\Models\Vendor::class,
+        ] as $model) {
+            // t() writes a text's row itself the first time it is shown: nothing on the page changes by that
+            if ($model !== \App\Models\Translation::class) {
+                $model::created($bumpHomeCache);
+            }
+            $model::updated($bumpHomeCache);
             $model::deleted($bumpHomeCache);
         }
         // $product->decrement('stock') (orders, stock adjustments, returns) fires only
@@ -110,6 +154,14 @@ class AppServiceProvider extends ServiceProvider
         // order forms: the per-session limit inside the controllers is reset by a bot that drops its
         // cookies — this one is per IP, and generous because mobile networks share IPs (CGNAT)
         RateLimiter::for('place-order', fn (Request $request) => Limit::perMinute(20)->by('order-ip:' . $request->ip()));
+
+        // Live-visitor heartbeat: 3 a minute per browser plus page changes. Counted per browser, because
+        // hundreds of phones on one mobile network share an IP and used to push each other out of the
+        // live count; the per-IP figure only stops a flood.
+        RateLimiter::for('live-ping', fn (Request $request) => [
+            Limit::perMinute(40)->by('live-vk:' . $request->ip() . '|' . mb_substr(is_string($request->input('vk')) ? $request->input('vk') : '', 0, 40)),
+            Limit::perMinute(1500)->by('live-ip:' . $request->ip()),
+        ]);
 
         Event::listen(Login::class, RecordLoginActivityListener::class);
         Event::listen(Logout::class, RecordLogoutActivityListener::class);

@@ -75,6 +75,22 @@ class Product extends Model
                 \App\Support\Watermark::forgetExclusions();
             }
         });
+        // Price change report (Report Center > Products): one row per edit that moves the price.
+        static::updated(function ($product) {
+            if ($product->wasChanged(['price', 'sale_price'])) {
+                \App\Models\ProductPriceHistory::create([
+                    'product_id' => $product->id,
+                    'old_price' => $product->getOriginal('price'), 'new_price' => $product->price,
+                    'old_sale_price' => $product->getOriginal('sale_price'), 'new_sale_price' => $product->sale_price,
+                    'changed_by' => auth()->id(), 'created_at' => now(),
+                ]);
+            }
+            // the daily product summary carries category/brand for fast filtering — keep it current
+            if ($product->wasChanged(['category_id', 'brand_id'])) {
+                \Illuminate\Support\Facades\DB::table('report_product_sales_daily')->where('product_id', $product->id)
+                    ->update(['category_id' => $product->category_id, 'brand_id' => $product->brand_id]);
+            }
+        });
         // Last chance to name any inventory-ledger row that doesn't carry its own copy yet
         // (e.g. inserted by raw query) before ON DELETE SET NULL detaches it from this product.
         static::deleting(function ($product) {
@@ -83,6 +99,36 @@ class Product extends Model
                     ->update(['product_name' => $product->name, 'product_sku' => $product->sku]);
             }
         });
+    }
+
+    /**
+     * Buying cost of one unit, for Profit & Loss: the product's own cost price (product_costs)
+     * when set, otherwise the weighted average unit cost actually received on purchases.
+     * @return array{cost: float, source: string}|null
+     */
+    public static function unitCostFor(?int $productId): ?array
+    {
+        if (! $productId) {
+            return null;
+        }
+        $own = ProductCost::where('product_id', $productId)->value('cost_price');
+        if ($own !== null) {
+            return ['cost' => (float) $own, 'source' => 'product'];
+        }
+        $row = \Illuminate\Support\Facades\DB::table('purchase_items')->where('product_id', $productId)->where('quantity_received', '>', 0)
+            ->selectRaw('SUM(unit_cost * quantity_received) AS c, SUM(quantity_received) AS q')->first();
+
+        return $row && $row->q > 0 ? ['cost' => round($row->c / $row->q, 2), 'source' => 'purchase_avg'] : null;
+    }
+
+    public function costRecord()
+    {
+        return $this->hasOne(ProductCost::class);
+    }
+
+    public function priceHistories()
+    {
+        return $this->hasMany(ProductPriceHistory::class)->latest('created_at');
     }
 
     // Sanitized on write, not read — description is rendered unescaped

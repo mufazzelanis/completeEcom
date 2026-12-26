@@ -99,7 +99,8 @@ class BlogAnalyticsTest extends TestCase
     {
         $this->withServerVariables(['REMOTE_ADDR' => '3.89.78.219'])
             ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'])
-            ->get('/blog/test-post')->assertOk();
+            ->get(str_replace('http://', 'https://', url('/blog/test-post'))) // browsers send those headers to HTTPS sites only
+            ->assertOk();
 
         $this->assertSame('Scraper posing as a browser', BlogRead::latest('id')->value('bot_name'));
     }

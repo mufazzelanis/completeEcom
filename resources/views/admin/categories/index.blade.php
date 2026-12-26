@@ -76,7 +76,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <span class="text-gray-300 text-xs">— top level —</span>
+                            <span class="text-gray-500 dark:text-gray-400 text-xs">— top level —</span>
                         @endif
                     </td>
                     <td class="px-6 py-4 text-center">

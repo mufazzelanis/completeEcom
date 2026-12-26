@@ -18,6 +18,7 @@
 /public/hot
 /public/storage
 /storage/*.key
+/storage/framework/cache/laravel-excel
 /storage/pail
 # dompdf's font cache (installed-fonts.json + the hash-named .ttf/.ufm/.ufm.json/.afm.json
 # copies) is written fresh, per-environment, the first time a PDF using that font renders —
@@ -35,3 +36,4 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /graphify-out/
+/storage/framework/cache/pages/

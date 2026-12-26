@@ -11,6 +11,7 @@ use App\Models\BundleItem;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductFaq;
+use App\Models\ProductCost;
 use App\Models\ProductImage;
 use App\Models\ProductSpec;
 use App\Models\Tag;
@@ -265,6 +266,7 @@ class ProductController extends Controller
             'category_id'   => 'required|exists:categories,id',
             'price'         => 'required|numeric|min:0',
             'sale_price'    => 'nullable|numeric|min:0',
+            'cost_price'    => 'nullable|numeric|min:0|max:99999999',
             'stock'         => 'nullable|integer|min:0',
             'sku'           => 'nullable|string|max:100|unique:products,sku',
             'sort_order'    => 'nullable|integer|min:0',
@@ -328,6 +330,7 @@ class ProductController extends Controller
         $this->syncFaqs($product, $request->input('faqs', []));
         $this->syncSpecs($product, $request->input('specs', []));
         $this->syncBundleItems($product, $request->input('bundle_items', []));
+        $this->saveCostPrice($product, $request);
 
         // The product form submits via fetch (see admin/products/_form.blade.php) to avoid
         // the full-page-reload feel of a normal redirect — flash the message too, so it's
@@ -342,6 +345,24 @@ class ProductController extends Controller
         return redirect()->route('admin.products.index')->with('success', 'Product created successfully.');
     }
 
+    /**
+     * The buying price lives in product_costs (1:1), used only by the profit reports. An
+     * empty box removes it. Only touched when the form actually sent the field.
+     */
+    private function saveCostPrice(Product $product, Request $request): void
+    {
+        if (! $request->has('cost_price')) {
+            return;
+        }
+        if ($request->filled('cost_price')) {
+            ProductCost::updateOrCreate(
+                ['product_id' => $product->id],
+                ['cost_price' => round((float) $request->input('cost_price'), 2), 'updated_by' => auth()->id()]
+            );
+        } else {
+            ProductCost::where('product_id', $product->id)->delete();
+        }
+    }
     public function show(Product $product)
     {
         return redirect()->route('admin.products.edit', $product);
@@ -373,6 +394,7 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
             'price'       => 'required|numeric|min:0',
             'sale_price'  => 'nullable|numeric|min:0',
+            'cost_price'  => 'nullable|numeric|min:0|max:99999999',
             'stock'       => 'nullable|integer|min:0',
             'sku'         => ['nullable', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product->id)],
             'sort_order'  => 'nullable|integer|min:0',
@@ -443,6 +465,7 @@ class ProductController extends Controller
         $this->syncFaqs($product, $request->input('faqs', []));
         $this->syncSpecs($product, $request->input('specs', []));
         $this->syncBundleItems($product, $request->input('bundle_items', []));
+        $this->saveCostPrice($product, $request);
 
         // Stays on the same page (see admin/products/_form.blade.php) — no redirect is
         // actually followed, just a toast; "redirect" here is only the fresh edit URL in

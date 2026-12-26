@@ -16,6 +16,8 @@
         </span>
     </div>
 
+    @if(! in_array($order->status, ['delivered', 'cancelled', 'refunded'], true))@include('partials.push.opt-in', ['class' => 'mb-6'])@endif
+
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="md:col-span-2 space-y-6">
             <!-- Order Items -->

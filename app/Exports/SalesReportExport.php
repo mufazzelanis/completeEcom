@@ -28,7 +28,7 @@ class SalesReportExport implements FromCollection, WithHeadings, WithTitle, With
         return ['Period', 'Orders', 'Revenue (৳)', 'Discounts (৳)', 'Shipping (৳)', 'Avg Order Value (৳)'];
     }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         $fmt = match($this->groupBy) {
             'month' => '%Y-%m',
@@ -63,7 +63,7 @@ class SalesReportExport implements FromCollection, WithHeadings, WithTitle, With
     public function styles(Worksheet $sheet): array
     {
         return [
-            1 => ['font' => ['bold' => true], 'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '6366F1']], 'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']]],
+            1 => ['fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '6366F1']], 'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']]],
         ];
     }
 }

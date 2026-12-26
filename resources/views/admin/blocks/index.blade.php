@@ -9,7 +9,7 @@
     $icons = ['ip' => '🌐', 'device' => '📱', 'phone' => '☎️'];
     $how = ['ip' => 'IP', 'device' => 'device', 'fingerprint' => 'similar device', 'phone' => 'phone number'];
     $durations = \App\Http\Controllers\Admin\AccessBlockController::DURATIONS;
-    $canBlock = auth()->user()->hasPermission('orders.update');
+    $canBlock = auth()->user()->hasPermission('fraud.block');
     $tabs = ['all' => ['All', $stats['active']], 'device' => ['Devices', $counts['device'] ?? 0], 'phone' => ['Phone numbers', $counts['phone'] ?? 0], 'ip' => ['IP addresses', $counts['ip'] ?? 0], 'attempts' => ['Refused attempts', null]];
 @endphp
 

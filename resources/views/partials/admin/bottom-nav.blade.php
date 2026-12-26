@@ -12,7 +12,7 @@
      everything else. --}}
 <nav x-data data-admin-bottom-nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-gray-900/95 backdrop-blur border-t border-gray-100 dark:border-gray-700 rounded-t-2xl shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
      style="padding-bottom: env(safe-area-inset-bottom);">
-    <div class="grid grid-cols-4 px-1 pt-1.5">
+    <div class="grid grid-flow-col auto-cols-fr px-1 pt-1.5">
         @php
             $abnItems = [
                 [
@@ -28,6 +28,8 @@
                     'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
                 ],
             ];
+            // a dead tab is worse than no tab: only the pages this user may open
+            $abnItems = array_filter($abnItems, fn ($i) => \App\Support\Access\Access::canUrl(auth()->user(), $i['url']));
         @endphp
         @foreach($abnItems as $item)
             <a href="{{ $item['url'] }}" class="flex flex-col items-center justify-center gap-1 py-2 active:scale-95 transition-transform">

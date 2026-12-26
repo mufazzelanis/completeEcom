@@ -18,13 +18,22 @@ $riskLevel = match(true) {
 $rc = $riskColors[$riskLevel];
 @endphp
 
-<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
-        <a href="{{ route('admin.orders.index') }}" class="text-indigo-600 hover:text-indigo-700 text-sm flex items-center space-x-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            <span>Back</span>
-        </a>
-        <h1 class="font-semibold text-gray-800">{{ $order->order_number }}</h1>
+@php
+    $labels = ['pending' => 'Pending', 'processing' => 'Confirmed', 'shipped' => 'Shipped', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled', 'refunded' => 'Refunded'];
+    $pillOf = ['pending' => 'is-warn', 'processing' => '', 'shipped' => '', 'delivered' => 'is-good', 'cancelled' => 'is-bad', 'refunded' => '', 'paid' => 'is-good', 'failed' => 'is-bad'];
+    $placed = $order->created_at->timezone(site_tz());
+    $qty = $order->items->sum('quantity');
+    $phoneDigits = preg_replace('/\D/', '', (string) $order->shipping_phone);
+    // a transfer the customer reported, on an order that was then cancelled before anybody checked it
+    $unchecked = $order->status === 'cancelled' && $order->payment_before_cancel
+        ? $order->payments()->whereNotNull('transaction_id')->where('status_before_cancel', 'pending_verification')->first() : null;
+@endphp
+
+<div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+    <div class="min-w-0">
+        <a href="{{ route('admin.orders.index') }}" class="a-link inline-flex items-center gap-1.5 mb-1">← Orders</a>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h1 class="a-title">{{ $order->order_number }}</h1>
         @if($order->is_preorder)
         <span class="text-xs font-semibold px-2.5 py-1 rounded-full text-white" style="background: linear-gradient(135deg, #7c3aed, #db2777);"
               title="Out of stock when ordered — no stock was taken. Advance paid by {{ $order->payment_method }}: ৳{{ number_format($order->advance_amount, 2) }}; collect ৳{{ number_format($order->total - $order->advance_amount, 2) }} on delivery.">
@@ -37,23 +46,41 @@ $rc = $riskColors[$riskLevel];
             Fraud Flagged
         </span>
         @endif
+        </div>
+        <p class="a-sub">{{ $placed->format('d M Y, g:i A') }} · {{ $placed->diffForHumans() }}@if($order->source === 'phone') · phone order{{ $order->createdBy ? ' by ' . $order->createdBy->name : '' }}@endif</p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-    <a href="{{ route('admin.orders.invoice', $order) }}" data-turbo="false"
-       class="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-red-700 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-        Download Invoice PDF
-    </a>
-    <a href="{{ route('admin.custom-invoices.create', ['order' => $order->id]) }}" title="Start a custom invoice / quotation with this order's customer and items"
-       class="flex items-center gap-2 bg-white dark:bg-gray-900 text-indigo-600 px-4 py-2 rounded-xl text-sm font-medium shadow-sm hover:bg-indigo-50 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-        Custom Invoice
-    </a>
+        <a href="{{ route('admin.orders.invoice', $order) }}" data-turbo="false" class="a-btn">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Invoice PDF
+        </a>
+        <a href="{{ route('admin.custom-invoices.create', ['order' => $order->id]) }}" class="a-btn" title="Start a custom invoice / quotation with this order's customer and items">Custom invoice</a>
+        @if(auth()->user()->canRoute('admin.orders.destroy'))
+        <button type="button" class="a-btn is-danger-soft" @click="orderDelete({ ids: [{{ $order->id }}], label: '{{ $order->order_number }}', status: '{{ $order->status }}', done: '{{ route('admin.orders.index') }}' })" x-data>
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>Delete
+        </button>
+        @endif
     </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <div class="lg:col-span-2 space-y-6">
+{{-- The order in one line; follows the two forms on the right without a reload --}}
+<dl class="a-card os-strip mb-4" x-data="{ s: @js($order->status), p: @js($order->payment_status), L: @js($labels), C: @js($pillOf) }"
+    @order-updated.window="if ($event.detail.id === {{ $order->id }}) { s = $event.detail.status || s; p = $event.detail.payment_status || p }">
+    <div><dt>Status</dt><dd><span class="a-pill" :class="C[s]" x-text="L[s]">{{ $labels[$order->status] ?? $order->status }}</span></dd></div>
+    <div><dt>Payment</dt><dd><span class="a-pill" :class="C[p]" x-text="p.charAt(0).toUpperCase() + p.slice(1)">{{ ucfirst($order->payment_status) }}</span><small class="mt-1">{{ \App\Services\Notifications\OrderEmail::paymentLabel($order->payment_method) }}</small></dd></div>
+    <div><dt>Total</dt><dd>৳{{ number_format($order->total) }}<small>{{ $qty }} item{{ $qty == 1 ? '' : 's' }}</small></dd></div>
+    <div><dt>Customer</dt><dd>{{ $order->shipping_name ?: ($order->user->name ?? 'Guest') }}@if($order->shipping_phone)<small><a href="tel:{{ $phoneDigits }}" style="color: var(--ink-brand)">{{ $order->shipping_phone }}</a></small>@endif</dd></div>
+</dl>
+
+@if($order->refundDue())
+<div class="a-note is-bad mb-4" role="status"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+    <p><b>Refund due.</b> This order is cancelled but already paid. Send the customer's money back, then set the payment to “Refunded”.</p></div>
+@elseif($unchecked)
+<div class="a-note mb-4" role="status"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+    <p><b>Check this payment.</b> The customer sent transaction ID {{ $unchecked->transaction_id }} (৳{{ number_format($unchecked->amount) }}), and the order was cancelled before anybody verified it. If the money arrived, it has to be returned.</p></div>
+@endif
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="lg:col-span-2 space-y-4">
         <div class="bg-white rounded-2xl shadow-sm p-6">
             <h2 class="font-semibold text-gray-800 mb-4">Order Items</h2>
             <div class="space-y-4">
@@ -90,7 +117,7 @@ $rc = $riskColors[$riskLevel];
             </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="bg-white rounded-2xl shadow-sm p-6">
                 <h2 class="font-semibold text-gray-800 mb-3">Customer</h2>
                 <p class="font-medium text-gray-800 text-sm">{{ $order->user->name ?? 'Guest' }}</p>
@@ -139,7 +166,7 @@ $rc = $riskColors[$riskLevel];
         @include('admin.orders._remarks', ['order' => $order])
     </div>
 
-    <div class="space-y-6">
+    <div class="space-y-4">
         {{-- Fraud Detection Panel --}}
         <div class="bg-white rounded-2xl shadow-sm p-6 border-l-4 {{ $rc['border'] }}">
             <div class="flex items-start justify-between mb-3">
@@ -175,7 +202,7 @@ $rc = $riskColors[$riskLevel];
                     <div class="w-full bg-gray-100 rounded-full h-2">
                         <div class="{{ $rc['bg'] }} h-2 rounded-full transition-all" style="width:{{ $order->fraud_score ?? 0 }}%"></div>
                     </div>
-                    <div class="flex justify-between text-xs text-gray-300 mt-1">
+                    <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
                         <span>Low</span><span>Medium</span><span>High</span><span>Critical</span>
                     </div>
                 </div>
@@ -273,11 +300,37 @@ $rc = $riskColors[$riskLevel];
             <h2 class="font-semibold text-gray-800 mb-4">Update Status</h2>
             <form action="{{ route('admin.orders.status', $order->id) }}" method="POST" @submit.prevent="submit($event)">
                 @csrf @method('PATCH')
-                <select name="status" :disabled="saving" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50 dark:disabled:bg-gray-800">
+                <div x-data="{ st: @js($order->status) }">
+                <select name="status" x-model="st" :disabled="saving" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50 dark:disabled:bg-gray-800">
                     @foreach(['pending', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded'] as $s)
-                        <option value="{{ $s }}" {{ $order->status === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                        <option value="{{ $s }}" {{ $order->status === $s ? 'selected' : '' }}>{{ $labels[$s] }}</option>
                     @endforeach
                 </select>
+                {{-- Courier details (shipped / delivered) and cancel reason — feed the Report Center's
+                     courier, shipping-cost and cancellation reports. Hidden inputs are disabled so
+                     they aren't sent. --}}
+                <div x-show="['shipped','delivered'].includes(st)" x-cloak class="space-y-2 mb-3">
+                    <select name="courier" :disabled="!['shipped','delivered'].includes(st)" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">Courier…</option>
+                        @foreach(\App\Models\OrderFulfillment::COURIERS as $c)
+                            <option value="{{ $c }}" @selected($order->fulfillment?->courier === $c)>{{ $c }}</option>
+                        @endforeach
+                    </select>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input name="tracking_number" value="{{ $order->fulfillment?->tracking_number }}" :disabled="!['shipped','delivered'].includes(st)" placeholder="Tracking / consignment" class="min-w-0 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input name="courier_charge" type="number" min="0" step="0.01" value="{{ $order->fulfillment?->courier_charge }}" :disabled="!['shipped','delivered'].includes(st)" placeholder="Courier cost ৳" class="min-w-0 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <p x-show="st === 'cancelled' && st !== @js($order->status)" x-cloak class="text-xs text-gray-600 mb-2">{{ $order->payment_status === 'paid' ? 'Stock goes back. The order is paid, so the customer must be refunded.' : 'Stock goes back' . (\App\Services\OrderPaymentSync::enabled() ? ' and the unpaid payment is marked failed.' : '.') }}</p>
+                <div x-show="['cancelled','refunded'].includes(st)" x-cloak class="mb-3">
+                    <select name="cancel_reason" :disabled="!['cancelled','refunded'].includes(st)" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">Cancel reason…</option>
+                        @foreach(\App\Models\OrderFulfillment::CANCEL_REASONS as $r)
+                            <option value="{{ $r }}" @selected($order->fulfillment?->cancel_reason === $r)>{{ $r }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                </div>
                 <button type="submit" :disabled="saving" class="w-full bg-indigo-600 text-white py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition disabled:opacity-60 flex items-center justify-center gap-2">
                     <svg x-show="saving" x-cloak class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                     <span x-text="saving ? 'Updating…' : 'Update Status'"></span>
@@ -291,12 +344,12 @@ $rc = $riskColors[$riskLevel];
             <h2 class="font-semibold text-gray-800 mb-4">Payment Status</h2>
             <form action="{{ route('admin.orders.update', $order->id) }}" method="POST" @submit.prevent="submit($event)">
                 @csrf @method('PUT')
-                <select name="payment_status" :disabled="saving" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50 dark:disabled:bg-gray-800">
+                <select name="payment_status" @order-updated.window="if ($event.detail.id === {{ $order->id }} && $event.detail.payment_status) $el.value = $event.detail.payment_status" :disabled="saving" class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-50 dark:disabled:bg-gray-800">
                     @foreach(['pending', 'paid', 'failed', 'refunded'] as $s)
                         <option value="{{ $s }}" {{ $order->payment_status === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
                     @endforeach
                 </select>
-                <button type="submit" :disabled="saving" class="w-full bg-green-600 text-white py-2 rounded-xl text-sm font-medium hover:bg-green-700 transition disabled:opacity-60 flex items-center justify-center gap-2">
+                <button type="submit" :disabled="saving" class="w-full bg-indigo-600 text-white py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition disabled:opacity-60 flex items-center justify-center gap-2">
                     <svg x-show="saving" x-cloak class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                     <span x-text="saving ? 'Updating…' : 'Update Payment'"></span>
                 </button>
@@ -328,6 +381,8 @@ $rc = $riskColors[$riskLevel];
     </div>
 </div>
 
+@include('admin.orders._delete')
+
 @push('scripts')
 <script>
     // Shared by the Update Status and Payment Status forms above — plain fetch() POST
@@ -353,10 +408,11 @@ $rc = $riskColors[$riskLevel];
                         const data = await response.json().catch(() => ({}));
                         this.saving = false;
                         this.error = !response.ok;
+                        if (response.ok) window.dispatchEvent(new CustomEvent('order-updated', { detail: { id: {{ $order->id }}, status: data.status, payment_status: data.payment_status } }));
                         this.message = data.message
                             || (data.errors ? Object.values(data.errors)[0][0] : null)
                             || (response.ok ? 'Updated.' : 'Something went wrong.');
-                        setTimeout(() => { this.message = null; }, 4000);
+                        setTimeout(() => { this.message = null; }, 6000);
                     })
                     .catch(() => {
                         this.saving = false;

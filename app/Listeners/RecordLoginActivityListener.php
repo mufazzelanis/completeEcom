@@ -25,7 +25,8 @@ class RecordLoginActivityListener
                 // "Continue with Google/Facebook/LinkedIn" sign-in rather than the password
                 // form — pull (get + forget in one step) so it never leaks into a later,
                 // unrelated login in the same session.
-                $via = Request::session()->pull('_login_via');
+                // (A sign-in outside a browser session, e.g. from a command, has no session to read.)
+                $via = Request::hasSession() ? Request::session()->pull('_login_via') : null;
 
                 if ($via) {
                     // ucfirst() alone would render "linkedin" as "Linkedin", not the brand's

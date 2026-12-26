@@ -103,7 +103,7 @@ window.scForm = (init) => ({
         limit: @js((int) old('product_limit', $c->product_limit ?: 24)),
         faqs: @js(array_values($faqs)),
         slugTouched: @js((bool) $c->exists),
-        site: @js(setting('site_name', 'Mitavin')),
+        site: @js(setting('site_name', 'ShopVista')),
         base: @js(url('/collections') . '/'),
         previewUrl: @js(route('admin.seo-collections.preview')),
         year: {{ now()->year }},

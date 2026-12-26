@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\ExcelSafe;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
@@ -15,7 +16,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Carbon\Carbon;
 
-class CustomersReportExport implements WithMultipleSheets
+class CustomersReportExport implements Export, WithMultipleSheets
 {
     public function __construct(private Carbon $from, private Carbon $to) {}
 
@@ -34,7 +35,7 @@ class TopCustomersSheet implements FromCollection, WithHeadings, WithTitle, With
     public function title(): string { return 'Top Customers'; }
     public function headings(): array { return ['Name', 'Email', 'Orders', 'Total Spent (৳)', 'Avg Order (৳)', 'Last Order']; }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         return Order::select('user_id', DB::raw('SUM(total) as total_spent'), DB::raw('COUNT(*) as order_count'), DB::raw('AVG(total) as avg_order'), DB::raw('MAX(created_at) as last_order'))
             ->with('user:id,name,email')
@@ -63,7 +64,7 @@ class AllCustomersSheet implements FromCollection, WithHeadings, WithTitle, With
     public function title(): string { return 'All Customers'; }
     public function headings(): array { return ['Name', 'Email', 'Registered', 'Total Orders', 'Total Spent (৳)']; }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         $scope = fn($q) => $q->whereNotIn('status', ['cancelled', 'refunded'])->where('payment_status', '!=', 'refunded');
 

@@ -11,7 +11,7 @@
 --}}
 @php
     $gone = ($gone ?? false) || (isset($exception) && method_exists($exception, 'getStatusCode') && $exception->getStatusCode() === 410);
-    $siteName = 'Mitavin';
+    $siteName = 'ShopVista';
     $primary = '#ea580c';
     $secondary = '#ec4899';
     $logo = null;

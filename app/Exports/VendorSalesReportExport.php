@@ -5,6 +5,7 @@ namespace App\Exports;
 use App\Models\VendorTransaction;
 use App\Support\ExcelSafe;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -13,7 +14,7 @@ use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class VendorSalesReportExport implements WithMultipleSheets
+class VendorSalesReportExport implements Export, WithMultipleSheets
 {
     public function __construct(
         private int $vendorId,
@@ -41,7 +42,7 @@ class VendorOrderLinesSheet implements FromCollection, WithHeadings, WithTitle, 
         return ['Order #', 'Date', 'Product', 'Sale Amount (৳)', 'Commission (৳)', 'Net Earning (৳)', 'Status'];
     }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         return VendorTransaction::with(['order', 'orderItem'])
             ->where('vendor_id', $this->vendorId)
@@ -76,7 +77,7 @@ class VendorEarningsSummarySheet implements FromCollection, WithHeadings, WithTi
         return ['Status', 'Line Items', 'Net Amount (৳)'];
     }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         $base = VendorTransaction::where('vendor_id', $this->vendorId)
             ->whereBetween('created_at', [$this->from, $this->to]);

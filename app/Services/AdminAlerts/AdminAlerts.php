@@ -31,9 +31,9 @@ class AdminAlerts
     public const TYPES = [
         'order'      => ['permission' => 'orders.view', 'roles' => null,                    'urgency' => 'high'],
         'subscriber' => ['permission' => null,          'roles' => ['admin', 'manager'],    'urgency' => 'normal'],
-        'crm_task'   => ['permission' => 'crm.view',    'roles' => null,                    'urgency' => 'normal'],
-        'crm_lead'   => ['permission' => 'crm.view',    'roles' => null,                    'urgency' => 'normal'],
-        'backup'     => ['permission' => 'settings.manage', 'roles' => null,                'urgency' => 'high'],
+        'crm_task'   => ['permission' => 'crm_tasks.view', 'roles' => null,                    'urgency' => 'normal'],
+        'crm_lead'   => ['permission' => 'crm_leads.view', 'roles' => null,                    'urgency' => 'normal'],
+        'backup'     => ['permission' => 'backups.view', 'roles' => null,                'urgency' => 'high'],
         'test'       => ['permission' => null,          'roles' => null,                    'urgency' => 'high'],
     ];
 

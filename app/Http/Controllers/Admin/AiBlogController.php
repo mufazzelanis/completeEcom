@@ -269,7 +269,7 @@ class AiBlogController extends Controller
         // Google clicks per post URL (Search Console sync), both language versions
         $clicks = DB::table('search_console_rows')->where('date', '>=', $since->toDateString())->where('page_type', 'blog')
             ->select('page', DB::raw('SUM(clicks) c'), DB::raw('SUM(impressions) i'))->groupBy('page')->get()
-            ->groupBy(fn ($r) => preg_replace('#^.*/blog/([^/?#]+).*$#', '$1', $r->page));
+            ->groupBy(fn ($r) => preg_replace('~^.*/blog/([^/?#]+).*$~', '$1', $r->page));
 
         $rows = $posts->map(function ($post) use ($clicks) {
             $gsc = $clicks->get($post->slug, collect());

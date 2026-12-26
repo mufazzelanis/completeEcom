@@ -53,6 +53,13 @@ return [
             'lock_path' => storage_path('framework/cache/data'),
         ],
 
+        // ready-made storefront pages (App\Support\PageCache): files, so big traffic never reads them from the database
+        'pages' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/pages'),
+            'lock_path' => storage_path('framework/cache/pages'),
+        ],
+
         'storage' => [
             'driver' => 'storage',
             'disk' => env('CACHE_STORAGE_DISK'),
@@ -106,6 +113,9 @@ return [
         ],
 
     ],
+
+    // which of the stores above keeps the ready-made storefront pages
+    'pages_store' => env('PAGE_CACHE_STORE', 'pages'),
 
     /*
     |--------------------------------------------------------------------------

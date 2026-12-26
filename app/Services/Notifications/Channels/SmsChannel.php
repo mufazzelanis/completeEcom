@@ -49,7 +49,8 @@ class SmsChannel
             throw new \RuntimeException('SMS_HTTP_URL is not set.');
         }
         $to88 = '88' . ltrim(preg_replace('/\D+/', '', $to), '8');
-        $url = strtr($url, ['{to88}' => rawurlencode($to88), '{to}' => rawurlencode($to), '{message}' => rawurlencode($message)]);
+        $url = strtr($url, ['{to88}' => rawurlencode($to88), '{to}' => rawurlencode(substr($to88, 2)), // older accounts hold 8801… / +8801…
+            '{message}' => rawurlencode($message)]);
 
         $response = strtoupper((string) config('notifications.sms.http_method', 'GET')) === 'POST'
             ? Http::timeout(10)->asForm()->post(strtok($url, '?'), $this->queryToArray($url))

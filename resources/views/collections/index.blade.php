@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@php $site = setting('site_name', 'Mitavin'); @endphp
+@php $site = setting('site_name', 'ShopVista'); @endphp
 @section('title', "Popular Collections & Buying Guides | {$site}")
 @section('meta_description', "Hand-picked product collections and buying guides from {$site} — find the right original product in Bangladesh, with cash on delivery.")
 @section('canonical', route('collections.index'))

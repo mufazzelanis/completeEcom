@@ -520,7 +520,7 @@
                             <input type="number" step="0.01" min="0" name="tier_price[]" x-model="row.price" placeholder="Total price for this quantity"
                                 class="w-full border border-gray-200 rounded-lg pl-7 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
-                        <span class="text-xs font-medium text-emerald-600 w-28 flex-shrink-0" x-show="savings(row) > 0" x-text="'Save ৳' + savings(row).toFixed(0)"></span>
+                        <span class="text-xs font-medium text-emerald-600 w-28 flex-shrink-0" x-show="savings(row) > 0" x-text="'Save ৳' + Number(savings(row) || 0).toFixed(0)"></span>
                         <button type="button" @click="remove(i)" class="text-red-400 hover:text-red-600 p-2" aria-label="Remove"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                     </div>
                 </template>

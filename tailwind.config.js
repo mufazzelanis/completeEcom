@@ -100,7 +100,8 @@ export default {
     darkMode: 'class',
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
-        './storage/framework/views/*.php',
+        // Not ./storage/framework/views: Laravel writes compiled views there on every request, and
+        // scanning it made `npm run dev` rebuild all the CSS each time (pages showed without styles).
         './resources/views/**/*.blade.php',
         // Model accessors like Order::getStatusBadgeAttribute() return literal Tailwind
         // classes (e.g. 'bg-yellow-100 text-yellow-800') straight from PHP, not from a view —

@@ -60,7 +60,7 @@ class LiveVisitorController extends Controller
             $visitor->fill([
                 // cut to the columns (20 / 40 / 40) — one odd User-Agent must never lose the visit
                 'device' => mb_substr($device, 0, 20), 'browser' => mb_substr($browser, 0, 40), 'platform' => mb_substr($platform, 0, 40),
-                'source' => ActivityLog::channelFromReferrer($data['ref'] ?? null),
+                'source' => ActivityLog::channelFor($data['ref'] ?? null, $data['url']),
                 'first_seen_at' => $now,
             ]);
         }
@@ -69,7 +69,8 @@ class LiveVisitorController extends Controller
         if ($visitor->exists && $visitor->last_seen_at && $visitor->last_seen_at->lt($now->copy()->subMinutes(30))) {
             $visitor->first_seen_at = $now;
             $visitor->path = [];
-            $visitor->source = ActivityLog::channelFromReferrer($data['ref'] ?? null);
+            $visitor->url = null; // the page they return to starts the new journey, even if it is the same one
+            $visitor->source = ActivityLog::channelFor($data['ref'] ?? null, $data['url']);
             $newSession = true;
         }
         $pageChanged = $visitor->url !== $url;

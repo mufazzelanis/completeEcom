@@ -30,6 +30,7 @@
         'note' => (string) $order->admin_note,
         'copy' => $copyText,
         'courier' => $courierCheck?->toCheckPayload(),
+        'failsPayment' => \App\Services\OrderPaymentSync::enabled(),
         'urls' => [
             'status' => route('admin.orders.status', $order->id),
             'payment' => route('admin.orders.update', $order->id),
@@ -190,7 +191,7 @@
         <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold uppercase tracking-wide text-gray-500">Payment · {{ $methodLabel }}</span>
             @if($order->payment && $order->payment->status === 'pending_verification')
-                <a href="{{ route('admin.payments.show', $order->payment->id) }}" class="oq-mini" style="color:#ea580c">Verify →</a>
+                <a href="{{ route('admin.payments.show', $order->payment->id) }}" class="oq-mini" style="color:var(--ink-brand)">Verify →</a>
             @endif
         </div>
         @if($order->payment && ($order->payment->transaction_id || $order->payment->sender_number))
@@ -214,7 +215,7 @@
         <div class="mt-2 divide-y divide-gray-100 dark:divide-gray-800">
             @foreach($history as $h)
                 <button type="button" class="oq-hist" @click="$dispatch('oq-open', {{ $h->id }})">
-                    <span class="font-semibold" style="color:#ea580c">{{ $h->order_number }}</span>
+                    <span class="font-semibold" style="color:var(--ink-brand)">{{ $h->order_number }}</span>
                     <span class="text-gray-400 text-xs">{{ $h->created_at->timezone($tz)->format('d M y') }}</span>
                     <span class="ml-auto font-semibold text-gray-800 dark:text-gray-100">{{ $money($h->total) }}</span>
                     <span class="oq-st oq-st-{{ $h->status }}">{{ ucfirst($h->status) }}</span>
@@ -230,6 +231,9 @@
         <a href="{{ route('admin.orders.invoice', $order->id) }}" data-turbo="false" class="oq-btn">⬇ Invoice PDF</a>
         @if($order->guest_token)
             <button type="button" class="oq-btn" @click="copy(@js(route('guest.order.track', ['order_number' => $order->order_number, 'token' => $order->guest_token])), 'Tracking link copied')">🔗 Tracking link</button>
+        @endif
+        @if(auth()->user()->canRoute('admin.orders.destroy'))
+            <button type="button" class="oq-btn" style="color:#dc2626" @click="orderDelete({ ids: [cfg.id], label: '{{ $order->order_number }}', status })">🗑 Delete</button>
         @endif
     </div>
 </div>

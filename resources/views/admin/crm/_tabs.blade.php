@@ -1,20 +1,20 @@
 @php
-    $can = fn ($p) => auth()->user()->hasPermission($p);
+    $can = fn ($route) => auth()->user()->canRoute($route);
     $tabs = [
-        ['admin.crm.dashboard', 'Overview', 'admin.crm.dashboard', 'crm.view'],
-        ['admin.crm.contacts.index', 'Customers', 'admin.crm.contacts.*', 'crm.view'],
-        ['admin.crm.leads.index', 'Leads', 'admin.crm.leads.*', 'crm.view'],
-        ['admin.crm.tasks.index', 'Tasks', 'admin.crm.tasks.*', 'crm.view'],
-        ['admin.crm.segments.index', 'Segments', 'admin.crm.segments.*', 'crm.view'],
-        ['admin.crm.analytics', 'Analytics', 'admin.crm.analytics', 'crm.view'],
-        ['admin.crm.settings', 'Settings', 'admin.crm.settings', 'crm.manage'],
+        ['admin.crm.dashboard', 'Overview', 'admin.crm.dashboard'],
+        ['admin.crm.contacts.index', 'Customers', 'admin.crm.contacts.*'],
+        ['admin.crm.leads.index', 'Leads', 'admin.crm.leads.*'],
+        ['admin.crm.tasks.index', 'Tasks', 'admin.crm.tasks.*'],
+        ['admin.crm.segments.index', 'Segments', 'admin.crm.segments.*'],
+        ['admin.crm.analytics', 'Analytics', 'admin.crm.analytics'],
+        ['admin.crm.settings', 'Settings', 'admin.crm.settings'],
     ];
     $openTasks = \App\Models\Crm\CrmTask::open()->where('due_at', '<', now())->count();
 @endphp
 <div class="mb-5 -mx-1 overflow-x-auto scrollbar-hide">
     <div class="flex items-center gap-1.5 px-1 min-w-max">
-        @foreach($tabs as [$route, $label, $pattern, $perm])
-            @if($can($perm))
+        @foreach($tabs as [$route, $label, $pattern])
+            @if($can($route))
                 <a href="{{ route($route) }}"
                    class="px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition {{ request()->routeIs($pattern) ? 'bg-orange-600 text-white shadow-sm' : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200' }}">
                     {{ $label }}

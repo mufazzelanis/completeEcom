@@ -132,8 +132,13 @@
     // Alpine-computed total (quantity tier + delivery charge already applied), which a
     // generic shared tracker can't know; both sides use the same 'reached_form_' + visit-key
     // eventID so Meta still dedupes the pair. Only once.
-    var io = null, orderForm = document.getElementById('order-form');
-    if (orderForm && 'IntersectionObserver' in window) {
+    // This script sits in <head>, so the body (and #order-form) doesn't exist yet when it
+    // runs: wait for the DOM (full load) or for Turbo to render the new body.
+    var io = null;
+    function watchForm() {
+    var orderForm = document.getElementById('order-form');
+    if (done || io || !orderForm || !('IntersectionObserver' in window)) return;
+    {
         io = new IntersectionObserver(function (entries) {
             if (!entries[0].isIntersecting || formReached) return;
             formReached = true;
@@ -147,6 +152,9 @@
         }, { threshold: 0.3 });
         io.observe(orderForm);
     }
+    }
+    if (document.getElementById('order-form')) watchForm();
+    else document.addEventListener(document.readyState === 'loading' ? 'DOMContentLoaded' : 'turbo:load', watchForm, { once: true });
 
     measure();
 })();

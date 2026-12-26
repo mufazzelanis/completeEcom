@@ -18,7 +18,7 @@ class SettingController extends Controller
         'shipping', 'payment', 'orders', 'invoice',
         'email', 'sms', 'seo', 'social', 'notifications',
         'theme', 'security', 'maintenance', 'api', 'pages',
-        'facebook_pixel', 'google_ads', 'ads', 'fraud_checker', 'categories_display', 'shop_ranking',
+        'facebook_pixel', 'google_ads', 'ads', 'fraud_checker', 'categories_display', 'shop_ranking', 'performance',
     ];
 
     public function show(string $group = 'general')
@@ -117,6 +117,10 @@ class SettingController extends Controller
         }
 
         Setting::bust();
+
+        if ($group === 'performance') {
+            \App\Support\PageCache::flush(); // "Save & refresh all pages"
+        }
 
         // the homepage's title/description/brand come from these tabs — ask IndexNow engines to recrawl it
         if (in_array($group, ['seo', 'general', 'branding'], true)) {

@@ -3,7 +3,7 @@
 
 @php
     use App\Support\CrmUi as Ui;
-    $canManage = auth()->user()->hasPermission('crm.manage');
+    $canManage = auth()->user()->hasPermission('crm_segments.edit');
 @endphp
 
 @section('content')
@@ -31,7 +31,7 @@
                 <a href="{{ route('admin.crm.segments.show', $s) }}" class="text-indigo-600 hover:underline">View people</a>
                 <a href="{{ route('admin.crm.segments.export', $s) }}" data-turbo="false" class="text-gray-500 hover:underline">Export CSV</a>
                 @if($canManage)<a href="{{ route('admin.crm.segments.edit', $s) }}" class="text-gray-500 hover:underline">Edit</a>@endif
-                <span class="ml-auto text-gray-300">{{ $s->match === 'any' ? 'ANY rule' : 'ALL rules' }}</span>
+                <span class="ml-auto text-gray-500 dark:text-gray-400">{{ $s->match === 'any' ? 'ANY rule' : 'ALL rules' }}</span>
             </div>
         </div>
     @empty

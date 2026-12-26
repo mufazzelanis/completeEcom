@@ -4,7 +4,7 @@
 @php
     use App\Support\CrmUi as Ui;
     use App\Models\Crm\CrmActivity;
-    $canManage = auth()->user()->hasPermission('crm.manage');
+    $canManage = auth()->user()->hasPermission('crm_contacts.edit');
     $lc = Ui::lifecycle($contact->lifecycle_stage);
     $sel = 'w-full border border-gray-200 rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400';
     $waNumber = $contact->phone ? '88' . ltrim($contact->phone, '+') : null; // 01XXXXXXXXX → 8801XXXXXXXXX
@@ -207,7 +207,7 @@
                                                 @if($model->body)<p class="mt-1 text-sm text-gray-600 whitespace-pre-line">{{ $model->body }}</p>@endif
                                             </div>
                                             @if($canManage && ! $system)
-                                            <div class="flex items-center gap-1 text-xs text-gray-300">
+                                            <div class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                                                 <form method="POST" action="{{ route('admin.crm.activities.pin', $model) }}">@csrf<button title="Pin" class="hover:text-amber-500 px-1">📌</button></form>
                                                 <form method="POST" action="{{ route('admin.crm.activities.destroy', $model) }}" onsubmit="return confirm('Delete this entry?')">@csrf @method('DELETE')<button title="Delete" class="hover:text-red-500 px-1">✕</button></form>
                                             </div>

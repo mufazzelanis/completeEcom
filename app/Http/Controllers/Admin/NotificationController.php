@@ -57,6 +57,11 @@ class NotificationController extends Controller
             'is_active'  => 'boolean',
         ]);
 
+        // one template per event + channel + recipient (unique in the table)
+        if (NotificationTemplate::where($request->only('event_type', 'channel', 'recipient'))->exists()) {
+            return back()->withInput()->withErrors(['event_type' => 'A template for this event, channel and recipient already exists. Please edit that one.']);
+        }
+
         $data['is_active'] = $request->boolean('is_active', true);
 
         NotificationTemplate::create($data);

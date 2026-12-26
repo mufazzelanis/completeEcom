@@ -71,6 +71,9 @@ class NotificationDispatcher
         }
 
         foreach ($channels as $channel) {
+            if (! static::switchedOn($channel, $recipient, $eventType)) {
+                continue;
+            }
             if ($recipient === 'customer' && $user && $prefs) {
                 if (!$prefs->allows($channel, $group)) {
                     NotificationLog::create([
@@ -100,22 +103,44 @@ class NotificationDispatcher
                 continue;
             }
 
-            match ($channel) {
-                'email' => self::dispatchEmail(
-                    $emailChannel, $recipient, $user, $eventType, $template, $order
-                ),
-                'sms' => self::dispatchSms(
-                    $smsChannel, $recipient, $user, $eventType, $template
-                ),
-                'push' => self::dispatchPush(
-                    $pushChannel, $recipient, $user, $eventType, $template
-                ),
-                'whatsapp' => self::dispatchWhatsApp(
-                    $whatsappChannel, $recipient, $user, $eventType, $template
-                ),
-                default => null,
-            };
+            // one channel failing (a dead mail server, a bad gateway answer) must not stop the others
+            try {
+                match ($channel) {
+                    'email' => self::dispatchEmail(
+                        $emailChannel, $recipient, $user, $eventType, $template, $order
+                    ),
+                    'sms' => self::dispatchSms(
+                        $smsChannel, $recipient, $user, $eventType, $template
+                    ),
+                    'push' => self::dispatchPush(
+                        $pushChannel, $recipient, $user, $eventType, $template, $vars['url'] ?? null
+                    ),
+                    'whatsapp' => self::dispatchWhatsApp(
+                        $whatsappChannel, $recipient, $user, $eventType, $template
+                    ),
+                    default => null,
+                };
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
+    }
+
+    /**
+     * Settings → Notifications: the switch of the channel and, for emails to the shop, the tick of the
+     * event. Codes (OTP), reminders and messages an admin sends by hand do not come through here.
+     */
+    public static function switchedOn(string $channel, string $recipient, string $eventType): bool
+    {
+        if ((string) setting("{$channel}_notifications_enabled", '1') !== '1') {
+            return false;
+        }
+        if ($recipient !== 'admin' || $channel !== 'email') {
+            return true;
+        }
+        $event = $eventType === 'ticket_reply_received' ? 'new_ticket' : $eventType;
+
+        return (string) setting("notify_{$event}", '1') === '1';
     }
 
     /** Every placeholder value for a template: the defaults, the order's, then the caller's own (which win). */
@@ -188,7 +213,8 @@ class NotificationDispatcher
         string $recipient,
         ?User $user,
         string $eventType,
-        array $template
+        array $template,
+        ?string $url = null
     ): void {
         if ($recipient === 'admin') {
             // Admin push would go to a special admin device token if configured
@@ -204,6 +230,7 @@ class NotificationDispatcher
             $eventType,
             $template['push_title'] ?? $template['subject'] ?? '',
             $template['body'],
+            $url,
         );
     }
 

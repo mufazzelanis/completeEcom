@@ -3,7 +3,7 @@
 
 @php
     use App\Models\Crm\CrmTask;
-    $canManage = auth()->user()->hasPermission('crm.manage');
+    $canManage = auth()->user()->hasPermission('crm_tasks.edit');
     $sel = 'w-full border border-gray-200 rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400';
     $prio = ['urgent' => 'bg-red-100 text-red-700', 'high' => 'bg-orange-100 text-orange-700', 'normal' => 'bg-gray-100 text-gray-600', 'low' => 'bg-blue-100 text-blue-700'];
 @endphp

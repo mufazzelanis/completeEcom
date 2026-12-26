@@ -13,6 +13,8 @@
     @endif
 </div>
 
+@include('partials.push.opt-in', ['class' => 'mb-5'])
+
 {{-- This page had no dark: variants at all — harmless on its own, except the site-wide
      dark-mode retrofit (resources/css/app.css) already recolors bare `text-gray-800` to a
      light gray for dark mode generally, on the assumption a page's own background goes dark

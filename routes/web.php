@@ -112,7 +112,7 @@ Route::post('/email-test', [\App\Http\Controllers\EmailPreviewController::class,
     ->middleware('throttle:5,1,post-email-test')
     ->name('email-test');
 // Live-visitor heartbeat from storefront pages (Admin → Live Visitors)
-Route::post('/live/ping', [\App\Http\Controllers\LiveVisitorController::class, 'ping'])->middleware('throttle:60,1,post-live-ping')->name('live.ping');
+Route::post('/live/ping', [\App\Http\Controllers\LiveVisitorController::class, 'ping'])->middleware('throttle:live-ping')->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)->name('live.ping');
 
 // SEO: sitemap + robots.txt (public/robots.txt removed so this route is actually reached)
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -188,6 +188,12 @@ Route::get('/favicon.ico', fn () => ($u = setting_file_url('favicon') ?: setting
 // Admin alerts service worker (phone push) — public for the same reason as the manifests
 // above; served from /admin/ so its scope is the admin panel only, never the storefront.
 Route::get('/admin/sw.js', [AdminAlertController::class, 'serviceWorker'])->name('admin.sw');
+// The same for customers' order notifications; scope /push/ (no pages live there)
+Route::get('/push/sw.js', [\App\Http\Controllers\CustomerPushController::class, 'serviceWorker'])->name('push.sw');
+Route::middleware(['auth', 'throttle:20,1,post-push'])->group(function () {
+    Route::post('/push/subscribe', [\App\Http\Controllers\CustomerPushController::class, 'subscribe'])->name('push.subscribe');
+    Route::post('/push/unsubscribe', [\App\Http\Controllers\CustomerPushController::class, 'unsubscribe'])->name('push.unsubscribe');
+});
 
 // Deliberately outside every auth/admin middleware group — this exists precisely for the
 // moment admin login itself is misbehaving right after a deploy (stale OPcache/route/config
@@ -406,7 +412,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Admin Routes
-Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware\AdminIdleLogout::class, 'admin'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware\AdminIdleLogout::class, 'admin', \App\Http\Middleware\AdminAccess::class])->group(function () {
     // dashboard.view existed as a permission since this project's RBAC was first built
     // but was never actually checked anywhere — every account with plain admin-panel
     // access saw full site revenue/order stats regardless of what was granted to its role.
@@ -539,11 +545,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
     // permission check at all beyond the base ['auth','admin'] group — only destroy had
     // one. Any account with plain admin-panel access, regardless of granted permissions,
     // could view and edit every order on the site.
+    // Trash — before the orders/{order} wildcard below, like orders/create.
+    Route::get('orders/trash', [\App\Http\Controllers\Admin\OrderTrashController::class, 'index'])->middleware('permission:orders.delete')->name('orders.trash');
+    Route::post('orders/trash/restore', [\App\Http\Controllers\Admin\OrderTrashController::class, 'restore'])->middleware('permission:orders.restore')->name('orders.trash.restore');
+    Route::delete('orders/trash/purge', [\App\Http\Controllers\Admin\OrderTrashController::class, 'purge'])->middleware('permission:orders.purge')->name('orders.trash.purge');
+    Route::post('orders/bulk-delete', [\App\Http\Controllers\Admin\OrderTrashController::class, 'destroy'])->middleware('permission:orders.delete')->name('orders.bulk-delete');
     Route::get('orders/create', [AdminOrderController::class, 'create'])->middleware('permission:orders.update')->name('orders.create');
     Route::post('orders', [AdminOrderController::class, 'store'])->middleware('permission:orders.update')->name('orders.store');
     Route::resource('orders', AdminOrderController::class)->only(['index', 'show'])->middleware('permission:orders.view');
     Route::resource('orders', AdminOrderController::class)->only(['update'])->middleware('permission:orders.update');
-    Route::delete('orders/{order}', [AdminOrderController::class, 'destroy'])->middleware('permission:orders.delete')->name('orders.destroy');
+    Route::delete('orders/{order}', [\App\Http\Controllers\Admin\OrderTrashController::class, 'destroy'])->middleware('permission:orders.delete')->name('orders.destroy');
     Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->middleware('permission:orders.update')->name('orders.status');
     Route::get('orders/{order}/quick', [AdminOrderController::class, 'quick'])->middleware('permission:orders.view')->name('orders.quick');
     Route::patch('orders/{order}/note', [AdminOrderController::class, 'note'])->middleware('permission:orders.update')->name('orders.note');
@@ -559,8 +570,15 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
     Route::resource('users', AdminUserController::class)->only(['edit', 'update'])->middleware('permission:users.edit');
     Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->middleware('permission:users.delete')->name('users.destroy');
     // Roles & Permissions management is itself the privilege-escalation surface —
-    // require users.manage_roles (which manager is NOT granted by default).
-    Route::resource('roles', AdminRoleController::class)->except(['show'])->middleware('permission:users.manage_roles');
+    // each action has its own permission (roles.view/create/edit/delete/audit, users.access),
+    // checked by AdminAccess from PermissionCatalog; a non-admin can never give more than they have.
+    Route::post('roles/{role}/clone', [AdminRoleController::class, 'clone'])->name('roles.clone');
+    Route::post('roles/{role}/toggle', [AdminRoleController::class, 'toggle'])->name('roles.toggle');
+    Route::resource('roles', AdminRoleController::class)->except(['show']);
+    Route::get('access/matrix', [AdminRoleController::class, 'matrix'])->name('access.matrix');
+    Route::get('access/history', [AdminRoleController::class, 'history'])->name('access.audit');
+    Route::get('users/{user}/access', [\App\Http\Controllers\Admin\UserAccessController::class, 'edit'])->name('users.access');
+    Route::put('users/{user}/access', [\App\Http\Controllers\Admin\UserAccessController::class, 'update'])->name('users.access.update');
     // Same create-before-show ordering requirement as the categories/products splits above.
     Route::resource('coupons', AdminCouponController::class)->only(['create', 'store'])->middleware('permission:coupons.create');
     Route::resource('coupons', AdminCouponController::class)->only(['index', 'show'])->middleware('permission:coupons.view');
@@ -780,23 +798,32 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
     });
     // Reports & Analytics
     Route::prefix('reports')->name('reports.')->middleware('permission:reports.view')->group(function () {
-        Route::get('/', [AdminReportController::class, 'index'])->name('index');
-        Route::get('/sales', [AdminReportController::class, 'sales'])->name('sales');
-        Route::get('/revenue', [AdminReportController::class, 'revenue'])->name('revenue');
-        Route::get('/products', [AdminReportController::class, 'products'])->name('products');
-        Route::get('/customers', [AdminReportController::class, 'customers'])->name('customers');
-        Route::get('/inventory', [AdminReportController::class, 'inventory'])->name('inventory');
-        Route::get('/orders', [AdminReportController::class, 'orders'])->name('orders');
-        Route::get('/payments', [AdminReportController::class, 'payments'])->name('payments');
-        Route::get('/marketing', [AdminReportController::class, 'marketing'])->name('marketing');
-        Route::get('/shipping', [AdminReportController::class, 'shipping'])->name('shipping');
-        Route::get('/returns', [AdminReportController::class, 'returns'])->name('returns');
-        // Excel downloads
+        // Report Center (app/Reports): overview, one page per report, export (csv / xlsx / print)
+        Route::get('/', [\App\Http\Controllers\Admin\ReportCenterController::class, 'index'])->name('index');
+        Route::post('/rebuild', [\App\Http\Controllers\Admin\ReportCenterController::class, 'rebuild'])->middleware('throttle:6,1')->name('rebuild');
+        // Legacy multi-sheet Excel downloads (kept; linked from older bookmarks)
         Route::get('/sales/download', [AdminReportController::class, 'downloadSales'])->name('sales.download');
         Route::get('/revenue/download', [AdminReportController::class, 'downloadRevenue'])->name('revenue.download');
         Route::get('/products/download', [AdminReportController::class, 'downloadProducts'])->name('products.download');
         Route::get('/customers/download', [AdminReportController::class, 'downloadCustomers'])->name('customers.download');
         Route::get('/inventory/download', [AdminReportController::class, 'downloadInventory'])->name('inventory.download');
+        // Old report page names → their new home (links elsewhere still use these names)
+        Route::redirect('/revenue', '/admin/reports/sales/profit-loss')->name('revenue');
+        Route::redirect('/payments', '/admin/reports/finance/online-payment')->name('payments');
+        Route::redirect('/shipping', '/admin/reports/delivery/courier-performance')->name('shipping');
+        foreach (['sales', 'orders', 'products', 'inventory', 'customers', 'marketing', 'returns'] as $legacy) {
+            Route::get("/{$legacy}", [\App\Http\Controllers\Admin\ReportCenterController::class, 'category'])->defaults('category', $legacy)->name($legacy);
+        }
+        Route::get('/{category}/{report}/export', [\App\Http\Controllers\Admin\ReportCenterController::class, 'export'])->middleware('throttle:30,1')->name('export');
+        Route::get('/{category}/{report}', [\App\Http\Controllers\Admin\ReportCenterController::class, 'show'])->name('show');
+        Route::get('/{category}', [\App\Http\Controllers\Admin\ReportCenterController::class, 'category'])->name('category');
+    });
+
+    // Business expenses (Expense + Profit & Loss reports) and their types
+    Route::middleware('permission:expenses.manage')->group(function () {
+        Route::resource('expenses', \App\Http\Controllers\Admin\ExpenseController::class)->except(['show', 'create']);
+        Route::post('expense-categories', [\App\Http\Controllers\Admin\ExpenseController::class, 'storeCategory'])->name('expense-categories.store');
+        Route::delete('expense-categories/{expenseCategory}', [\App\Http\Controllers\Admin\ExpenseController::class, 'destroyCategory'])->name('expense-categories.destroy');
     });
 
     // Order invoice PDF + fraud re-check
@@ -865,7 +892,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', \App\Http\Middleware
     Route::get('live-visitors', [\App\Http\Controllers\Admin\LiveVisitorController::class, 'index'])->middleware('permission:dashboard.view')->name('live-visitors.index');
     Route::get('live-visitors/feed', [\App\Http\Controllers\Admin\LiveVisitorController::class, 'feed'])->middleware('permission:dashboard.view')->name('live-visitors.feed');
     Route::get('live-visitors/fb-events', [\App\Http\Controllers\Admin\LiveFacebookEventsController::class, 'stream'])->middleware('permission:dashboard.view')->name('live-visitors.fb-events');
-    route::get('live-visitors/summary', [\App\Http\Controllers\Admin\LiveVisitorController::class, 'summary'])->middleware('permission:dashboard.view')->name('live-visitors.summary');
+    Route::get('live-visitors/summary', [\App\Http\Controllers\Admin\LiveVisitorController::class, 'summary'])->middleware('permission:dashboard.view')->name('live-visitors.summary');
     Route::get('facebook-conversion-logs', [AdminFacebookConversionLogController::class, 'index'])->middleware('permission:dashboard.view')->name('facebook-conversion-logs.index');
 
     // CMS — Blog, AI Blog, Banners, Pages, Landing Pages, FAQs, Marketing overview,

@@ -192,6 +192,39 @@
         // visited would stay open forever and the sidebar would slowly turn back into one long list.
         var pin = function () { store('localStorage', OPEN_KEY, pinned); };
 
+        // "Find in menu": shows matching links (and every link of a group whose title matches)
+        // with their groups open, without touching which groups are pinned. Enter opens the first.
+        var filter = nav.querySelector('[data-nav-filter]');
+        if (filter) {
+            var links = [].slice.call(nav.querySelectorAll('a'));
+            var applyFilter = function () {
+                var q = filter.value.trim().toLowerCase(), found = 0;
+                if (!q) {
+                    nav.removeAttribute('data-filtering');
+                    return;
+                }
+                links.forEach(function (a) {
+                    var g = a.closest('[data-nav-group]');
+                    var title = g ? g.querySelector('.admin-nav-group__title').textContent : '';
+                    var hit = (a.textContent + ' ' + title).toLowerCase().indexOf(q) !== -1;
+                    a.classList.toggle('sb-nomatch', !hit);
+                    if (hit) found++;
+                });
+                groups.forEach(function (g) { g.classList.toggle('sb-nomatch', !g.querySelector('a:not(.sb-nomatch)')); });
+                nav.setAttribute('data-filtering', found ? '1' : 'none');
+                nav.scrollTop = 0;
+            };
+            filter.addEventListener('input', applyFilter);
+            filter.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { filter.value = ''; applyFilter(); }
+                if (e.key === 'Enter' && filter.value.trim()) {
+                    e.preventDefault();
+                    var first = nav.querySelector('a:not(.sb-nomatch)');
+                    if (first && nav.getAttribute('data-filtering') === '1') first.click();
+                }
+            });
+        }
+
         nav.addEventListener('click', function (event) {
             var head = event.target.closest('.admin-nav-group__head');
             if (head) {

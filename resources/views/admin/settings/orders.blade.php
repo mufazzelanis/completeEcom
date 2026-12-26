@@ -45,6 +45,13 @@
             <span class="text-sm text-gray-700">Allow Guest Checkout</span>
         </label>
     </div>
+    <label class="flex items-start gap-2 cursor-pointer pt-2 border-t">
+        <input type="hidden" name="cancel_fails_payment" value="0">
+        <input type="checkbox" name="cancel_fails_payment" value="1" class="rounded text-orange-600 mt-0.5"
+               @checked(setting('cancel_fails_payment','1') == '1')>
+        <span><span class="text-sm text-gray-700">Cancelling an order marks its unpaid payment as failed</span>
+        <span class="block text-xs text-gray-500 mt-0.5">Works everywhere an order can be cancelled. Re-opening the order puts the payment back to pending. A paid order stays “paid” and is listed under “Refund due”.</span></span>
+    </label>
 </div>
 
 {{-- Pre-orders: out-of-stock products get a "Pre-order" button — the shopper pays only the

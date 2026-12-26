@@ -91,9 +91,20 @@ document.addEventListener('turbo:load', () => {
 //     the component they belong to. Turbo's page-cache snapshot would keep copies of them
 //     without that component, and showing the snapshot (back to the home page, etc.) made
 //     Alpine evaluate them scope-less — a burst of "panel / top / seen is not defined"
-//     errors. They are rebuilt from the template on render anyway, so drop them first.
+//     errors. The rows made by x-for / x-if have the same problem: pressing Back showed the old
+//     copies next to the new ones ("s is not defined" in the search box). All of them are rebuilt
+//     from their template, so they are marked here and dropped from the snapshot when it is shown.
+//     Not removed right away: a #section link also caches the page, and that page stays on screen.
 document.addEventListener('turbo:before-cache', () => {
-    [...document.body.children].forEach((el) => { if (el._x_teleportBack) el.remove(); });
+    const mark = (el) => el?.setAttribute?.('data-alpine-made', '');
+    [...document.body.children].forEach((el) => { if (el._x_teleportBack) mark(el); });
+    document.querySelectorAll('template').forEach((tpl) => {
+        if (tpl._x_lookup) (tpl._x_lookup instanceof Map ? [...tpl._x_lookup.values()] : Object.values(tpl._x_lookup)).forEach(mark);
+        mark(tpl._x_currentIfEl);
+    });
+});
+document.addEventListener('turbo:before-render', (e) => {
+    e.detail.newBody?.querySelectorAll('[data-alpine-made]').forEach((el) => el.remove());
 });
 
 // 2. Each layout's own pre-paint <script> (in <head>, evaluated before first
@@ -252,3 +263,14 @@ document.addEventListener('turbo:load', () => {
     else if (action === 'replace' && previousKey === scrollKey && !box.hasAttribute('data-has-errors')) top = scrollMemory.get(previousKey);
     if (top) requestAnimationFrame(() => { box.scrollTop = top; });
 });
+
+// 7. A required or wrong field inside a closed section: the browser refuses to submit and, as it
+//    can't point at a hidden field, says nothing — Save looked dead. Open the section, or name the field.
+document.addEventListener('invalid', (e) => {
+    const field = e.target;
+    for (let d = field.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+    if (field.offsetParent || field.type === 'hidden' || field.form?.querySelector(':invalid') !== field) return;
+    const label = (field.labels?.[0] || field.parentElement?.querySelector('label'))?.textContent.trim().replace(/\s+/g, ' ')
+        || (field.name || 'field').replace(/[_[\]]+/g, ' ').trim();
+    alert(`${label}: ${field.validationMessage}`);
+}, true);

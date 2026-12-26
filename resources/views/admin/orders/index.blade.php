@@ -17,6 +17,7 @@
     $allCount = $statusCounts->sum();
     $ranges = ['' => 'Any time', 'today' => 'Today', 'yesterday' => 'Yesterday', '7d' => 'Last 7 days', '30d' => 'Last 30 days', 'month' => 'This month', 'custom' => 'Custom dates…'];
     $range = request('range') ?: (request('from') || request('to') ? 'custom' : '');
+    $canDelete = auth()->user()->canRoute('admin.orders.destroy');
     $chips = array_filter([
         'search' => request('search') ? '“' . request('search') . '”' : null,
         'range' => request('range') ? $ranges[request('range')] ?? null : null,
@@ -27,37 +28,38 @@
         'fraud' => request('fraud') ? 'Fraud flagged' : null,
         'preorder' => request('preorder') ? 'Pre-orders' : null,
         'source' => request('source') ? ucfirst(request('source')) . ' orders' : null,
+        'refund' => request('refund') === 'due' ? 'Refund due' : null,
         'remark' => ['due' => '⏰ Call back due', 'none' => '💬 No remark yet'][request('remark')] ?? null,
     ]);
 @endphp
 
 <style>
-    .ob-stat { display: flex; flex-direction: column; gap: .1rem; padding: .8rem 1rem; border-radius: 1rem; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); border: 1px solid #f1f5f9; min-width: 0; transition: transform .15s, box-shadow .15s; }
+    .ob-stat { display: flex; flex-direction: column; gap: .1rem; padding: .8rem 1rem; border-radius: 1rem; background: var(--a-card); box-shadow: 0 1px 2px rgba(0,0,0,.04); border: 1px solid var(--a-line); min-width: 0; transition: transform .15s, box-shadow .15s; }
     a.ob-stat:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,.06); }
     .ob-stat b { font-size: 1.25rem; font-weight: 800; color: #111827; line-height: 1.2; }
-    .ob-stat span { font-size: .72rem; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+    .ob-stat span { font-size: .76rem; color: var(--a-mute); font-weight: 600; }
     .ob-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
     .ob-tabs { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .ob-tabs::-webkit-scrollbar { display: none; }
-    .ob-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border-radius: 999px; font-size: .85rem; font-weight: 600; color: #4b5563; background: #fff; border: 1px solid #e5e7eb; white-space: nowrap; }
-    .ob-tab:hover { border-color: #fdba74; }
-    .ob-tab.is-on { background: #111827; color: #fff; border-color: #111827; }
+    .ob-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border-radius: 999px; font-size: .85rem; font-weight: 600; color: var(--a-ink-2); background: var(--a-card); border: 1px solid var(--a-line); white-space: nowrap; }
+    .ob-tab:hover { border-color: var(--a-brand); }
+    .ob-tab.is-on { background: var(--a-tint-2); color: var(--ink-brand); border-color: transparent; }
     .ob-tab i { font-style: normal; font-size: .72rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; background: #f3f4f6; color: #374151; }
-    .ob-tab.is-on i { background: rgba(255,255,255,.2); color: #fff; }
+    .ob-tab.is-on i { background: rgb(var(--brand-btn)); color: #fff; }
     .ob-tab-sep { flex-shrink: 0; width: 1px; margin: .3rem .2rem; background: #e5e7eb; }
     .dark .ob-tab-sep { background: #374151; }
     .ob-in { border: 1px solid #e5e7eb; background: #f9fafb; color: #1f2937; border-radius: .75rem; padding: .5rem .75rem; font-size: .875rem; }
-    .ob-in:focus { outline: none; border-color: #fb923c; box-shadow: 0 0 0 3px rgba(249,115,22,.12); }
-    .ob-in.is-set { border-color: #fdba74; background: #fff7ed; color: #9a3412; font-weight: 600; }
-    .ob-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .35rem .2rem .65rem; border-radius: 999px; background: #fff7ed; color: #c2410c; font-size: .75rem; font-weight: 600; }
+    .ob-in:focus { outline: none; }
+    .ob-in.is-set { border-color: var(--a-brand); background: var(--a-tint); color: var(--ink-brand); font-weight: 600; }
+    .ob-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .35rem .2rem .65rem; border-radius: 999px; background: var(--a-tint); color: var(--ink-brand); font-size: .75rem; font-weight: 600; }
     .ob-chip a { width: 1.1rem; height: 1.1rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; }
-    .ob-chip a:hover { background: #fed7aa; }
+    .ob-chip a:hover { background: var(--a-tint-2); }
     .ob-row { cursor: pointer; }
-    .ob-row:hover { background: #fffaf5; }
-    .ob-row.is-open { background: #fff7ed; box-shadow: inset 3px 0 0 #f97316; }
-    .ob-row.is-sel { background: #eff6ff; }
-    .ob-eye { width: 2.1rem; height: 2.1rem; border-radius: .7rem; display: inline-flex; align-items: center; justify-content: center; color: #ea580c; background: #fff7ed; transition: background-color .15s, transform .15s; }
-    .ob-eye:hover { background: #ffedd5; transform: scale(1.06); }
+    .ob-row:hover { background: var(--a-soft); }
+    .ob-row.is-open { background: var(--a-tint); box-shadow: inset 3px 0 0 var(--a-brand); }
+    .ob-row.is-sel { background: var(--a-tint); }
+    .ob-eye { width: 2.1rem; height: 2.1rem; border-radius: .7rem; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-brand); background: var(--a-tint); transition: background-color .15s, transform .15s; }
+    .ob-eye:hover { background: var(--a-tint-2); transform: scale(1.06); }
     .ob-thumbs { display: flex; margin-top: .3rem; }
     .ob-thumbs img, .ob-thumbs span { width: 1.6rem; height: 1.6rem; border-radius: .45rem; object-fit: cover; border: 2px solid #fff; background: #f3f4f6; margin-left: -.35rem; font-size: .65rem; font-weight: 700; color: #6b7280; display: inline-flex; align-items: center; justify-content: center; }
     .ob-thumbs > :first-child { margin-left: 0; }
@@ -68,26 +70,17 @@
     .ob-only-m { display: none; }
 
 
-    .dark .ob-stat, .dark .ob-tab, .dark .oq-card, .dark .ob-bar, .dark .oq-btn, .dark .ob-bulk button { background: #111827; border-color: #1f2937; }
+    .dark .oq-card, .dark .ob-bar, .dark .oq-btn, .dark .ob-bulk button { background: #111827; border-color: #1f2937; }
     .dark .ob-stat b, .dark .oq-num, .dark .oq-name, .dark .oq-stats b, .dark .oq-sum dd, .dark .oq-sum .oq-total dt, .dark .oq-sum .oq-total dd { color: #f9fafb; }
-    .dark .ob-tab, .dark .oq-btn { color: #d1d5db; }
-    .dark .ob-tab.is-on { background: #f97316; border-color: #f97316; }
-    .dark .ob-in, .dark .oq-textarea { background: #1f2937; border-color: #374151; color: #f3f4f6; }
+    .dark .oq-btn { color: #d1d5db; }
+    .dark .ob-in:not(.is-set), .dark .oq-textarea { background: #1f2937; border-color: #374151; color: #f3f4f6; }
     .dark .ob-panel { background: #030712; }
     .dark .oq-stats div, .dark .oq-act, .dark .oq-thumb, .dark .oq-seg { background: #1f2937; border-color: #374151; color: #e5e7eb; }
     .dark .oq-seg button.is-on { background: #374151; }
-    .dark .ob-row:hover { background: rgba(249,115,22,.06); }
-    .dark .ob-row.is-open { background: rgba(249,115,22,.1); }
     .dark .oq-dot { background: #111827; }
-    .dark .ob-row.is-sel { background: rgba(59,130,246,.12); }
-    .dark .ob-eye { background: rgba(249,115,22,.12); color: #fb923c; }
-    .dark .ob-eye:hover { background: rgba(249,115,22,.22); }
     .dark .ob-thumbs img, .dark .ob-thumbs span { border-color: #111827; background: #1f2937; }
     .dark .ob-bulk button:hover { border-color: #6b7280; }
     .dark .ob-tab:not(.is-on) i { background: #1f2937; color: #d1d5db; }
-    .dark .ob-chip { background: rgba(249,115,22,.12); color: #fdba74; }
-    .dark .ob-chip a:hover { background: rgba(249,115,22,.25); }
-    .dark .ob-in.is-set { border-color: #c2410c; color: #fdba74; }
     .dark .ob-table tr.ob-row { border-bottom-color: #1f2937; }
 
     @media (max-width: 1023px) { .ob-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -127,13 +120,13 @@
             toggle(id) { this.selected = this.selected.includes(id) ? this.selected.filter(i => i !== id) : [...this.selected, id]; },
             async bulk(status) {
                 if (!this.selected.length || this.busy) return;
-                if (['cancelled', 'refunded'].includes(status) && !(await showConfirmModal('Mark ' + this.selected.length + ' order(s) as ' + status + '? Stock is put back for them.'))) return;
+                if (['cancelled', 'refunded'].includes(status) && !(await showConfirmModal('Mark ' + this.selected.length + ' order(s) as ' + status + '? Stock is put back for them.' + (status === 'cancelled' && cfg.failsPayment ? ' Unpaid payments are marked failed.' : '')))) return;
                 this.busy = true;
                 try {
                     const r = await fetch(cfg.bulkUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ ids: this.selected, status }) });
                     const d = await r.json().catch(() => ({}));
                     if (!r.ok) throw new Error(d.message || 'Bulk update failed.');
-                    this.selected.forEach(id => window.dispatchEvent(new CustomEvent('order-updated', { detail: { id, status } })));
+                    this.selected.forEach(id => window.dispatchEvent(new CustomEvent('order-updated', { detail: { id, status, payment_status: (d.payments || {})[id] } })));
                     this.selected = [];
                     ordersListToast(true, d.message);
                 } catch (e) { ordersListToast(false, e.message); } finally { this.busy = false; }
@@ -143,12 +136,12 @@
 </script>
 @include('admin.orders._quickview', ['part' => 'assets'])
 
-<div x-data="orderBoard(@js(['ids' => $orders->pluck('id'), 'quickUrl' => route('admin.orders.quick', '__ID__'), 'bulkUrl' => route('admin.orders.bulk-status')]))"
+<div x-data="orderBoard(@js(['ids' => $orders->pluck('id'), 'quickUrl' => route('admin.orders.quick', '__ID__'), 'bulkUrl' => route('admin.orders.bulk-status'), 'failsPayment' => \App\Services\OrderPaymentSync::enabled()]))"
      @keydown.window="key($event)" @keydown.escape.window="close()" @oq-open="show($event.detail)">
 
 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
     <div>
-        <h1 class="text-xl font-bold text-gray-900 dark:text-white">Orders</h1>
+        <h1 class="a-title">Orders</h1>
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ number_format($orders->total()) }} order{{ $orders->total() === 1 ? '' : 's' }} found · tap 👁 or a row for the quick view</p>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
@@ -159,10 +152,11 @@
             Fraud Flagged <span class="bg-red-600 text-white text-xs px-1.5 py-0.5 rounded-full font-bold">{{ $flaggedCount }}</span>
         </a>
         @endif
-        <a href="{{ route('admin.orders.create') }}" class="group relative overflow-hidden flex items-center gap-1.5 bg-gradient-to-br from-orange-500 to-orange-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-md hover:shadow-lg transition-shadow">
-            <span class="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-white/25 -translate-x-[150%] group-hover:translate-x-[350%] transition-transform duration-700 ease-out"></span>
-            <svg class="relative w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span class="relative">Create Order</span>
+        @if(auth()->user()->canRoute('admin.orders.trash'))
+        <a href="{{ route('admin.orders.trash') }}" class="a-btn"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg><span>Deleted</span></a>
+        @endif
+        <a href="{{ route('admin.orders.create') }}" class="a-btn is-primary">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14m7-7H5"/></svg>Create order
         </a>
     </div>
 </div>
@@ -194,6 +188,11 @@
     <a href="{{ $rm === 'none' ? $link([], ['remark', 'status']) : $link(['remark' => 'none', 'status' => 'pending']) }}" class="ob-tab {{ $rm === 'none' ? 'is-on' : '' }}" title="Pending orders with no remark yet — nobody has called them">
         💬 No remark yet <i>{{ number_format($summary['no_remark']) }}</i>
     </a>
+    @if($summary['refund_due'] || request('refund') === 'due')
+    <a href="{{ request('refund') === 'due' ? $link([], ['refund']) : $link(['refund' => 'due'], ['status', 'remark']) }}" class="ob-tab {{ request('refund') === 'due' ? 'is-on' : '' }}" title="Cancelled orders the customer has already paid for">
+        ↩ Refund due <i>{{ number_format($summary['refund_due']) }}</i>
+    </a>
+    @endif
 </div>
 
 {{-- Filters — apply as soon as one changes; remembered until "Clear" --}}
@@ -202,6 +201,7 @@
       class="ob-filters flex items-center flex-wrap gap-2 mb-3 bg-white dark:bg-gray-900 ring-1 ring-gray-100 dark:ring-gray-800 rounded-2xl shadow-sm p-3">
     @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
     @if(request('fraud'))<input type="hidden" name="fraud" value="1">@endif
+    @if(request('refund'))<input type="hidden" name="refund" value="{{ request('refund') }}">@endif
     @if(request('remark'))<input type="hidden" name="remark" value="{{ request('remark') }}">@endif
     <div class="relative flex-1 ob-search" style="min-width: 14rem;">
         <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -256,13 +256,16 @@
 @endif
 
 {{-- Bulk bar --}}
-<div x-show="selected.length" x-cloak class="ob-bulk mb-3 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-900 rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2" :class="busy && 'ob-loading'">
-    <span class="text-sm font-bold text-blue-800 dark:text-blue-300" x-text="selected.length + ' selected'"></span>
+<div x-show="selected.length" x-cloak class="ob-bulk mb-3 a-card px-4 py-3 flex flex-wrap items-center gap-2" :class="busy && 'ob-loading'">
+    <span class="text-sm font-bold text-gray-900" x-text="selected.length + ' selected'"></span>
     <span class="text-xs text-gray-500 mr-1">Mark as:</span>
     <button type="button" @click="bulk('processing')" style="color:#2563eb">✓ Confirmed</button>
     <button type="button" @click="bulk('shipped')" style="color:#7c3aed">🚚 Shipped</button>
     <button type="button" @click="bulk('delivered')" style="color:#059669">🎉 Delivered</button>
     <button type="button" @click="bulk('cancelled')" style="color:#dc2626">✖ Cancelled</button>
+    @if($canDelete)
+    <button type="button" @click="orderDelete({ ids: [...selected] })" style="color:#dc2626">🗑 Delete</button>
+    @endif
     <button type="button" @click="selected = []" class="ml-auto" style="border:0;background:transparent;color:#6b7280">Clear</button>
 </div>
 
@@ -292,7 +295,7 @@
                     $avatarColor = $avatarPalette[crc32($custName) % count($avatarPalette)];
                     $created = $order->created_at->timezone($tz);
                 @endphp
-                <tr class="ob-row transition" data-id="{{ $order->id }}" @click="rowClick($event, +$el.dataset.id)"
+                <tr class="ob-row transition" data-id="{{ $order->id }}" data-status="{{ $order->status }}" @order-updated.window="if ($event.detail.id === {{ $order->id }} && $event.detail.status) $el.dataset.status = $event.detail.status" @click="rowClick($event, +$el.dataset.id)"
                     :class="{ 'is-open': current === +$el.dataset.id, 'is-sel': selected.includes(+$el.dataset.id) }">
                     <td class="ob-c-chk pl-5 pr-2 py-4">
                         <input type="checkbox" class="rounded" aria-label="Select {{ $order->order_number }}"
@@ -408,6 +411,10 @@
                             <a href="{{ route('admin.orders.invoice', $order->id) }}" data-turbo="false" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition" title="Download Invoice PDF">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                             </a>
+                            @if($canDelete)
+                            <button type="button" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 transition" title="Delete order" aria-label="Delete {{ $order->order_number }}"
+                                    @click="orderDelete({ ids: [+$el.closest('tr').dataset.id], label: '{{ $order->order_number }}', status: $el.closest('tr').dataset.status })"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -444,7 +451,7 @@
         cancelled:  'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-400',
         refunded:   'bg-gray-100 text-gray-800 dark:bg-gray-500/15 dark:text-gray-400',
     };
-    window.STATUS_OPTIONS = { pending: 'Pending', processing: 'Processing', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' };
+    window.STATUS_OPTIONS = { pending: 'Pending', processing: 'Confirmed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded' };
     window.PAYMENT_OPTIONS = { pending: 'Pending', paid: 'Paid', failed: 'Failed', refunded: 'Refunded' };
     window.PAYMENT_BADGE_CLASSES = {
         pending:  'bg-yellow-100 text-yellow-800 dark:bg-yellow-500/15 dark:text-yellow-400',
@@ -465,22 +472,49 @@
             badgeMap,
             panelTop: 0,
             panelLeft: 0,
+            row: null,
+            // declared here so each row has its own; undeclared ones would land on the shared outer x-data
+            btn: null,
+            follow: null,
+            onKey: null,
             toggle(event) {
                 if (this.saving) return;
                 this.open ? this.close() : this.openMenu(event);
             },
             openMenu(event) {
-                const rect = event.currentTarget.getBoundingClientRect();
-                this.panelTop = rect.bottom + 6;
-                this.panelLeft = rect.left;
+                this.btn = event.currentTarget;
+                this.place();
+                // capture: the page scrolls inside <main>, whose scroll event doesn't bubble
+                this.follow = this.follow || (() => this.place());
+                this.onKey = this.onKey || ((e) => { if (e.key === 'Escape') this.close(); });
+                document.addEventListener('scroll', this.follow, { capture: true, passive: true });
+                window.addEventListener('resize', this.follow);
+                document.addEventListener('keydown', this.onKey);
+                // kept now: the clicked menu item is gone from the page by the time the answer arrives
+                this.row = event.currentTarget.closest('tr');
                 this.open = true;
             },
-            close() { this.open = false; },
+            // Keep the menu on its button: below it, or above when there is no room; gone once the button is.
+            place() {
+                const r = this.btn.getBoundingClientRect(), box = (this.btn.closest('main') || document.documentElement).getBoundingClientRect();
+                const top = Math.max(0, box.top), bottom = Math.min(innerHeight, box.bottom), h = Object.keys(this.options).length * 36 + 14;
+                if (!this.btn.isConnected || r.bottom <= top || r.top >= bottom) return this.close();
+                const below = r.bottom + 6 + h <= bottom || r.top - 6 - h < 0;
+                this.panelTop = below ? Math.max(8, Math.min(r.bottom + 6, innerHeight - h - 8)) : r.top - 6 - h;
+                this.panelLeft = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - 152));
+            },
+            close() {
+                this.open = false;
+                document.removeEventListener('scroll', this.follow, { capture: true });
+                window.removeEventListener('resize', this.follow);
+                document.removeEventListener('keydown', this.onKey);
+            },
+            destroy() { this.close(); },
             get panelStyle() {
                 return `top:${this.panelTop}px; left:${this.panelLeft}px;`;
             },
             async select(key) {
-                this.open = false;
+                this.close();
                 if (key === this.current) return;
                 const prev = this.current;
                 this.current = key;
@@ -494,7 +528,11 @@
                 try {
                     const res = await fetch(url, { method: 'POST', body, headers: { 'Accept': 'application/json' } });
                     if (!res.ok) throw new Error('Request failed');
-                    ordersListToast(true, (field === 'status' ? 'Order status' : 'Payment status') + ' updated.');
+                    const d = await res.json().catch(() => ({}));
+                    const row = this.row;
+                    // a cancelled order also changes its payment: let the payment pill follow
+                    if (row && d.payment_status) window.dispatchEvent(new CustomEvent('order-updated', { detail: { id: +row.dataset.id, status: d.status, payment_status: d.payment_status } }));
+                    ordersListToast(true, d.message || 'Updated.');
                 } catch (err) {
                     this.current = prev;
                     ordersListToast(false, 'Could not update — please try again.');

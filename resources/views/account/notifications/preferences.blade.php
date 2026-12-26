@@ -7,6 +7,8 @@
     <h1 class="text-xl font-bold text-gray-900">Notification Preferences</h1>
     <p class="text-sm text-gray-500">Choose how and when you want to receive notifications from us.</p>
 
+    @include('partials.push.opt-in')
+
     <form method="POST" action="{{ route('account.notifications.preferences.update') }}" class="space-y-6">
         @csrf @method('PATCH')
 

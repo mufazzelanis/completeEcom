@@ -25,6 +25,8 @@
         // this device's, so it can't be gamed by changing the phone's time.
         firstViewedAt: {{ $firstViewedAt->timestamp * 1000 }},
         freeDeliveryMinutes: {{ $freeDeliveryMinutes ?? 'null' }},
+        _fdTimer: null,
+        destroy() { clearInterval(this._fdTimer); },
         now: Date.now(),
         get freeDeliverySecondsLeft() {
             if (!this.freeDeliveryMinutes) return null;
@@ -56,7 +58,7 @@
     }"
     x-init="
         new IntersectionObserver((entries, obs) => { if (entries[0].isIntersecting) { trackInitiateCheckout(); obs.disconnect(); } }, { threshold: 0.3 }).observe($el);
-        if (freeDeliveryMinutes) { setInterval(() => now = Date.now(), 1000); }
+        if (freeDeliveryMinutes) { _fdTimer = setInterval(() => now = Date.now(), 1000); }
     ">
     <div class="lt-wrap">
         @if($freeDeliveryMinutes)

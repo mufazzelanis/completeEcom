@@ -4,7 +4,7 @@
     $who = \App\Services\BlockTargets::who($order);
     $options = \App\Services\BlockTargets::options($who);
     $related = \App\Services\BlockTargets::related($order);
-    $canBlock = auth()->user()->hasPermission('orders.update');
+    $canBlock = auth()->user()->hasPermission('fraud.block');
     $statusHex = ['delivered' => '#059669', 'cancelled' => '#dc2626', 'refunded' => '#dc2626'];
     $bad = $related->whereIn('status', ['cancelled', 'refunded'])->count();
     $blockedNow = collect($options)->filter(fn ($o) => $o['blocked'])->keys()->map(fn ($t) => ['ip' => 'IP', 'phone' => 'phone number', 'device' => 'device'][$t]);

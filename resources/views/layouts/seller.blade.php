@@ -38,6 +38,16 @@ $sellerNavItems = [
          can beat a same-script-tag inline chart-init call that assumes it's already
          loaded (see the matching comment in layouts/admin.blade.php). --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Turbo swaps the body but Chart.js keeps every chart in Chart.instances: free the
+        // old page's charts on each visit (registered once, same as the admin layout).
+        if (!window.__sellerChartCleanup) {
+            window.__sellerChartCleanup = true;
+            document.addEventListener('turbo:before-render', function () {
+                if (window.Chart) Object.values(Chart.instances || {}).forEach(function (c) { c.destroy(); });
+            });
+        }
+    </script>
     {{-- Same reasoning as Chart.js above, for Summernote (partials/rich-editor, used by the
          seller product form) — see the matching comment in layouts/admin.blade.php. --}}
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet">

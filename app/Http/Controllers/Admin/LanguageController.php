@@ -17,7 +17,8 @@ class LanguageController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'code'        => 'required|string|max:10|unique:languages,code',
+            // a code PHP can't read as a locale (a space, a full name…) would take the whole storefront down
+            'code'        => ['required', 'string', 'max:10', 'regex:/^[a-z]{2,3}([_-][a-z]{2,4})?$/i', 'unique:languages,code'],
             'name'        => 'required|string|max:100',
             'native_name' => 'required|string|max:100',
             'flag_emoji'  => 'nullable|string|max:10',

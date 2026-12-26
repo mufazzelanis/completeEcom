@@ -49,7 +49,7 @@
                 @endif
 
                 @if($lpTheme === 'offer' && $lp->urgency_bar_enabled)
-                <div class="lt-clock" style="margin-top:18px" x-data="{ left: {{ $clockTotal }} }" x-init="setInterval(() => { if (left > 0) left--; }, 1000)" aria-label="অফার শেষ হতে বাকি">
+                <div class="lt-clock" style="margin-top:18px" x-data="{ left: {{ $clockTotal }}, _t: null, destroy() { clearInterval(this._t); } }" x-init="_t = setInterval(() => { if (left > 0) left--; }, 1000)" aria-label="অফার শেষ হতে বাকি">
                     <div><b x-text="String(Math.floor(left / 60)).padStart(2, '0')">{{ str_pad((string) intdiv($clockTotal, 60), 2, '0', STR_PAD_LEFT) }}</b><small>মিনিট</small></div>
                     <div><b x-text="String(left % 60).padStart(2, '0')">{{ str_pad((string) ($clockTotal % 60), 2, '0', STR_PAD_LEFT) }}</b><small>সেকেন্ড</small></div>
                 </div>

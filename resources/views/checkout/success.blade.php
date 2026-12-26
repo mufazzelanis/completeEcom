@@ -20,7 +20,7 @@
     $isPre = (bool) $order->is_preorder;
     $preDue = $isPre ? max(0, (float) $order->total - (float) $order->advance_amount) : 0;
     $preVerified = $isPre && ($order->payment?->status === 'completed' || $order->payment_status === 'paid');
-    preg_match_all('/\d+/', $isPre ? setting('preorder_days', '7-15') : setting('delivery_days', '3-7'), $dayNums);
+    preg_match_all('/\d+/', $isPre ? setting('preorder_days', '7-15') : store_facts(['dhaka' => '{delivery_dhaka}', 'outside_dhaka' => '{delivery_outside}'][$order->shipping_zone] ?? '{delivery_days}'), $dayNums);
     $dayNums = array_map('intval', $dayNums[0]) ?: [3, 7];
     $placedAt = $order->created_at->copy()->timezone(setting('timezone', 'Asia/Dhaka'));
     $etaFrom = $placedAt->copy()->addDays(min($dayNums));
@@ -74,6 +74,8 @@
     .ty-qty { position: absolute; top: -.45rem; right: -.45rem; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border-radius: 999px; background: var(--ty-text); color: var(--ty-card); font-size: .7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
     .ty-row { display: flex; justify-content: space-between; gap: 1rem; font-size: .9rem; color: var(--ty-muted); padding: .2rem 0; }
     .ty-row b { color: var(--ty-text); font-weight: 600; }
+    .ty-violet, .ty-violet b { color: #7c3aed; }
+    .dark .ty-violet, .dark .ty-violet b { color: #c4b5fd; }
     .ty-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: .6rem; padding-top: .8rem; border-top: 1px dashed var(--ty-line); }
     .ty-total span { font-weight: 700; color: var(--ty-text); }
     .ty-total b { font-size: 1.6rem; font-weight: 800; color: var(--ty-brand); letter-spacing: -.02em; }
@@ -125,7 +127,7 @@
             </div>
             @if($order->is_preorder)
                 <div class="mt-4 mx-auto max-w-lg rounded-xl p-3 text-sm text-left" style="background: rgba(124,58,237,.1); border: 1px solid rgba(124,58,237,.3);">
-                    <p class="font-bold" style="color:#7c3aed;">📦 Pre-order booked</p>
+                    <p class="font-bold ty-violet">📦 Pre-order booked</p>
                     <p style="color: var(--ty-text)">Advance <strong>৳{{ number_format($order->advance_amount) }}</strong> {{ $preVerified ? 'received' : 'sent' }} by {{ $paymentLabel }}{{ $preVerified ? '' : ' (we\'ll verify it shortly)' }} · pay <strong>৳{{ number_format($order->total - $order->advance_amount) }}</strong> on delivery.</p>
                     <p class="text-xs mt-1" style="color: var(--ty-muted)">{{ setting('preorder_note', 'We ship as soon as the new stock arrives — usually within 7–15 days. We\'ll call you to confirm.') }}</p>
                 </div>
@@ -139,6 +141,7 @@
             $accountCreated = $signedIn && ($accountCreated ?? false);
             $showAccountBox = $signedIn && ($accountCreated || session('password_set') || session('can_set_password') === auth()->id());
         @endphp
+        <div class="max-w-2xl mx-auto">@include('partials.push.opt-in', ['class' => 'mt-5'])</div>
         <div class="max-w-2xl mx-auto ty-acct" @if($showAccountBox || (! $signedIn && $order->user_id)) style="margin-top:1.25rem" @endif>
         @if(! $signedIn && $order->user_id)
             {{-- The phone already belongs to an account: the order is saved there, but typing a
@@ -318,7 +321,7 @@
                         @endif
                         <div class="ty-total"><span>Total</span><b>{{ $money($order->total) }}</b></div>
                         @if($isPre)
-                            <div class="ty-row" style="color:#7c3aed"><span>Advance {{ $preVerified ? 'paid' : 'sent' }} ({{ $paymentLabel }})</span><b style="color:#7c3aed">−{{ $money($order->advance_amount) }}</b></div>
+                            <div class="ty-row ty-violet"><span>Advance {{ $preVerified ? 'paid' : 'sent' }} ({{ $paymentLabel }})</span><b>−{{ $money($order->advance_amount) }}</b></div>
                             <div class="ty-row"><span><strong style="color: var(--ty-text)">Pay on delivery</strong></span><b>{{ $money($preDue) }}</b></div>
                         @endif
                     </div>

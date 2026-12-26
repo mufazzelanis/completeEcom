@@ -153,6 +153,7 @@ class BlogAnalyticsController extends Controller
                 $from = Carbon::parse($request->from, $tz)->startOfDay();
                 $to = Carbon::parse($request->to, $tz)->startOfDay();
             } catch (\Throwable) {
+                unset($from, $to); // one good and one bad date: use the default period, not half a range
                 $period = $default;
             }
             if (isset($from, $to) && $from->gt($to)) {

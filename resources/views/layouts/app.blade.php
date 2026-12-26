@@ -30,11 +30,8 @@ $trackingData = $trackedUser ? pixel_advanced_matching_data($trackedUser->name, 
 // (Cloudflare) and a returning customer's details — Events Manager's PageView match quality was
 // 6.2 with only IP / browser / fbp on most events. Not for hover-prefetches nor bots (the
 // Conversions API skips those itself).
-$pvEventId = $pixelOn ? (string) \Illuminate\Support\Str::uuid() : null;
-if ($pvEventId && !\App\Support\PageView::isPrefetch(request())) {
-    $pvUserFields = $trackedUser ? ['name' => $trackedUser->name, 'email' => $trackedUser->email, 'phone' => $trackedUser->phone] : [];
-    after_response(fn () => \App\Services\Facebook\ConversionsApi::track('PageView', $pvEventId, [], $pvUserFields, request(), request()->fullUrl()));
-}
+$pvEventId = \App\Support\PageView::metaPageView();
+request()->attributes->set(\App\Support\PageCache::PAGEVIEW_ID, $pvEventId);
 // The pixel's Advanced Matching for guests too: this browser's visitor id, and a returning
 // customer's (already hashed) details remembered from their last order — the same values the
 // server sends, so browser and server events describe the same person.
@@ -1425,7 +1422,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
     // the short /about, /terms, /privacy aliases. One fewer hop for Google, and a short alias that
     // once 301-redirected elsewhere stays cached in visitors' browsers forever; the page URL doesn't.
     // The page is the one assigned in Page Settings, else the usual slug or its short form.
-    $footerLinks = \App\Support\StorefrontCache::remember('footer_page_links', function () {
+    $footerLinks = \App\Support\StorefrontCache::remember('footer_page_links_2', function () {
         $find = function (string $key, array $slugs) {
             $id = (int) setting($key, 0);
             $page = ($id ? \App\Models\Page::active()->find($id) : null)
@@ -1438,6 +1435,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
             'about'   => $find('about_page_id', ['about-us', 'about']),
             'terms'   => $find('terms_page_id', ['terms-conditions', 'terms']),
             'privacy' => $find('privacy_page_id', ['privacy-policy', 'privacy']),
+            'returns' => $find('return_page_id', ['return-policy']),
         ];
     });
     $aboutUrl    = setting('nav_about_url') ?: $footerLinks['about'];
@@ -1561,7 +1559,7 @@ $navCategories = \App\Support\StorefrontCache::remember('nav_categories', fn () 
                     <li><a href="{{ $contactUrl }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.contact_us', 'Contact Us', [], 'footer') }}</a></li>
                     <li><a href="{{ route('faq') }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.faq', 'FAQ', [], 'footer') }}</a></li>
                     <li><a href="{{ route('guest.order.track.form') }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.track_order', 'Track Order', [], 'footer') }}</a></li>
-                    <li><a href="{{ route('pages.show', 'return-policy') }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.return_policy', 'Return Policy', [], 'footer') }}</a></li>
+                    @if($footerLinks['returns'])<li><a href="{{ $footerLinks['returns'] }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.return_policy', 'Return Policy', [], 'footer') }}</a></li>@endif
                     @if($termsUrl)<li><a href="{{ $termsUrl }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.terms', 'Terms & Conditions', [], 'footer') }}</a></li>@endif
                     @if($privacyUrl)<li><a href="{{ $privacyUrl }}" class="inline-block hover:text-orange-400 hover:translate-x-1 transition-all duration-200">{{ t('footer.privacy', 'Privacy Policy', [], 'footer') }}</a></li>@endif
                 </ul>
@@ -1888,7 +1886,7 @@ async function toggleCartItem(productId, btn) {
                 this.message = null;
                 this.error = false;
 
-                const v3Token = form.querySelector('#recaptcha_token');
+                const v3Token = form.querySelector('input[name="recaptcha_token"]');
                 if (v3Token && !v3Token.value) {
                     // Token fetch is in flight — init()'s listener above calls doSubmit()
                     // once 'recaptcha:ready' fires. Nothing to send yet.
@@ -1926,8 +1924,8 @@ async function toggleCartItem(productId, btn) {
                             if (window.grecaptcha && form.querySelector('.g-recaptcha')) {
                                 window.grecaptcha.reset();
                             }
-                            if (form.querySelector('#recaptcha_token')) {
-                                form.querySelector('#recaptcha_token').value = '';
+                            if (form.querySelector('input[name="recaptcha_token"]')) {
+                                form.querySelector('input[name="recaptcha_token"]').value = '';
                             }
                         }
                         setTimeout(() => { this.message = null; }, 6000);

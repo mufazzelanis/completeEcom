@@ -8,21 +8,34 @@
 @php
 $channels = [
     'email'    => ['label' => 'Email Notifications',    'color' => 'blue',   'desc' => 'Send notifications via email using the configured SMTP settings'],
-    'sms'      => ['label' => 'SMS Notifications',      'color' => 'green',  'desc' => 'Send notifications via SMS using Twilio'],
-    'push'     => ['label' => 'Push Notifications',     'color' => 'purple', 'desc' => 'Browser/app push notifications via Firebase FCM'],
+    'sms'      => ['label' => 'SMS Notifications',      'color' => 'green',  'desc' => 'Order updates by SMS, through the gateway set up under SMS & WhatsApp'],
+    'push'     => ['label' => 'Push Notifications',     'color' => 'purple', 'desc' => 'Order updates on the customer\'s phone or computer, even when the site is closed'],
     'whatsapp' => ['label' => 'WhatsApp Notifications', 'color' => 'emerald','desc' => 'Send notifications via WhatsApp using Twilio or Meta Cloud API'],
 ];
 @endphp
 
 <div class="bg-white rounded-xl shadow-sm border p-6 space-y-4">
     <h2 class="text-base font-semibold text-gray-900 pb-2 border-b">Global Channel Toggles</h2>
-    <p class="text-sm text-gray-500">These master switches control whether a channel is used at all. Individual notification types can be configured in the <a href="{{ route('admin.notifications.index') }}" class="text-orange-600 hover:underline">Notifications</a> section.</p>
+    <p class="text-sm text-gray-500">Off means no automatic order, return or support message goes out that way, to customers or to you. Login and phone codes, reminders and messages you send by hand are not affected. Individual notification types can be configured in the <a href="{{ route('admin.notifications.index') }}" class="text-orange-600 hover:underline">Notifications</a> section.</p>
     <div class="space-y-3">
+        @php
+            $pushDevices = \App\Models\PushSubscription::where('scope', 'customer')->count();
+            $pushSent = \App\Models\NotificationLog::where('channel', 'push')->where('status', 'sent')->where('sent_at', '>=', now()->subDays(7))->count();
+        @endphp
         @foreach($channels as $key => $ch)
         <div class="flex items-start justify-between p-4 rounded-xl border bg-gray-50">
             <div>
                 <p class="text-sm font-medium text-gray-900">{{ $ch['label'] }}</p>
                 <p class="text-xs text-gray-500 mt-0.5">{{ $ch['desc'] }}</p>
+                @if($key === 'push')
+                    <p class="text-xs text-gray-600 mt-2">{{ $pushDevices }} customer {{ \Illuminate\Support\Str::plural('device', $pushDevices) }} signed up · {{ $pushSent }} sent in the last 7 days</p>
+                    @if(! \App\Services\AdminAlerts\WebPushSender::isConfigured())
+                        <p class="text-xs text-amber-700 mt-1">Not working yet: the server keys are missing. Run <code class="font-mono">php artisan admin-alerts:setup</code> once on the server.</p>
+                    @elseif(! request()->isSecure())
+                        <p class="text-xs text-amber-700 mt-1">Browsers allow this on an HTTPS address only, so customers are not asked here.</p>
+                    @endif
+                    <p class="text-xs text-gray-500 mt-1">Off: nothing is sent and customers are not asked. Devices already signed up are kept.</p>
+                @endif
             </div>
             <label class="relative inline-flex items-center cursor-pointer flex-shrink-0 ml-4">
                 <input type="hidden" name="{{ $key }}_notifications_enabled" value="0">
@@ -37,15 +50,14 @@ $channels = [
 
 <div class="bg-white rounded-xl shadow-sm border p-6 space-y-4">
     <h2 class="text-base font-semibold text-gray-900 pb-2 border-b">Admin Alert Events</h2>
-    <p class="text-sm text-gray-500">Configure which admin events trigger email alerts.</p>
+    <p class="text-sm text-gray-500">Which events send an email to the shop.</p>
     @php
     $events = [
         'notify_new_order'     => 'New Order Placed',
         'notify_low_stock'     => 'Low Stock Alert',
         'notify_fraud_flagged' => 'Fraud Flagged Order',
-        'notify_new_ticket'    => 'New Support Ticket',
+        'notify_new_ticket'    => 'New Support Ticket or Reply',
         'notify_new_return'    => 'New Return Request',
-        'notify_new_user'      => 'New User Registration',
     ];
     @endphp
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">

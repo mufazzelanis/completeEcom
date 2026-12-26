@@ -37,7 +37,7 @@
     .oq-btn:disabled { opacity: .5; }
     .oq-primary { background: #059669; border-color: #059669; color: #fff; }
     .oq-primary:hover:not(:disabled) { background: #047857; border-color: #047857; }
-    .oq-avatar { width: 2.6rem; height: 2.6rem; border-radius: 999px; background: linear-gradient(135deg, #f97316, #db2777); color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .oq-avatar { width: 2.6rem; height: 2.6rem; border-radius: 999px; background: linear-gradient(135deg, rgb(var(--brand-600)), #db2777); color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .oq-name { font-weight: 800; color: #111827; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
     .oq-act { display: flex; align-items: center; justify-content: center; gap: .3rem; white-space: nowrap; letter-spacing: -.01em; padding: .55rem .2rem; border-radius: .75rem; background: #f8fafc; border: 1px solid #eef2f7; font-size: .8rem; font-weight: 700; color: #374151; }
     .oq-act:hover { background: #f1f5f9; }
@@ -48,13 +48,13 @@
     .oq-courier { margin-top: .75rem; padding-top: .7rem; border-top: 1px dashed #e5e7eb; }
     .oq-bar { height: .45rem; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin-top: .35rem; }
     .oq-bar span { display: block; height: 100%; border-radius: 999px; }
-    .oq-mini { font-size: .75rem; font-weight: 700; color: #4f46e5; padding: .25rem .55rem; border-radius: .55rem; background: #eef2ff; }
-    .oq-mini:hover { background: #e0e7ff; }
+    .oq-mini { font-size: .75rem; font-weight: 700; color: rgb(var(--brand-btn)); padding: .25rem .55rem; border-radius: .55rem; background: rgb(var(--brand-50)); }
+    .oq-mini:hover { background: rgb(var(--brand-200)); }
     .oq-cp { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: .45rem; color: #6b7280; }
     .oq-cp svg { width: .95rem; height: .95rem; }
-    .oq-cp:hover { color: #4f46e5; background: #eef2ff; }
+    .oq-cp:hover { color: rgb(var(--brand-btn)); background: rgb(var(--brand-50)); }
     .dark .oq-cp { color: #9ca3af; }
-    .dark .oq-cp:hover { color: #c7d2fe; background: rgba(129, 140, 248, .18); }
+    .dark .oq-cp:hover { color: rgb(var(--brand-200)); background: rgba(129, 140, 248, .18); }
     .oq-note-c { margin-top: .6rem; padding: .55rem .7rem; border-radius: .7rem; background: #fffbeb; color: #92400e; font-size: .82rem; }
     .oq-thumb { width: 2.75rem; height: 2.75rem; border-radius: .7rem; background: #f8fafc; border: 1px solid #eef2f7; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
     .oq-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -64,14 +64,14 @@
     .oq-sum dd { font-weight: 600; color: #111827; }
     .oq-sum .oq-total { margin-top: .3rem; padding-top: .4rem; border-top: 1px dashed #e5e7eb; font-size: 1rem; }
     .oq-sum .oq-total dt, .oq-sum .oq-total dd { font-weight: 800; color: #111827; }
-    .oq-collect { margin-top: .6rem; display: flex; justify-content: space-between; align-items: center; padding: .6rem .8rem; border-radius: .8rem; background: #fff7ed; color: #9a3412; font-size: .85rem; font-weight: 700; }
+    .oq-collect { margin-top: .6rem; display: flex; justify-content: space-between; align-items: center; padding: .6rem .8rem; border-radius: .8rem; background: var(--a-tint); color: var(--ink-brand); font-size: .85rem; font-weight: 700; }
     .oq-collect b { font-size: 1.1rem; }
     .oq-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; background: #f1f5f9; padding: .25rem; border-radius: .8rem; }
     .oq-seg button { padding: .45rem .2rem; border-radius: .6rem; font-size: .78rem; font-weight: 700; color: #6b7280; }
     .oq-seg button.is-on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
     .oq-seg .is-paid { color: #059669; } .oq-seg .is-pending { color: #b45309; } .oq-seg .is-failed { color: #dc2626; } .oq-seg .is-refunded { color: #374151; }
     .oq-textarea { width: 100%; margin-top: .4rem; border: 1px solid #e5e7eb; border-radius: .75rem; padding: .55rem .7rem; font-size: .875rem; resize: vertical; background: #fff; color: #111827; }
-    .oq-textarea:focus { outline: none; border-color: #fb923c; box-shadow: 0 0 0 3px rgba(249,115,22,.12); }
+    .oq-textarea:focus { outline: none; border-color: rgb(var(--brand-600)); box-shadow: 0 0 0 3px rgb(var(--brand-600) / .12); }
     .oq-hist { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .5rem 0; font-size: .82rem; text-align: left; }
     .oq-hist:hover { background: #fafafa; }
     .oq-st { font-size: .66rem; font-weight: 700; padding: .1rem .45rem; border-radius: 999px; }
@@ -100,10 +100,10 @@
     .dark .oq-courier, .dark .oq-sum, .dark .oq-sum .oq-total { border-color: #374151; }
     .dark .oq-tl { border-left-color: #1f2937; }
     .dark .oq-tl-dot { border-color: #111827; }
-    .dark .oq-mini { background: rgba(99, 102, 241, .15); color: #a5b4fc; }
-    .dark .oq-mini:hover { background: rgba(99, 102, 241, .25); }
+    .dark .oq-mini { background: rgb(var(--brand-600) / .15); color: rgb(var(--brand-300)); }
+    .dark .oq-mini:hover { background: rgb(var(--brand-600) / .25); }
     .dark .oq-note-c { background: rgba(245, 158, 11, .12); color: #fcd34d; }
-    .dark .oq-collect { background: rgba(249, 115, 22, .12); color: #fdba74; }
+    .dark .oq-collect { background: rgb(var(--brand-600) / .12); color: var(--a-brand); }
     .dark .oq-seg .is-refunded { color: #d1d5db; }
     .ob-loading { opacity: .5; pointer-events: none; }
     @media (max-width: 767px) {
@@ -200,12 +200,12 @@
             broadcast() { window.dispatchEvent(new CustomEvent('order-updated', { detail: { id: cfg.id, status: this.status, payment_status: this.payment } })); },
             async setStatus(s) {
                 if (s === this.status || this.busy) return;
-                if (['cancelled', 'refunded'].includes(s) && !(await showConfirmModal(s === 'cancelled' ? 'Cancel this order? Its stock is put back.' : 'Mark this order as refunded?'))) return;
+                if (['cancelled', 'refunded'].includes(s) && !(await showConfirmModal(s === 'cancelled' ? 'Cancel this order? Its stock is put back.' + (this.payment === 'pending' && cfg.failsPayment ? ' The unpaid payment is marked failed.' : (this.payment === 'paid' ? ' It is already paid, so the customer must be refunded.' : '')) : 'Mark this order as refunded?'))) return;
                 this.busy = true;
                 try {
                     const d = await send(cfg.urls.status, 'PATCH', { status: s });
                     this.status = d.status; if (d.payment_status) this.payment = d.payment_status;
-                    this.broadcast(); ordersListToast(true, 'Status → ' + (s === 'processing' ? 'Confirmed' : s.charAt(0).toUpperCase() + s.slice(1)));
+                    this.broadcast(); ordersListToast(true, s === 'cancelled' ? d.message : 'Status → ' + (s === 'processing' ? 'Confirmed' : s.charAt(0).toUpperCase() + s.slice(1)));
                 } catch (e) { ordersListToast(false, e.message); } finally { this.busy = false; }
             },
             async setPayment(p) {
@@ -237,6 +237,7 @@
     };
 </script>
 @include('admin.orders._remarks-js')
+@include('admin.orders._delete')
 @else
 {{-- Quick view drawer --}}
 <div class="ob-ov" x-show="open" x-cloak @click.self="close()" x-transition.opacity role="dialog" aria-modal="true" aria-label="Order quick view">

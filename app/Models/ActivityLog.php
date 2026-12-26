@@ -225,7 +225,10 @@ class ActivityLog extends Model
             return 'no-browser-headers';
         }
         $isIos = (bool) preg_match('/iPhone|iPad|iPod|CriOS|FxiOS/i', $ua);
-        if (!$isIos && !$request->headers->has('sec-fetch-mode')) {
+        // Browsers send Sec-Fetch-* to secure origins only. On a plain http:// address (a local
+        // site, or one whose HTTPS is off) no real browser has it — requiring it there took every
+        // customer for a bot, and nothing was tracked at all.
+        if (!$isIos && $request->isSecure() && !$request->headers->has('sec-fetch-mode')) {
             if (preg_match('#(?:Chrome|Chromium|Edg|OPR|SamsungBrowser)/(\d+)#', $ua, $m) && (int) $m[1] >= 80) {
                 return 'no-browser-headers';
             }
@@ -235,6 +238,42 @@ class ActivityLog extends Model
         }
 
         return null;
+    }
+
+    /**
+     * The channel of a visit's first page. The Facebook, Instagram and TikTok apps often send no
+     * referrer; the ad link's own marks (utm_source, fbclid, gclid…) say where it came from.
+     */
+    public static function channelFor(?string $referrer, ?string $url): string
+    {
+        parse_str((string) parse_url((string) $url, PHP_URL_QUERY), $q);
+        $utm = strtolower(is_string($q['utm_source'] ?? null) ? trim($q['utm_source']) : '');
+        $named = match (true) {
+            $utm === '' => null,
+            (bool) preg_match('/^(ig|insta|instagram)/', $utm) => 'Instagram',
+            (bool) preg_match('/^(fb|facebook|meta)/', $utm) => 'Facebook',
+            (bool) preg_match('/^(google|adwords|gads)/', $utm) => 'Google',
+            (bool) preg_match('/^(yt|youtube)/', $utm) => 'YouTube',
+            (bool) preg_match('/^(wa|whatsapp)$/', $utm) => 'WhatsApp',
+            str_starts_with($utm, 'tiktok') => 'TikTok',
+            (bool) preg_match('/^(e-?mail|newsletter)/', $utm) => 'Email',
+            $utm === 'sms' => 'SMS',
+            default => null,
+        };
+        if ($named) {
+            return $named;
+        }
+        $channel = self::channelFromReferrer($referrer);
+        if ($channel !== 'Direct / App') {
+            return mb_substr($channel, 0, 40);
+        }
+
+        return match (true) {
+            isset($q['gclid']) || isset($q['gbraid']) || isset($q['wbraid']) => 'Google',
+            isset($q['ttclid']) => 'TikTok',
+            isset($q['fbclid']) => 'Facebook',
+            default => 'Direct / App',
+        };
     }
 
     /**

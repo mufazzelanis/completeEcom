@@ -146,6 +146,15 @@ class Setting extends Model
         return $default;
     }
 
+    /** Changes with any setting a page can show; the time stamps background jobs save here don't count. */
+    public static function fingerprint(): string
+    {
+        $skip = array_flip(['backup_started_at', 'backup_last_success_at', 'backup_last_status', 'backup_last_message', 'backup_last_at',
+            'gsc_last_sync', \App\Support\Popularity::STAMP]);
+
+        return md5(serialize(array_diff_key(static::allFresh(), $skip)));
+    }
+
     private static function allFresh(): array
     {
         if (static::$requestCache === null) {

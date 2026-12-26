@@ -44,7 +44,7 @@
         <tbody>
             @foreach([5, 4, 3, 2, 1] as $r)
                 <tr>
-                    <th class="pr-3 text-right text-xs font-medium text-gray-500 whitespace-nowrap">{{ $rNames[$r] }} <span class="text-gray-300">R{{ $r }}</span></th>
+                    <th class="pr-3 text-right text-xs font-medium text-gray-500 whitespace-nowrap">{{ $rNames[$r] }} <span class="text-gray-500 dark:text-gray-400">R{{ $r }}</span></th>
                     @foreach(range(1, 5) as $f)
                         @php $n = $heat[$r][$f] ?? 0; $alpha = $n ? 0.15 + 0.85 * ($n / $heatMax) : 0; @endphp
                         <td class="p-1"><a href="{{ route('admin.crm.contacts.index', ['rfm_r' => $r, 'rfm_f' => $f, 'sort' => 'spent']) }}" class="w-20 h-12 rounded-lg flex items-center justify-center font-semibold {{ $alpha > .55 ? 'text-white' : 'text-gray-600' }}" style="background: rgba(234,88,12,{{ $alpha ?: 0.04 }})" title="Recency {{ $r }} · Frequency {{ $f }}">{{ $n ?: '' }}</a></td>

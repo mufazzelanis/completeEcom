@@ -47,7 +47,7 @@
     .pf-cats { max-height: 13rem; overflow-y: auto; border: 1px solid #eef2f7; border-radius: .8rem; padding: .4rem; }
     .pf-cats label { display: flex; align-items: center; gap: .5rem; padding: .3rem .4rem; border-radius: .5rem; font-size: .82rem; color: #374151; }
     .pf-cats label:hover { background: #f9fafb; }
-    .pf-prod { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .35rem .2rem .2rem; border-radius: .6rem; background: #eef2ff; color: #3730a3; font-size: .78rem; font-weight: 600; max-width: 100%; }
+    .pf-prod { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .35rem .2rem .2rem; border-radius: .6rem; background: rgb(var(--brand-50)); color: rgb(var(--brand-800)); font-size: .78rem; font-weight: 600; max-width: 100%; }
     .pf-prod img { width: 1.6rem; height: 1.6rem; border-radius: .4rem; object-fit: cover; }
     .pf-results { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin-top: .25rem; background: #fff; border: 1px solid #e5e7eb; border-radius: .8rem; box-shadow: 0 12px 30px rgba(0,0,0,.12); max-height: 16rem; overflow-y: auto; }
     .pf-results button { display: flex; align-items: center; gap: .5rem; width: 100%; text-align: left; padding: .45rem .6rem; font-size: .82rem; }
@@ -81,7 +81,7 @@
     .dark .pf-chip input:checked + span { background: rgba(249,115,22,.14); border-color: #fb923c; color: #fdba74; }
     .dark .pf-swatch { border-color: #111827; box-shadow: 0 0 0 1px #374151; }
     .dark .pf-swatch.is-on { box-shadow: 0 0 0 2px #f9fafb; }
-    .dark .pf-prod { background: rgba(99,102,241,.15); color: #c7d2fe; }
+    .dark .pf-prod { background: rgb(var(--brand-600) / .15); color: rgb(var(--brand-200)); }
     @media (max-width: 1100px) { .pf-grid { grid-template-columns: minmax(0, 1fr); } .pf-preview { position: static; order: -1; } }
     @media (max-width: 640px) { .pf-row { grid-template-columns: minmax(0, 1fr); } .pf-phone { width: 270px; height: 520px; } }
 </style>

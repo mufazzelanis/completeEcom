@@ -65,6 +65,14 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // phpunit.xml: errors that tests cause on purpose must not show up in Admin > Error Log
+        'testing' => [
+            'driver' => 'single',
+            'path' => storage_path('framework/testing/laravel.log'),
+            'level' => 'debug',
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),

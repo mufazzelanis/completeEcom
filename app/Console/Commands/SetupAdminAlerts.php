@@ -61,8 +61,8 @@ class SetupAdminAlerts extends Command
             if ($hasKeys) {
                 // Existing subscriptions were created against the OLD public key and can
                 // never receive a push signed with the new one.
-                $removed = PushSubscription::where('scope', 'admin')->delete();
-                $this->warn("  Replaced the VAPID keys and cleared {$removed} old phone subscription(s) — turn phone alerts on again on each device.");
+                $removed = PushSubscription::query()->delete();
+                $this->warn("  Replaced the VAPID keys and cleared {$removed} old device(s) — admins and customers must turn notifications on again.");
             } else {
                 $this->line('  <info>OK</info>   Generated a new VAPID key pair and saved it to .env');
             }

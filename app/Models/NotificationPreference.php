@@ -39,6 +39,12 @@ class NotificationPreference extends Model
             $pref->update(['unsubscribe_token' => Str::random(48)]);
         }
 
+        // A row made just now does not carry the database's defaults (email and push on). Without them
+        // allows() said no to everything, so a new customer's first order was never confirmed.
+        if ($pref->wasRecentlyCreated && ! array_key_exists('email_order', $pref->getAttributes())) {
+            $pref->refresh();
+        }
+
         return $pref;
     }
 

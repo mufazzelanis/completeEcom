@@ -35,7 +35,7 @@ class WebPushSender
      *         because each carries that admin's own alert id for the mark-as-read redirect.
      * @return array{sent:int, failed:int, expired:int}
      */
-    public function send(Collection $messages, string $urgency = 'high'): array
+    public function send(Collection $messages, string $urgency = 'high', int $ttl = 3600): array
     {
         $result = ['sent' => 0, 'failed' => 0, 'expired' => 0];
 
@@ -51,7 +51,7 @@ class WebPushSender
                     'publicKey'  => $vapid['public_key'],
                     'privateKey' => $vapid['private_key'],
                 ]],
-                ['TTL' => 3600, 'urgency' => $urgency],
+                ['TTL' => $ttl, 'urgency' => $urgency],
                 new Client(['timeout' => 8, 'connect_timeout' => 4, 'http_errors' => false]),
             );
 
@@ -85,12 +85,12 @@ class WebPushSender
                     $sub?->delete();
                 } else {
                     $result['failed']++;
-                    Log::warning('Admin alert web push failed: ' . $report->getReason());
+                    Log::warning('Web push failed: ' . $report->getReason());
                 }
             }
         } catch (Throwable $e) {
             $result['failed'] += max(1, $messages->count() - $result['sent'] - $result['expired']);
-            Log::warning('Admin alert web push crashed: ' . $e->getMessage());
+            Log::warning('Web push crashed: ' . $e->getMessage());
         }
 
         return $result;

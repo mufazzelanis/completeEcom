@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
@@ -14,7 +15,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Carbon\Carbon;
 
-class RevenueReportExport implements WithMultipleSheets
+class RevenueReportExport implements Export, WithMultipleSheets
 {
     public function __construct(
         private Carbon $from,
@@ -37,7 +38,7 @@ class RevenueMonthlySheet implements FromCollection, WithHeadings, WithTitle, Wi
     public function title(): string { return 'Monthly Revenue'; }
     public function headings(): array { return ['Month', 'Orders', 'Gross Revenue (৳)', 'Discounts (৳)', 'Shipping (৳)', 'Tax (৳)', 'Net Revenue (৳)']; }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         return Order::select(
                 DB::raw("DATE_FORMAT(CONVERT_TZ(created_at, '+00:00', '" . site_now()->format('P') . "'), '%Y-%m') as month"),
@@ -72,7 +73,7 @@ class RevenueCategorySheet implements FromCollection, WithHeadings, WithTitle, W
     public function title(): string { return 'By Category'; }
     public function headings(): array { return ['Category', 'Revenue (৳)', 'Units Sold', 'Orders']; }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         return OrderItem::select('categories.name as category', DB::raw('SUM(order_items.subtotal) as revenue'), DB::raw('SUM(order_items.quantity) as qty'), DB::raw('COUNT(DISTINCT order_items.order_id) as orders'))
             ->join('products', 'order_items.product_id', '=', 'products.id')
@@ -94,7 +95,7 @@ class RevenueBrandSheet implements FromCollection, WithHeadings, WithTitle, With
     public function title(): string { return 'By Brand'; }
     public function headings(): array { return ['Brand', 'Revenue (৳)', 'Units Sold', 'Orders']; }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         return OrderItem::select('brands.name as brand', DB::raw('SUM(order_items.subtotal) as revenue'), DB::raw('SUM(order_items.quantity) as qty'), DB::raw('COUNT(DISTINCT order_items.order_id) as orders'))
             ->join('products', 'order_items.product_id', '=', 'products.id')

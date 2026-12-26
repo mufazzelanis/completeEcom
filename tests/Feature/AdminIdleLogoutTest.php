@@ -54,7 +54,7 @@ class AdminIdleLogoutTest extends TestCase
     {
         $admin = $this->admin(['admin_last_active_at' => now()->subHours(30), 'remember_token' => 'tok123']);
 
-        // session gone, only the remember-me cookie left â€” exactly the situation after a long gap
+        // session gone, only the remember-me cookie left — exactly the situation after a long gap
         $this->withCookie(Auth::guard('web')->getRecallerName(), "{$admin->id}|tok123|{$admin->getAuthPassword()}")
             ->get(route('admin.dashboard'))
             ->assertRedirect(route('login'));

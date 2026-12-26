@@ -25,11 +25,11 @@
     @foreach([
         ['Waiting for a call', number_format($stats['open']), $money($stats['openValue']) . ' in carts', '#ef4444', '📞'],
         ['Recovered this month', number_format($stats['recovered']), $money($stats['recoveredValue']) . ' in orders', '#10b981', '🎉'],
-        ['Recovery rate', $stats['rate'] . '%', 'of ' . number_format($stats['total']) . ' this month', '#6366f1', '📈'],
+        ['Recovery rate', $stats['rate'] . '%', 'of ' . number_format($stats['total']) . ' this month', 'rgb(var(--brand-600))', '📈'],
         ['Reminder SMS', $autoSms ? 'On' : 'Off', $autoSms ? 'after ' . $autoSmsMinutes . ' min' : 'send them yourself', $autoSms ? '#0ea5e9' : '#94a3b8', '✉️'],
     ] as [$label, $value, $sub, $color, $icon])
         <div class="relative overflow-hidden bg-white dark:bg-gray-900 rounded-2xl shadow-sm p-5">
-            <div class="absolute -right-5 -top-5 w-20 h-20 rounded-full" style="background: {{ $color }}14;"></div>
+            <div class="absolute -right-5 -top-5 w-20 h-20 rounded-full" style="background: color-mix(in srgb, {{ $color }} 8%, transparent);"></div>
             <div class="text-2xl mb-2">{{ $icon }}</div>
             <p class="text-2xl font-extrabold tabular-nums" style="color: {{ $color }};">{{ $value }}</p>
             <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">{{ $label }}</p>
@@ -86,7 +86,7 @@
                             </span>
                         @endif
                     </div>
-                    <a href="tel:{{ $lead->phone }}" class="font-mono text-lg font-semibold hover:underline" style="color:#6366f1;">{{ $lead->phone }}</a>
+                    <a href="tel:{{ $lead->phone }}" class="font-mono text-lg font-semibold hover:underline" style="color:rgb(var(--brand-600));">{{ $lead->phone }}</a>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                         {{ $lead->last_activity_at->diffForHumans() }}
                         @if($lead->zone) · {{ $lead->zone === 'dhaka' ? 'Inside Dhaka' : 'Outside Dhaka' }}@endif
@@ -120,7 +120,7 @@
 
                 {{-- actions --}}
                 <div class="flex flex-wrap gap-2 items-start" style="flex: 0 1 auto;">
-                    <a href="tel:{{ $lead->phone }}" @click="if (status === 'open') save({ status: 'contacted' })" class="cl-act text-white" style="background:#4f46e5;">📞 Call</a>
+                    <a href="tel:{{ $lead->phone }}" @click="if (status === 'open') save({ status: 'contacted' })" class="cl-act text-white" style="background:rgb(var(--brand-btn));">📞 Call</a>
                     <a href="https://wa.me/{{ $lead->waPhone() }}?text={{ rawurlencode($waText) }}" target="_blank" rel="noopener" @click="if (status === 'open') save({ status: 'contacted' })" class="cl-act text-white" style="background:#25d366;">WhatsApp</a>
                     <form method="POST" action="{{ route('admin.checkout-leads.sms', $lead) }}">
                         @csrf
@@ -140,11 +140,11 @@
             <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 text-sm">
                 <p x-show="!editing" class="text-gray-600 dark:text-gray-300">
                     <span x-show="note" x-text="'📝 ' + note"></span>
-                    <button type="button" @click="editing = true; $nextTick(() => $refs.note.focus())" class="text-xs font-semibold hover:underline" style="color:#6366f1;" x-text="note ? 'edit' : '+ Add a note (e.g. will order tomorrow)'"></button>
+                    <button type="button" @click="editing = true; $nextTick(() => $refs.note.focus())" class="text-xs font-semibold hover:underline" style="color:rgb(var(--brand-600));" x-text="note ? 'edit' : '+ Add a note (e.g. will order tomorrow)'"></button>
                 </p>
                 <form x-show="editing" x-cloak @submit.prevent="save({ note: note })" class="flex gap-2">
                     <input x-ref="note" x-model="note" maxlength="500" placeholder="What did they say?" class="flex-1 border border-gray-200 dark:border-gray-700 dark:bg-gray-800 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <button class="cl-act text-white" style="background:#4f46e5;" :disabled="saving">Save</button>
+                    <button class="cl-act text-white" style="background:rgb(var(--brand-btn));" :disabled="saving">Save</button>
                 </form>
             </div>
         </div>
@@ -179,7 +179,7 @@
             <textarea name="text" rows="3" maxlength="300" class="mt-1 block w-full border border-gray-200 dark:border-gray-700 dark:bg-gray-800 rounded-xl px-3 py-2 text-sm">{{ old('text', $smsTemplate) }}</textarea>
         </label>
         @error('text')<p class="text-xs text-red-500">{{ $message }}</p>@enderror
-        <button class="cl-act text-white" style="background:#4f46e5;">Save settings</button>
+        <button class="cl-act text-white" style="background:rgb(var(--brand-btn));">Save settings</button>
     </form>
 </details>
 @endsection

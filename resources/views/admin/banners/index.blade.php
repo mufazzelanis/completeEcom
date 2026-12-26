@@ -82,7 +82,7 @@
                 <span class="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium capitalize">{{ $position }}</span>
                 <span class="text-xs text-gray-400">{{ $group->count() }} {{ Str::plural('banner', $group->count()) }}</span>
             </div>
-            <div class="flex items-center gap-1.5 text-xs" :class="saving || savedPulse ? 'text-indigo-500' : 'text-gray-300'">
+            <div class="flex items-center gap-1.5 text-xs" :class="saving || savedPulse ? 'text-indigo-500' : 'text-gray-500 dark:text-gray-400'">
                 <svg x-show="saving" x-cloak class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
                 <svg x-show="!saving && savedPulse" x-cloak class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                 <span x-text="saving ? 'Saving order…' : (savedPulse ? 'Saved' : (items.length > 1 ? 'Drag ⋮⋮ to reorder' : ''))"></span>

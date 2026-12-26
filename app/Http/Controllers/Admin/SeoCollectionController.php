@@ -109,7 +109,8 @@ class SeoCollectionController extends Controller
         $this->fill($seoCollection, $request);
         $seoCollection->save();
 
-        return back()->with('success', 'Keyword page saved.');
+        // not back(): the address holds the slug, so after changing it the old edit page is a 404
+        return redirect()->route('admin.seo-collections.edit', $seoCollection)->with('success', 'Keyword page saved.');
     }
 
     public function destroy(SeoCollection $seoCollection)

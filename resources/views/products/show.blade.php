@@ -829,7 +829,8 @@
         </div>
     @endif
 
-    @include('partials.recently-viewed', ['items' => $recentlyViewed, 'class' => 'mt-12'])
+    {{-- filled in per visitor when the page comes from App\Support\PageCache --}}
+    {!! \App\Support\PageCache::RECENT_OPEN !!}@include('partials.recently-viewed', ['items' => $recentlyViewed, 'class' => 'mt-12']){!! \App\Support\PageCache::RECENT_CLOSE !!}
 </div>
 
 <script>
@@ -898,4 +899,5 @@ function updateQty(delta) {
 })();
 </script>
 @include('partials.page-view-beacon')
+{!! \App\Support\PageCache::BEACON !!}
 @endsection

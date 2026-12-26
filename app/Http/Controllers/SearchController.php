@@ -89,7 +89,7 @@ class SearchController extends Controller
     /** Admin header quick-search: the list of admin pages, fetched once per session. */
     public function adminNavIndex()
     {
-        return response()->json(\App\Support\AdminNavIndex::all())->header('Cache-Control', 'private, max-age=3600');
+        return response()->json(\App\Support\AdminNavIndex::all(auth()->user()))->header('Cache-Control', 'private, max-age=300');
     }
 
     public function adminSuggest(Request $request)
@@ -99,7 +99,11 @@ class SearchController extends Controller
             return response()->json(['products' => [], 'orders' => [], 'customers' => [], 'categories' => []]);
         }
 
-        $products = Product::where(fn($qb) => $qb
+        // only what this user may open: customers' phones and order totals are not for everyone
+        $me = $request->user();
+        $may = fn (string $perm) => $me->hasPermission($perm);
+
+        $products = ! ($may('products.view') || $may('orders.create')) ? collect() : Product::where(fn($qb) => $qb
             ->where('name', 'like', "%$q%")
             ->orWhere('sku', 'like', "%$q%")
             ->orWhere('barcode', 'like', "%$q%")
@@ -107,7 +111,7 @@ class SearchController extends Controller
         ->limit(6)
         ->get(['id', 'name', 'sku', 'image', 'price', 'is_active']);
 
-        $orders = Order::where(fn($qb) => $qb
+        $orders = ! $may('orders.view') ? collect() : Order::where(fn($qb) => $qb
             ->where('order_number', 'like', "%$q%")
             ->orWhere('shipping_name', 'like', "%$q%")
             ->orWhere('shipping_phone', 'like', "%$q%")
@@ -119,7 +123,7 @@ class SearchController extends Controller
         // Phone included both in the search and the returned columns — an admin creating a
         // manual/phone order (Admin > Orders > Create Order) is usually looking a customer
         // up by the number they're calling from, not their name or email.
-        $customers = User::where(fn($qb) => $qb
+        $customers = ! ($may('users.view') || $may('orders.create') || $may('custom_invoices.create')) ? collect() : User::where(fn($qb) => $qb
             ->where('name', 'like', "%$q%")
             ->orWhere('email', 'like', "%$q%")
             ->orWhere('phone', 'like', "%$q%")
@@ -127,11 +131,11 @@ class SearchController extends Controller
         ->limit(5)
         ->get(['id', 'name', 'email', 'phone', 'role']);
 
-        $categories = Category::where('name', 'like', "%$q%")
+        $categories = ! $may('categories.view') ? collect() : Category::where('name', 'like', "%$q%")
             ->limit(4)
             ->get(['id', 'name']);
 
-        $brands = Brand::where('name', 'like', "%$q%")
+        $brands = ! $may('brands.view') ? collect() : Brand::where('name', 'like', "%$q%")
             ->limit(4)
             ->get(['id', 'name']);
 

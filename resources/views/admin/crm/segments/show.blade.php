@@ -3,7 +3,7 @@
 
 @php
     use App\Support\CrmUi as Ui;
-    $canManage = auth()->user()->hasPermission('crm.manage');
+    $canManage = auth()->user()->hasPermission('crm_segments.edit');
 @endphp
 
 @section('content')

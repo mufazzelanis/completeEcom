@@ -33,6 +33,28 @@ class PageView
         return str_contains($purpose, 'prefetch');
     }
 
+    /**
+     * PageView, browser + server, with one shared event id (Meta dedupes the pair): sends the server's
+     * half after the response and returns the id for <body data-pv>; null while the pixel is off.
+     */
+    public static function metaPageView(): ?string
+    {
+        $pixelId = setting('facebook_pixel_id', '');
+        if (! $pixelId || setting('facebook_pixel_enabled', '1') != '1') {
+            return null;
+        }
+        $id = (string) \Illuminate\Support\Str::uuid();
+        $request = request();
+        if (! self::isPrefetch($request)) {
+            $user = auth()->user();
+            $fields = $user ? ['name' => $user->name, 'email' => $user->email, 'phone' => $user->phone] : [];
+            $url = $request->fullUrl();
+            after_response(fn () => ConversionsApi::track('PageView', $id, [], $fields, $request, $url));
+        }
+
+        return $id;
+    }
+
     /** Records the view now, or returns the beacon token when this render is only a prefetch. */
     public static function record(string $type, int $id, array $data = []): ?string
     {

@@ -537,10 +537,10 @@ class CheckoutController extends Controller
         $advance = $isPreorder ? round($advanceBase + $paymentCharge, 2) : 0;
 
         if ($paymentMethod->min_amount && $total < $paymentMethod->min_amount) {
-            return back()->withErrors(['payment_method' => "Minimum order amount for {$paymentMethod->name} is ৳{$paymentMethod->min_amount}."]);
+            return back()->withInput()->withErrors(['payment_method' => "Minimum order amount for {$paymentMethod->name} is ৳{$paymentMethod->min_amount}."]);
         }
         if ($paymentMethod->max_amount && $total > $paymentMethod->max_amount) {
-            return back()->withErrors(['payment_method' => "Maximum order amount for {$paymentMethod->name} is ৳{$paymentMethod->max_amount}."]);
+            return back()->withInput()->withErrors(['payment_method' => "Maximum order amount for {$paymentMethod->name} is ৳{$paymentMethod->max_amount}."]);
         }
 
         // ── Auto-create / find account by phone ──────────────────────────────

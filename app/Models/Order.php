@@ -22,6 +22,7 @@ class Order extends Model
         'is_preorder', 'advance_amount',
     ];
 
+
     protected $casts = [
         'subtotal'               => 'decimal:2',
         'discount'               => 'decimal:2',
@@ -67,6 +68,28 @@ class Order extends Model
                 $order->delivered_at = now();
             }
         });
+        // Report Center bookkeeping, in its own tables: status history, fulfillment stage times,
+        // and the daily summary of the order's day (rebuilt once, after the response).
+        static::created(function ($order) {
+            OrderFulfillment::recordStatus($order, null);
+            \App\Services\OrderPaymentSync::statusChanged($order, null);
+            \App\Reports\Support\Summary::touch($order->created_at);
+        });
+        static::updated(function ($order) {
+            // staff picked a payment status themselves: a later re-open must not undo it
+            if ($order->wasChanged('payment_status') && $order->payment_before_cancel) {
+                \App\Services\OrderPaymentSync::forget($order);
+            }
+            if ($order->wasChanged('status')) {
+                OrderFulfillment::recordStatus($order, $order->getOriginal('status'));
+                // cancelled → the unpaid payment fails; re-opened → it is pending again
+                \App\Services\OrderPaymentSync::statusChanged($order, $order->getOriginal('status'));
+            }
+            if ($order->wasChanged(['status', 'payment_status', 'total', 'subtotal', 'discount', 'shipping', 'tax', 'payment_method', 'shipping_state', 'shipping_city', 'source', 'landing_page_id'])) {
+                \App\Reports\Support\Summary::touch($order->created_at);
+            }
+        });
+        static::deleted(fn ($order) => \App\Reports\Support\Summary::touch($order->created_at));
         static::updated(function ($order) {
             if ($order->wasChanged('payment_status') && $order->payment_status === 'paid') {
                 PointsService::awardPurchasePoints($order);
@@ -133,6 +156,18 @@ class Order extends Model
         return $this->hasOne(OrderRemark::class)->latestOfMany();
     }
 
+    /** Courier, stage times and cancel reason (order_fulfillments, 1:1). */
+    public function fulfillment()
+    {
+        return $this->hasOne(OrderFulfillment::class);
+    }
+
+    /** Every status change, oldest first (order_status_histories). */
+    public function statusHistories()
+    {
+        return $this->hasMany(OrderStatusHistory::class)->orderBy('created_at')->orderBy('id');
+    }
+
     public function items()
     {
         return $this->hasMany(OrderItem::class);
@@ -151,6 +186,22 @@ class Order extends Model
     public function returns()
     {
         return $this->hasMany(\App\Models\ProductReturn::class);
+    }
+
+    /**
+     * Open orders whose latest remark is a "call later" due by the end of today (store time),
+     * overdue ones included — the morning call list.
+     */
+    public function scopeCallBackDue($query)
+    {
+        return $query->whereNotIn('status', ['delivered', 'cancelled', 'refunded'])
+            ->whereHas('latestRemark', fn ($r) => $r->where('outcome', 'call_later')->where('follow_up_at', '<=', site_now()->endOfDay()->utc()));
+    }
+
+    /** Cancelled, but the customer's money is still with the shop. */
+    public function refundDue(): bool
+    {
+        return $this->status === 'cancelled' && $this->payment_status === 'paid';
     }
 
     public function isGuest(): bool

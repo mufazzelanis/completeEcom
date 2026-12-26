@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\UserPermission;
+use App\Support\Access\Access;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 
@@ -53,10 +51,14 @@ class UserController extends Controller
             'phone'    => 'nullable|string|max:20',
         ]);
         if (! $this->managesAccess() && $request->role !== 'customer') {
-            return back()->withInput()->with('error', 'Only an admin (or a role with "Manage roles") can create staff accounts.');
+            return back()->withInput()->with('error', 'Only an admin (or someone who may manage access) can create staff accounts.');
         }
 
-        User::create([
+        if ($e = $this->beyondMe($request->role)) {
+            return $e;
+        }
+
+        $user = User::create([
             'name'      => $request->name,
             'email'     => $request->email,
             'password'  => Hash::make($request->password),
@@ -64,6 +66,10 @@ class UserController extends Controller
             'phone'     => $request->phone,
             'is_active' => $request->boolean('is_active', true),
         ]);
+
+        if ($user->role !== 'customer') {
+            Access::audit('user.role', 'user', $user->id, ['fields' => ['role' => [null, User::roleLabel($user->role)]]], $user->name);
+        }
 
         return redirect()->route('admin.users.index')->with('success', 'User created successfully.');
     }
@@ -85,10 +91,9 @@ class UserController extends Controller
         }
 
         $roles = Role::orderBy('is_system', 'desc')->orderBy('display_name')->get();
-        $permissions = Permission::orderBy('group')->orderBy('display_name')->get()->groupBy('group');
-        $userPermissions = $user->userPermissions()->with('permission')->get()->keyBy('permission_id');
-        $effectivePermissions = $user->effectivePermissions();
-        return view('admin.users.edit', compact('user', 'roles', 'permissions', 'userPermissions', 'effectivePermissions'));
+        $access = $user->isAdmin() ? null : Access::compute($user);
+
+        return view('admin.users.edit', compact('user', 'roles', 'access'));
     }
 
     public function update(Request $request, User $user)
@@ -113,16 +118,26 @@ class UserController extends Controller
             'password'  => ['nullable', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Without "Manage roles" the role, permissions and a staff account's sign-in details stay as
+        // Without "Manage a user's roles & permissions" the role, permissions and a staff account's sign-in details stay as
         // they are — a manager could otherwise make themselves (or a friend) an admin, or take over
         // the admin's account by changing its email/password.
         if (! $this->managesAccess()) {
             if ($request->role !== $user->role) {
-                return back()->withInput()->with('error', 'Only an admin (or a role with "Manage roles") can change roles or permissions.');
+                return back()->withInput()->with('error', 'Only an admin (or someone who may manage access) can change roles or permissions.');
             }
             if ($user->canAccessAdmin() && ($request->email !== $user->email || $request->filled('password'))) {
                 return back()->withInput()->with('error', "Only an admin can change a staff account's email or password.");
             }
+        }
+
+        // Someone who manages access still cannot hand out a role above their own, nor take over the
+        // account of a colleague who can do more than they can.
+        if ($request->role !== $user->role && ($e = $this->beyondMe($request->role))) {
+            return $e;
+        }
+        if (($request->role !== $user->role || $request->email !== $user->email || $request->filled('password'))
+            && Access::beyond(auth()->user(), $user->effectivePermissions())) {
+            return back()->withInput()->with('error', 'This user has permissions you do not have, so only an admin can change their role, email or password.');
         }
 
         // Prevent removing the last admin
@@ -145,10 +160,12 @@ class UserController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
+        $oldRole = $user->role;
         $user->update($data);
-
-        // Save per-user permission overrides
-        if ($this->managesAccess()) $this->saveUserPermissions($user, $request->input('user_permissions', []));
+        if ($oldRole !== $user->role) {
+            Access::audit('user.role', 'user', $user->id, ['fields' => ['role' => [User::roleLabel($oldRole), User::roleLabel($user->role)]]], $user->name);
+            Access::flush();
+        }
 
         return redirect()->route('admin.users.index')->with('success', 'User updated successfully.');
     }
@@ -164,32 +181,34 @@ class UserController extends Controller
         if ($user->isAdmin() && User::where('role', 'admin')->count() <= 1) {
             return back()->with('error', 'Cannot delete the last admin.');
         }
+        if (Access::beyond(auth()->user(), $user->effectivePermissions())) {
+            return back()->with('error', 'This user has permissions you do not have, so only an admin can delete the account.');
+        }
         $user->delete();
         return redirect()->route('admin.users.index')->with('success', 'User deleted.');
     }
 
-    private function saveUserPermissions(User $user, array $overrides): void
+    /** An error response when $roleName gives more than the person assigning it has. */
+    private function beyondMe(string $roleName)
     {
-        // $overrides: ['permission_id' => 'grant'|'deny'|'inherit']
-        DB::transaction(function () use ($user, $overrides) {
-            $user->userPermissions()->delete();
-            foreach ($overrides as $permissionId => $type) {
-                if ($type === 'inherit') continue;
-                UserPermission::create([
-                    'user_id'       => $user->id,
-                    'permission_id' => $permissionId,
-                    'type'          => $type,
-                ]);
-            }
-        });
+        $me = auth()->user();
+        $role = Role::where('name', $roleName)->first();
+        if ($me->isAdmin() || $roleName === 'customer' || ! $role) {
+            return null;
+        }
+        if ($roleName === 'admin' || Access::beyond($me, Access::rolePermissionNames($role->id))) {
+            return back()->withInput()->with('error', "Only an admin can give the role \"{$role->display_name}\": it has permissions you do not have.");
+        }
+
+        return null;
     }
 
-    /** Admin, or a role granted "Manage roles": may hand out roles and permissions. */
+    /** Admin, or someone with "Users › Manage a user's roles & permissions": may hand out roles. */
     private function managesAccess(): bool
     {
         $me = auth()->user();
 
-        return $me->isAdmin() || $me->hasPermission('users.manage_roles');
+        return $me->isAdmin() || $me->hasPermission('users.access');
     }
 
     /** Only an admin may edit or delete an admin account. */

@@ -115,8 +115,8 @@
                                 @if($row->intents)<span class="block text-[10px] text-gray-400">{{ $row->intents }} cart/buy</span>@endif
                             </td>
                             <td class="px-3 py-3 text-right tabular-nums text-gray-600">{{ number_format($row->ctr, 1) }}%</td>
-                            <td class="px-3 py-3 text-right tabular-nums font-semibold {{ $row->orders ? 'text-gray-900' : 'text-gray-300' }}">{{ $row->orders }}</td>
-                            <td class="px-3 py-3 text-right tabular-nums font-semibold whitespace-nowrap {{ $row->revenue ? 'text-emerald-700' : 'text-gray-300' }}">৳{{ number_format($row->revenue) }}</td>
+                            <td class="px-3 py-3 text-right tabular-nums font-semibold {{ $row->orders ? 'text-gray-900' : 'text-gray-500' }}">{{ $row->orders }}</td>
+                            <td class="px-3 py-3 text-right tabular-nums font-semibold whitespace-nowrap {{ $row->revenue ? 'text-emerald-700' : 'text-gray-500' }}">৳{{ number_format($row->revenue) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="10" class="px-5 py-12 text-center text-sm text-gray-400">No one has read a post in this period yet. Reads are counted from the moment this tracking went live.</td></tr>

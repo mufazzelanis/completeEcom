@@ -15,7 +15,10 @@ class RichEditorController extends Controller
      */
     public function uploadImage(Request $request)
     {
-        abort_unless(auth()->user()->role === 'admin' || auth()->user()->vendor, 403);
+        $user = auth()->user();
+        $writes = collect(['products', 'pages', 'blog', 'landing_pages', 'faqs', 'categories', 'seo_collections'])
+            ->contains(fn ($m) => $user->hasPermission("{$m}.edit") || $user->hasPermission("{$m}.create"));
+        abort_unless($user->vendor || ($user->canAccessAdmin() && $writes), 403);
 
         $request->validate([
             'image' => 'required|image|max:4096',

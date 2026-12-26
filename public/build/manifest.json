@@ -9,8 +9,17 @@
     "file": "assets/flatpickr-CveviJq_.css",
     "src": "node_modules/flatpickr/dist/flatpickr.min.css"
   },
+  "resources/css/admin.css": {
+    "file": "assets/admin-D0rqZnS2.css",
+    "name": "admin",
+    "names": [
+      "admin.css"
+    ],
+    "src": "resources/css/admin.css",
+    "isEntry": true
+  },
   "resources/css/app.css": {
-    "file": "assets/app-Dgcdh2b7.css",
+    "file": "assets/app-DXltvRAR.css",
     "name": "app",
     "names": [
       "app.css"
@@ -19,7 +28,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-TpTv_LSR.js",
+    "file": "assets/app-CA7Aruqa.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

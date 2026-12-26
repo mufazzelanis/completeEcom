@@ -47,7 +47,7 @@
 
 <div class="bg-white rounded-2xl shadow-sm p-6">
     <h3 class="font-semibold text-gray-800 mb-4">Sales Trend</h3>
-    <canvas id="sellerSalesTrendChart" height="100"></canvas>
+    <div class="relative h-64 sm:h-72"><canvas id="sellerSalesTrendChart"></canvas></div>
 </div>
 
 <script>
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 borderRadius: 4,
             }]
         },
-        options: { responsive: true, plugins: { legend: { labels: { font: { size: 11 } } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 10 }, maxTicksLimit: 15 } }, y: { ticks: { callback: v => '৳' + v.toLocaleString(), font: { size: 10 } } } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { size: 11 } } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 10 }, maxTicksLimit: 15 } }, y: { ticks: { callback: v => '৳' + v.toLocaleString(), font: { size: 10 } } } } }
     });
 });
 </script>

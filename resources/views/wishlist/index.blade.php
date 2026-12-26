@@ -12,7 +12,7 @@
             </svg>
             <h3 class="text-lg font-semibold text-gray-700 mb-2">Your wishlist is empty</h3>
             <p class="text-gray-500 text-sm mb-6">Save items you love to your wishlist</p>
-            <a href="{{ route('shop.index') }}" class="bg-indigo-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-indigo-700 transition inline-block">Browse Products</a>
+            <a href="{{ route('shop.index') }}" class="bg-orange-500 text-white px-8 py-3 rounded-xl font-semibold hover:bg-orange-600 transition inline-block">Browse Products</a>
         </div>
     @else
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">

@@ -85,17 +85,6 @@
                 </span>
             @endif
 
-            {{-- Heart alone up here now — the quick-add-to-cart button moved to a floating
-                 circle anchored on the card's bottom-right corner (see below), which reads
-                 as a much more deliberate, tappable "add" action than being buried in a
-                 stack of icons on the photo, and keeps this corner uncluttered. --}}
-            <button onclick="event.preventDefault(); toggleWishlist({{ $product->id }}, this)"
-                class="absolute top-2 right-2 w-9 h-9 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-red-50 transition {{ $isWishlisted ? 'text-red-500' : 'text-gray-400 hover:text-red-500' }}"
-                title="Add to Wishlist" aria-label="{{ $isWishlisted ? 'Remove from wishlist' : 'Add to wishlist' }} — {{ $product->name }}">
-                <svg class="w-4 h-4" fill="{{ $isWishlisted ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-                </svg>
-            </button>
 
             {{-- A compact rating chip (one star + the average, not five) reading as a real
                  app badge rather than a strip of icons — sits bottom-left of the photo so it
@@ -111,6 +100,19 @@
                  pre-order / notify-me) is shown on the product page itself. --}}
         </div>
     </a>
+        {{-- Sits outside the <a> (a button inside a link is invalid HTML), absolutely placed over
+             the photo corner, same spot as before.
+             Heart alone up here now — the quick-add-to-cart button moved to a floating
+                 circle anchored on the card's bottom-right corner (see below), which reads
+                 as a much more deliberate, tappable "add" action than being buried in a
+                 stack of icons on the photo, and keeps this corner uncluttered. --}}
+            <button type="button" onclick="toggleWishlist({{ $product->id }}, this)"
+                class="absolute top-2 right-2 z-10 w-9 h-9 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-red-50 transition {{ $isWishlisted ? 'text-red-500' : 'text-gray-400 hover:text-red-500' }}"
+                title="Add to Wishlist" aria-label="{{ $isWishlisted ? 'Remove from wishlist' : 'Add to wishlist' }} — {{ $product->name }}">
+                <svg class="w-4 h-4" fill="{{ $isWishlisted ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
+            </button>
     @php $cardInStock = $product->available_stock > 0; @endphp
 
     {{-- Quick add-to-cart — toggles this product in/out of the cart via AJAX, no page

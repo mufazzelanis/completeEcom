@@ -26,6 +26,12 @@ class StorefrontCache
         return Cache::remember('home:' . self::$version . ':' . $key, self::TTL, $callback);
     }
 
+    /** The version right now (not the one this request started with): PageCache's stamp. */
+    public static function version(): int
+    {
+        return self::$version = (int) Cache::get(self::VERSION_KEY, 1);
+    }
+
     public static function bump(): void
     {
         Cache::forever(self::VERSION_KEY, (int) Cache::get(self::VERSION_KEY, 1) + 1);

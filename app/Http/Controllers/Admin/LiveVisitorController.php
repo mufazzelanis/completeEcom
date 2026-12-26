@@ -42,8 +42,9 @@ class LiveVisitorController extends Controller
             'month' => ['This month', $today->copy()->startOfMonth(), $today->copy()->addDay()],
             'custom' => [
                 'Custom',
-                \Illuminate\Support\Carbon::parse($request->get('from', $today->toDateString()), $tz)->startOfDay(),
-                \Illuminate\Support\Carbon::parse($request->get('to', $today->toDateString()), $tz)->addDay()->startOfDay(),
+                // a hand-edited date falls back to today instead of an error page
+                (from_site_time($request->get('from'))?->setTimezone($tz) ?? $today->copy())->startOfDay(),
+                (from_site_time($request->get('to'))?->setTimezone($tz) ?? $today->copy())->addDay()->startOfDay(),
             ],
             default => ['Today', $today->copy(), $today->copy()->addDay()],
         };
@@ -86,7 +87,8 @@ class LiveVisitorController extends Controller
             $days = (int) round($from->diffInDays($to));
             $utc = fn ($c) => $c->copy()->utc();
             $sessions = fn ($a, $b) => VisitorSession::query()->whereBetween('started_at', [$utc($a), $utc($b)->subSecond()])->when(!$team, fn ($q) => $q->where('is_team', false));
-            $orders = fn ($a, $b) => Order::query()->whereBetween('created_at', [$utc($a), $utc($b)->subSecond()])->whereNotIn('status', ['cancelled', 'refunded']);
+            $orders = fn ($a, $b) => Order::query()->whereBetween('created_at', [$utc($a), $utc($b)->subSecond()])->whereNotIn('status', ['cancelled', 'refunded'])
+                ->where(fn ($w) => $w->where('payment_status', '!=', 'refunded')->orWhereNull('payment_status')); // a sale, as in the reports
 
             $sum = function ($a, $b) use ($sessions, $orders) {
                 $s = $sessions($a, $b)->selectRaw('COUNT(*) sessions, COUNT(DISTINCT visitor_key) visitors,
@@ -186,6 +188,8 @@ class LiveVisitorController extends Controller
             'byType' => $data['byType'],
             'top' => collect($data['topProducts'])->take(3)->values(),
             'checkout' => $data['live']->where('page_type', 'checkout')->count(),
+            'team' => $data['teamLive'],
+            'today' => $data['visitorsToday'],
             'url' => route('admin.live-visitors.index'),
         ]);
     }
@@ -230,7 +234,9 @@ class LiveVisitorController extends Controller
             $chart[] = $recent->filter(fn ($v) => $v->first_seen_at && $v->first_seen_at->lte($end) && $v->last_seen_at->gte($start))->count();
         }
 
-        $today = LiveVisitor::where('first_seen_at', '>=', now()->setTimezone(setting('timezone', 'Asia/Dhaka'))->startOfDay()->utc())->count();
+        // the same visits as the report below: one per visit, the team left out unless asked for
+        $today = VisitorSession::where('started_at', '>=', now()->setTimezone(setting('timezone', 'Asia/Dhaka'))->startOfDay()->utc())
+            ->when(!$includeTeam, fn ($q) => $q->where('is_team', false))->count();
 
         return [
             'live' => $live,

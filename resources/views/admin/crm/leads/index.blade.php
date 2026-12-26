@@ -4,7 +4,7 @@
 @php
     use App\Support\CrmUi as Ui;
     use App\Models\Crm\CrmLead;
-    $canManage = auth()->user()->hasPermission('crm.manage');
+    $canManage = auth()->user()->hasPermission('crm_leads.edit');
     $sel = 'w-full border border-gray-200 rounded-lg px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400';
     $stages = CrmLead::STAGES;
     $cards = [];

@@ -65,7 +65,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Link: rel=preload headers for the Vite CSS/JS — Cloudflare Early Hints replays them as a
         // 103 response straight from its edge, so the browser starts fetching the (edge-cached)
         // assets while the origin is still building the page.
-        $middleware->web(append: [\App\Http\Middleware\VisitorId::class, \App\Http\Middleware\BlockedVisitor::class, \App\Http\Middleware\MetaCookies::class, SetLocale::class, MaintenanceMode::class, SecurityHeaders::class, \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class]);
+        $middleware->web(append: [\App\Http\Middleware\VisitorId::class, \App\Http\Middleware\BlockedVisitor::class, \App\Http\Middleware\MetaCookies::class, SetLocale::class, MaintenanceMode::class, SecurityHeaders::class, \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
+            // last: everything above has already run when a page comes ready-made from the page cache
+            \App\Http\Middleware\ServeCachedPage::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // A guest sent from /account to /login gets that redirect from the exception handler,
@@ -133,6 +135,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // just self-heals the last couple of days in case of bulk edits or direct
         // DB writes that bypass Eloquent events.
         $schedule->command('sales-report:rebuild', ['--from' => now()->subDays(2)->toDateString()])->dailyAt('00:15');
+        // Report Center daily summaries: flush days marked dirty, and redo the last 3 days nightly
+        $schedule->command('reports:rebuild', ['--days' => 3])->dailyAt('00:30')->withoutOverlapping();
+        $schedule->command('reports:rebuild --dirty')->everyTenMinutes()->withoutOverlapping();
 
         $schedule->command('bulk-imports:watch-stuck')->everyFifteenMinutes()->withoutOverlapping();
 
@@ -175,6 +180,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // list stays about links that still get traffic
         $schedule->call(fn () => \App\Models\NotFoundLog::where('last_hit_at', '<', now()->subDays(90))->delete())
             ->name('not-found-log:prune')->dailyAt('03:00');
+        // ready-made pages nobody asked for again (Settings → Speed & Traffic)
+        $schedule->call(fn () => \App\Support\PageCache::prune())->name('page-cache:prune')->hourly();
         // Live Visitors only ever looks back 30 minutes (visits-today: one day) — keep two days
         $schedule->call(fn () => \App\Models\LiveVisitor::where('last_seen_at', '<', now()->subDays(2))->delete())
             ->name('live-visitors:prune')->hourly();

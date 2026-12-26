@@ -191,7 +191,11 @@ class LandingPageController extends Controller
         $landingPage->slug = $base?->slug ?: (Str::slug((string) ($request->slug ?: $request->title)) ?: 'preview');
         $landingPage->setRelation('product', $landingPage->product_id ? Product::find($landingPage->product_id) : null);
 
-        return view('landing.show', ['landingPage' => $landingPage, 'isPreview' => true]);
+        // the same values the public page gets; a preview is not a visit, so nothing is recorded
+        return view('landing.show', [
+            'landingPage' => $landingPage, 'isPreview' => true, 'pageViewToken' => null, 'visitKey' => null,
+            'fbViewContentEventId' => null, 'firstViewedAt' => now(), 'freeDeliveryMinutes' => $landingPage->freeDeliveryMinutes(),
+        ]);
     }
 
     /**

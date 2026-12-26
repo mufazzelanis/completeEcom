@@ -38,14 +38,14 @@
     <div class="flex flex-wrap gap-2">
         <a href="{{ request()->fullUrlWithQuery(['stock_filter' => null, 'min' => null, 'max' => null, 'page' => null]) }}"
            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition"
-           style="{{ !$active && !request()->filled('min') && !request()->filled('max') ? 'background:#4f46e5;color:#fff' : 'background:#4f46e51a;color:#6366f1' }}">
+           style="{{ !$active && !request()->filled('min') && !request()->filled('max') ? 'background:rgb(var(--brand-btn));color:#fff' : 'background:rgb(var(--brand-600) / .1);color:rgb(var(--brand-600))' }}">
             All <span class="text-xs opacity-80">{{ number_format($counts['all']) }}</span>
         </a>
         @foreach($chips as $key => $label)
             @php $c = $chipColors[$key]; $on = $active === $key; @endphp
             <a href="{{ $chip($key) }}" title="{{ $key === 'fast' ? 'At the last 30 days\' sales speed, these run out within 14 days' : ($key === 'below' ? 'Stock at or below the product\'s own low-stock alert level' : '') }}"
                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition {{ $counts[$key] ? '' : 'opacity-50' }}"
-               style="{{ $on ? "background:{$c};color:#fff" : "background:{$c}1a;color:{$c}" }}">
+               style="{{ $on ? "background:{$c};color:#fff" : "background:{$c}1a;color:color-mix(in srgb, {$c} 55%, var(--a-ink))" }}">
                 {{ $label }} <span class="text-xs {{ $on ? 'opacity-90' : 'opacity-80' }}">{{ number_format($counts[$key]) }}</span>
             </a>
         @endforeach

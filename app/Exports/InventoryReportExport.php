@@ -19,7 +19,7 @@ class InventoryReportExport implements FromCollection, WithHeadings, WithTitle, 
         return ['Product', 'SKU', 'Barcode', 'Category', 'Brand', 'Price (৳)', 'Sale Price (৳)', 'Stock', 'Low Stock Threshold', 'Status', 'Stock Value (৳)', 'Active'];
     }
 
-    public function collection()
+    public function collection(): \Illuminate\Support\Enumerable
     {
         return Product::with(['category', 'brand'])
             ->orderBy('stock')

@@ -14,7 +14,7 @@
         };
     </script>
     @if($recaptcha->version() === 'v3')
-        <input type="hidden" name="recaptcha_token" id="recaptcha_token">
+        <input type="hidden" name="recaptcha_token">
         <script>
             (function () {
                 var form = document.currentScript.closest('form');

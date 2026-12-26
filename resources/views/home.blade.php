@@ -38,11 +38,11 @@
     // The tagline alone ("Your one-stop shop...") says nothing that distinguishes this
     // Mitavin from any other business with the same name, so "Bangladesh" is appended
     // explicitly — that's the actual disambiguating token Google's AI Overview needs.
-    $orgDescription = trim((setting('site_tagline') ?: 'Online shopping store') . ' — ' . setting('site_name', 'Mitavin') . ' is an e-commerce store based in Bangladesh.');
+    $orgDescription = trim((setting('site_tagline') ?: 'Online shopping store') . ' — ' . setting('site_name', 'ShopVista') . ' is an e-commerce store based in Bangladesh.');
     // The SEO description says what the store actually sells (brands, categories), which is far
     // more distinctive for the brand query than the generic tagline.
     if (setting('seo_meta_description')) {
-        $orgDescription = setting('site_name', 'Mitavin') . ' is an online store in Bangladesh. ' . setting('seo_meta_description');
+        $orgDescription = setting('site_name', 'ShopVista') . ' is an online store in Bangladesh. ' . setting('seo_meta_description');
     }
     // Other names people type for the store, so Google ties "mitavin bd", "mitavin.com" and the
     // Bangla spelling to this site and shows the right site name in results.
@@ -399,7 +399,7 @@
             'icon' => 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
             'text' => 'Easy Returns',
             'sub'  => ((int) setting('return_days', '7') ?: 7) . '-day return policy',
-            'link' => route('pages.show', 'return-policy'),
+            'link' => \App\Models\Page::active()->where('slug', 'return-policy')->exists() ? route('pages.show', 'return-policy') : null,
             'blank' => false,
         ],
         [

@@ -48,10 +48,16 @@ $navGroups = [
     ],
     'System' => [
         ['group' => 'security',     'label' => 'Security',          'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
+        ['group' => 'performance',  'label' => 'Speed & Traffic',   'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
         ['group' => 'maintenance',  'label' => 'Maintenance',       'icon' => 'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4'],
         ['group' => 'api',          'label' => 'API & Integrations','icon' => 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4'],
     ],
 ];
+// only the pages this user may open
+foreach ($navGroups as $k => $items) {
+    $navGroups[$k] = array_filter($items, fn ($i) => isset($i['route']) ? auth()->user()->canRoute($i['route']) : auth()->user()->hasPermission("settings.{$i['group']}"));
+}
+$navGroups = array_filter($navGroups);
 $currentGroup = request()->routeIs('admin.redirects.*') ? 'redirects' : (request()->routeIs('admin.watermark.*') ? 'watermark' : (request()->routeIs('admin.business.*') ? 'business' : request()->route('group', 'general')));
 @endphp
 

@@ -5,7 +5,7 @@
         ['admin.ai-blog.topics', 'Topic Planner', 'admin.ai-blog.topics*'],
         ['admin.ai-blog.weak', 'Weak Posts', 'admin.ai-blog.weak'],
     ];
-    if (auth()->user()?->hasPermission('settings.manage')) {
+    if (auth()->user()?->canRoute('admin.ai-blog.settings')) {
         $tabs[] = ['admin.ai-blog.settings', 'Settings', 'admin.ai-blog.settings'];
     }
 @endphp

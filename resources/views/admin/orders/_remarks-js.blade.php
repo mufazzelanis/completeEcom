@@ -19,7 +19,7 @@
     .rm-outcomes button:disabled { opacity: .5; }
     .rm-later { align-items: center; margin-top: .5rem; padding: .5rem; border-radius: .7rem; background: #fffbeb; }
     .rm-later > button:not(.rm-save) { font-size: .72rem; font-weight: 700; padding: .25rem .55rem; border-radius: 999px; background: #fff; border: 1px solid #fde68a; color: #92400e; }
-    .rm-save { font-size: .8rem; font-weight: 800; padding: .45rem .9rem; border-radius: .7rem; background: #4f46e5; color: #fff; }
+    .rm-save { font-size: .8rem; font-weight: 800; padding: .45rem .9rem; border-radius: .7rem; background: rgb(var(--brand-btn)); color: #fff; }
     .rm-save:disabled { opacity: .45; }
     .rm-list { display: flex; flex-direction: column; gap: .15rem; }
     .rm-item { display: flex; gap: .6rem; padding: .55rem .4rem; border-radius: .7rem; }
@@ -40,7 +40,7 @@
     .rm-event b { color: #374151; font-weight: 600; }
     .rm-ev-ic { width: 1.9rem; text-align: center; flex-shrink: 0; font-size: .8rem; }
     .rm-sep { height: 1px; background: #f1f5f9; margin: .3rem 0; }
-    .rm-more > summary { cursor: pointer; list-style: none; font-size: .75rem; font-weight: 700; color: #4f46e5; padding: .4rem; text-align: center; border-radius: .6rem; }
+    .rm-more > summary { cursor: pointer; list-style: none; font-size: .75rem; font-weight: 700; color: rgb(var(--brand-btn)); padding: .4rem; text-align: center; border-radius: .6rem; }
     .rm-more > summary::-webkit-details-marker { display: none; }
     .rm-more > summary:hover { background: #eef2ff; }
     .rm-more[open] > summary { display: none; }
@@ -53,8 +53,8 @@
     /* the generic .dark button rule above would otherwise also repaint the selected/hovered ones */
     .dark .rm-types button.is-on { background: var(--c); border-color: var(--c); color: #fff; }
     .dark .rm-outcomes button:hover, .dark .rm-outcomes button.is-on { background: var(--c); color: #fff; }
-    .dark .rm-count, .dark .rm-quick button { background: rgba(99,102,241,.15); color: #a5b4fc; }
-    .dark .rm-quick button:hover, .dark .rm-more > summary:hover, .dark .rl-add:hover { background: rgba(99,102,241,.25); }
+    .dark .rm-count, .dark .rm-quick button { background: rgb(var(--brand-600) / .15); color: #a5b4fc; }
+    .dark .rm-quick button:hover, .dark .rm-more > summary:hover, .dark .rl-add:hover { background: rgb(var(--brand-600) / .25); }
     .dark .rm-more > summary, .dark .rl-n { color: #a5b4fc; }
     .dark .rm-later { background: rgba(245,158,11,.1); }
     .dark .rm-later > button:not(.rm-save) { background: #111827; border-color: rgba(245,158,11,.35); color: #fcd34d; }
@@ -71,7 +71,7 @@
     .rl-n { font-weight: 700; color: #4338ca; }
     .rl-fu { font-weight: 800; padding: 0 .4rem; border-radius: .4rem; background: #fef3c7; color: #92400e; }
     .rl-fu.is-late { background: #fee2e2; color: #b91c1c; }
-    .rl-add { font-size: .72rem; font-weight: 700; color: #6366f1; padding: .15rem .45rem; border-radius: .5rem; border: 1px dashed #c7d2fe; }
+    .rl-add { font-size: .72rem; font-weight: 700; color: rgb(var(--brand-600)); padding: .15rem .45rem; border-radius: .5rem; border: 1px dashed #c7d2fe; }
     .rl-add:hover { background: #eef2ff; }
     .dark .rl-box { background: #0b1220; border-color: #1f2937; }
     .dark .rl-box:hover { background: #1e1b4b; border-color: #3730a3; }

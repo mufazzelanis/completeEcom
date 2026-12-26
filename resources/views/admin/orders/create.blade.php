@@ -152,7 +152,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" x-show="item.product_id">
                             <div>
                                 <label class="block text-xs text-gray-500 mb-1">Quantity</label>
-                                <input type="number" min="1" :max="item.stock" x-model.number="item.quantity" :name="'quantity[' + i + ']'"
+                                <input type="number" min="1" :max="item.product_id ? item.stock : null" x-model.number="item.quantity" :name="'quantity[' + i + ']'"
                                     class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div>

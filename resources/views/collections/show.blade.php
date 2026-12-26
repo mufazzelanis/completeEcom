@@ -3,7 +3,7 @@
      the keyword, an intro, the matching products (ItemList), a buying guide, FAQs (FAQPage) and
      links to related keyword pages. --}}
 @php
-    $site = setting('site_name', 'Mitavin');
+    $site = setting('site_name', 'ShopVista');
     $kw = $collection->focus_keyword ?: $collection->title;
     $min = $products->map(fn ($p) => (float) $p->final_price)->filter()->min();
     $money = fn ($v) => setting('currency_symbol', '৳') . number_format((float) $v);

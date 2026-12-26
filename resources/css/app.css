@@ -1204,3 +1204,7 @@ html.dark { color-scheme: dark; }
 :where(html.dark) body:where(:not([data-theme-key="admin-theme"])) :is(.hover\:text-indigo-500, .hover\:text-indigo-600, .hover\:text-indigo-700, .hover\:text-indigo-800, .hover\:text-indigo-900):hover { color: theme('colors.indigo.400'); }
 :where(html.dark) body:where(:not([data-theme-key="admin-theme"])) :is(.hover\:text-green-600, .hover\:text-green-700, .hover\:text-green-800):hover { color: theme('colors.green.400'); }
 :where(html.dark) body:where(:not([data-theme-key="admin-theme"])) .hover\:text-emerald-800:hover { color: theme('colors.emerald.400'); }
+
+/* Links and buttons the signed-in user has no permission for (App\Support\Access\HideForbidden). */
+[data-no-access]:not([data-no-access="text"]) { display: none !important; }
+a[data-no-access="text"] { pointer-events: none; cursor: default; text-decoration: none; }

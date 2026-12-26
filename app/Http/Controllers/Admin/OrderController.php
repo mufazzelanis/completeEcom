@@ -38,9 +38,13 @@ class OrderController extends Controller
         if ($request->filled('source')) {
             $query->where('source', $request->source);
         }
+        // cancelled, but the customer's payment is still with the shop
+        if ($request->get('refund') === 'due') {
+            $query->where('status', 'cancelled')->where('payment_status', 'paid');
+        }
         // remark filters: calls promised for today or already overdue / pending orders nobody has noted yet
         match ($request->get('remark')) {
-            'due' => $this->callBackDue($query),
+            'due' => $query->callBackDue(),
             'none' => $query->doesntHave('remarks'),
             default => null,
         };
@@ -86,18 +90,6 @@ class OrderController extends Controller
         }
 
         return $query;
-    }
-
-    /**
-     * Open orders whose latest remark is a "call later" due by the end of today (store time),
-     * overdue ones included — the morning call list.
-     */
-    private function callBackDue($query)
-    {
-        $endOfToday = now(setting('timezone', 'Asia/Dhaka'))->endOfDay()->utc();
-
-        return $query->whereNotIn('status', ['delivered', 'cancelled', 'refunded'])
-            ->whereHas('latestRemark', fn ($r) => $r->where('outcome', 'call_later')->where('follow_up_at', '<=', $endOfToday));
     }
 
     private function applyStatusFilter($query, ?string $status)
@@ -160,7 +152,8 @@ class OrderController extends Controller
             'to_ship' => Order::where('status', 'processing')->count(),
             'unverified' => \App\Models\Payment::where('status', 'pending_verification')->count(),
             // remark quick filters
-            'call_due' => $this->callBackDue(Order::query())->count(),
+            'call_due' => Order::query()->callBackDue()->count(),
+            'refund_due' => Order::where('status', 'cancelled')->where('payment_status', 'paid')->count(),
             'no_remark' => Order::where('status', 'pending')->doesntHave('remarks')->count(),
         ];
         $paymentMethods = Order::query()->whereNotNull('payment_method')->distinct()->orderBy('payment_method')->pluck('payment_method');
@@ -262,6 +255,7 @@ class OrderController extends Controller
         return response()->json([
             'message' => $changed . ' order(s) marked ' . ucfirst($data['status']) . ($changed < count($data['ids']) ? ' (' . (count($data['ids']) - $changed) . ' already were).' : '.'),
             'status' => $data['status'],
+            'payments' => Order::whereIn('id', $data['ids'])->pluck('payment_status', 'id'),
         ]);
     }
 
@@ -330,15 +324,42 @@ class OrderController extends Controller
     {
         $request->validate([
             'status' => 'required|in:' . implode(',', self::STATUSES),
+            'courier' => 'nullable|string|in:' . implode(',', \App\Models\OrderFulfillment::COURIERS),
+            'tracking_number' => 'nullable|string|max:80',
+            'courier_charge' => 'nullable|numeric|min:0|max:100000',
+            'cancel_reason' => 'nullable|string|in:' . implode(',', \App\Models\OrderFulfillment::CANCEL_REASONS),
         ]);
 
         $this->applyStatus($order, $request->status);
 
-        if ($request->expectsJson()) {
-            return response()->json(['message' => 'Order status updated.', 'status' => $order->status, 'payment_status' => $order->payment_status]);
+        // Shipping / cancellation details (order_fulfillments) for the courier and cancellation
+        // reports. Only the fields that were sent are touched, so a plain status change keeps
+        // what's stored. After applyStatus, so the row with its stage time already exists.
+        $details = array_filter($request->only(['courier', 'tracking_number', 'courier_charge']), fn ($v) => $v !== null && $v !== '');
+        if (in_array($request->status, ['cancelled', 'refunded'], true) && $request->filled('cancel_reason')) {
+            $details['cancel_reason'] = $request->cancel_reason;
+        }
+        if ($details) {
+            \App\Models\OrderFulfillment::updateOrCreate(['order_id' => $order->id], $details);
         }
 
-        return back()->with('success', 'Order status updated.');
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $this->statusMessage($order), 'status' => $order->status, 'payment_status' => $order->payment_status]);
+        }
+
+        return back()->with('success', $this->statusMessage($order));
+    }
+
+    /** What just happened, including the part the staff member did not click. */
+    private function statusMessage(Order $order): string
+    {
+        if ($order->refundDue()) {
+            return 'Order cancelled. It is already paid — the customer still has to get the money back.';
+        }
+
+        return $order->status === 'cancelled' && $order->payment_status === 'failed'
+            ? 'Order cancelled and its payment marked failed.'
+            : 'Order status updated.';
     }
 
     /** One status change with all its side effects (refund sync, stock, audit, customer notice). */
@@ -435,42 +456,6 @@ class OrderController extends Controller
             'score' => $fraud['score'],
             'flags' => implode(', ', $fraud['flags'] ?? []),
         ]);
-    }
-
-    public function destroy(Order $order)
-    {
-        // vendor_transactions.order_id cascades on delete — a hard delete here would
-        // silently wipe out commission records a vendor is still owed (hold/available) or
-        // has already been paid for (paid, linked to a real VendorPayout), leaving that
-        // payout's ledger with a total but no supporting breakdown. 'cancelled' transactions
-        // represent no real money owed, so those don't block deletion.
-        $hasRealVendorEarnings = \App\Models\VendorTransaction::where('order_id', $order->id)
-            ->whereIn('status', ['hold', 'available', 'paid'])
-            ->exists();
-        if ($hasRealVendorEarnings) {
-            return back()->with('error', 'This order has vendor commission records (owed or already paid out) and cannot be deleted. Cancel/refund the order instead to keep its financial history intact.');
-        }
-
-        // returns.order_id also cascades on delete — same reasoning, for a return that's
-        // already had stock restored or a refund actually handled. A still-'pending' or
-        // 'rejected' return never moved anything, so those don't block deletion.
-        $hasProcessedReturn = \App\Models\ProductReturn::where('order_id', $order->id)
-            ->whereIn('status', ['approved', 'in_progress', 'completed'])
-            ->exists();
-        if ($hasProcessedReturn) {
-            return back()->with('error', 'This order has a processed return/refund record and cannot be deleted, to keep that history intact.');
-        }
-
-        AuditLogger::log(
-            'order.deleted',
-            "Order {$order->order_number} was deleted (total: ৳{$order->total})",
-            null,
-            ['order_number' => $order->order_number, 'total' => $order->total, 'user_id' => $order->user_id]
-        );
-
-        $order->delete();
-
-        return redirect()->route('admin.orders.index')->with('success', 'Order deleted.');
     }
 
     public function invoice(Order $order)

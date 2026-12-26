@@ -8,13 +8,10 @@
         <span>Back to Order</span>
     </a>
 
-    <div class="bg-white rounded-2xl shadow-sm p-8">
+    <div class="bg-white rounded-2xl shadow-sm p-5 sm:p-8">
         <h1 class="text-xl font-bold text-gray-900 mb-1">Request Return</h1>
         <p class="text-sm text-gray-500 mb-6">Order <span class="font-medium text-gray-700">{{ $order->order_number }}</span></p>
 
-        @if(session('error'))
-        <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>
-        @endif
         @if($errors->any())
         <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
             @foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach

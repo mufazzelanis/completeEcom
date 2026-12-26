@@ -209,7 +209,9 @@
             left: {{ max(1, (int) $landingPage->urgency_bar_minutes * 60 + (int) $landingPage->urgency_bar_seconds) }},
             get mm() { return String(Math.floor(this.left / 60)).padStart(2, '0'); },
             get ss() { return String(this.left % 60).padStart(2, '0'); },
-        }" x-init="setInterval(() => { if (left > 0) left--; }, 1000)">
+            _t: null,
+            destroy() { clearInterval(this._t); },
+        }" x-init="_t = setInterval(() => { if (left > 0) left--; }, 1000)">
         <span>{{ $landingPage->urgency_bar_text }}</span>
         <b x-text="mm + ':' + ss">{{ str_pad((string) (int) $landingPage->urgency_bar_minutes, 2, '0', STR_PAD_LEFT) }}:{{ str_pad((string) (int) $landingPage->urgency_bar_seconds, 2, '0', STR_PAD_LEFT) }}</b>
     </div>
@@ -277,15 +279,25 @@
             left: {{ max(1, (int) $landingPage->urgency_bar_minutes * 60 + (int) $landingPage->urgency_bar_seconds) }},
             get mm() { return String(Math.floor(this.left / 60)).padStart(2, '0'); },
             get ss() { return String(this.left % 60).padStart(2, '0'); },
+            _t: null,
+            _ro: null,
+            init() {
+                this._t = setInterval(() => { if (this.left > 0) this.left--; }, 1000);
+                {{-- The sticky header sits right under this bar; when the text wraps to two
+                     lines on a phone the bar grows, so feed its real height to the header. --}}
+                const sync = () => document.documentElement.style.setProperty('--lp-bar-h', this.$el.offsetHeight + 'px');
+                sync();
+                if (window.ResizeObserver) { this._ro = new ResizeObserver(sync); this._ro.observe(this.$el); }
+            },
+            destroy() { clearInterval(this._t); this._ro && this._ro.disconnect(); document.documentElement.style.removeProperty('--lp-bar-h'); },
         }"
-        x-init="setInterval(() => { if (left > 0) left--; }, 1000)"
         class="bg-green-50 border-b border-green-100 text-green-800 text-xs sm:text-sm font-medium px-3 py-2 flex items-center justify-center gap-2 text-center sticky top-0 z-50">
         <span class="min-w-0">{{ $landingPage->urgency_bar_text }}</span>
         <span class="font-mono font-bold bg-white border border-green-200 rounded px-1.5 py-0.5 shrink-0" x-text="mm + ':' + ss"></span>
     </div>
     @endif
 
-    <header class="border-b border-gray-100 sticky z-40 bg-white/95 backdrop-blur" style="top: {{ $landingPage->urgency_bar_enabled && $landingPage->urgency_bar_text && !session('order_success') ? '2.25rem' : '0' }};">
+    <header class="border-b border-gray-100 sticky z-40 bg-white/95 backdrop-blur" style="top: {{ $landingPage->urgency_bar_enabled && $landingPage->urgency_bar_text && !session('order_success') ? 'var(--lp-bar-h, 2.25rem)' : '0' }};">
         <div class="px-4 h-[4.5rem] flex items-center justify-between gap-3">
             <a href="{{ url($landingPage->slug) }}" class="flex items-center gap-2 min-w-0">
                 @if($logoUrl)

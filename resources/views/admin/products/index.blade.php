@@ -38,13 +38,13 @@
 <style>
     /* ── Products list (page-local; the compiled Tailwind build may not carry new utilities) ── */
     .pl-sel { border: 1px solid #e5e7eb; border-radius: .75rem; padding: .5rem .75rem; font-size: .875rem; background: #fff; }
-    .pl-sel:focus { outline: none; box-shadow: 0 0 0 2px #6366f1; }
-    .pl-sel.is-set { border-color: #a5b4fc; background: #eef2ff; color: #3730a3; font-weight: 600; }
-    .pl-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .35rem .2rem .65rem; border-radius: 999px; background: #eef2ff; color: #4338ca; font-size: .75rem; font-weight: 600; }
-    .pl-chip a { display: inline-flex; width: 1.1rem; height: 1.1rem; align-items: center; justify-content: center; border-radius: 999px; color: #6366f1; }
-    .pl-chip a:hover { background: #c7d2fe; color: #312e81; }
+    .pl-sel:focus { outline: none; box-shadow: 0 0 0 2px rgb(var(--brand-600)); }
+    .pl-sel.is-set { border-color: rgb(var(--brand-300)); background: rgb(var(--brand-50)); color: rgb(var(--brand-800)); font-weight: 600; }
+    .pl-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .35rem .2rem .65rem; border-radius: 999px; background: rgb(var(--brand-50)); color: rgb(var(--brand-800)); font-size: .75rem; font-weight: 600; }
+    .pl-chip a { display: inline-flex; width: 1.1rem; height: 1.1rem; align-items: center; justify-content: center; border-radius: 999px; color: rgb(var(--brand-600)); }
+    .pl-chip a:hover { background: rgb(var(--brand-200)); color: #312e81; }
     .pl-name { display: block; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pl-name:hover, .pl-link:hover { color: #4f46e5; text-decoration: underline dotted; text-underline-offset: 3px; }
+    .pl-name:hover, .pl-link:hover { color: rgb(var(--brand-btn)); text-decoration: underline dotted; text-underline-offset: 3px; }
     .pl-link { cursor: pointer; }
     .pl-quick { color: #a78bfa; }
     .pl-quick:hover { color: #7c3aed; background: #f5f3ff; }
@@ -54,7 +54,7 @@
     .pl-bulk { position: sticky; top: 0; z-index: 30; }
     .pl-filter-more { display: contents; }
     .pl-more-btn, .pl-mobile-only { display: none; }
-    .pl-bulk select { border: 1px solid #c7d2fe; border-radius: .6rem; padding: .3rem .5rem; font-size: .8rem; background: #fff; max-width: 11rem; }
+    .pl-bulk select { border: 1px solid rgb(var(--brand-200)); border-radius: .6rem; padding: .3rem .5rem; font-size: .8rem; background: #fff; max-width: 11rem; }
     .pl-bulk .pl-bbtn { font-size: .8rem; font-weight: 600; padding: .3rem .6rem; border-radius: .6rem; transition: background-color .15s; }
     .pl-bulk .pl-bbtn:hover { background: #fff; }
     .pl-loading { opacity: .55; pointer-events: none; transition: opacity .15s; }
@@ -64,13 +64,13 @@
     .pl-sheet { background: #fff; width: 27rem; max-width: 100%; height: 100%; display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0,0,0,.15); }
     .pl-sheet label { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin-bottom: .3rem; }
     .pl-in { width: 100%; border: 1px solid #e5e7eb; border-radius: .7rem; padding: .6rem .75rem; font-size: .95rem; background: #fff; color: #111827; }
-    .pl-in:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.18); }
+    .pl-in:focus { outline: none; border-color: rgb(var(--brand-600)); box-shadow: 0 0 0 3px rgb(var(--brand-600) / .18); }
     .pl-in.is-bad { border-color: #ef4444; }
     .pl-in:disabled { background: #f3f4f6; color: #9ca3af; }
     .pl-err { color: #dc2626; font-size: .75rem; margin-top: .25rem; }
     .pl-step { display: flex; border: 1px solid #e5e7eb; border-radius: .7rem; overflow: hidden; }
     .pl-step button { width: 2.75rem; font-size: 1.2rem; font-weight: 700; color: #4b5563; background: #f9fafb; }
-    .pl-step button:hover { background: #eef2ff; color: #4f46e5; }
+    .pl-step button:hover { background: rgb(var(--brand-50)); color: rgb(var(--brand-btn)); }
     .pl-step input { flex: 1; min-width: 0; border: 0; text-align: center; font-weight: 800; font-size: 1.05rem; color: #111827; background: #fff; padding: .55rem 0; -moz-appearance: textfield; appearance: textfield; }
     .pl-step input::-webkit-outer-spin-button, .pl-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .pl-step input:focus { outline: none; }
@@ -88,10 +88,10 @@
     .dark .pl-step button { background: #111827; color: #d1d5db; }
     .dark .pl-tg { border-color: #374151; }
     .dark .pl-in:disabled { background: #0b1220; }
-    .dark .pl-sel.is-set { background: rgba(99,102,241,.18); border-color: #6366f1; color: #c7d2fe; }
-    .dark .pl-chip { background: rgba(99,102,241,.18); color: #c7d2fe; }
-    .dark .pl-chip a { color: #a5b4fc; }
-    .dark .pl-chip a:hover { background: rgba(99,102,241,.35); color: #e0e7ff; }
+    .dark .pl-sel.is-set { background: rgb(var(--brand-600) / .18); border-color: rgb(var(--brand-600)); color: rgb(var(--brand-200)); }
+    .dark .pl-chip { background: rgb(var(--brand-600) / .18); color: rgb(var(--brand-200)); }
+    .dark .pl-chip a { color: rgb(var(--brand-300)); }
+    .dark .pl-chip a:hover { background: rgb(var(--brand-600) / .35); color: rgb(var(--brand-200)); }
     .dark .pl-quick:hover { color: #c4b5fd; background: rgba(139,92,246,.15); }
     .dark .pl-bulk .pl-bbtn:hover { background: rgba(255,255,255,.08); }
     .dark .pl-flash { animation-name: plFlashDark; }
@@ -132,7 +132,17 @@
     }
 </style>
 
-<div class="mb-6 bg-white rounded-2xl shadow-sm p-4">
+<div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+    <div>
+        <h1 class="a-title">Products</h1>
+        <p class="a-sub">{{ number_format($products->total()) }} product{{ $products->total() === 1 ? '' : 's' }}{{ $chips ? ' match these filters' : '' }}</p>
+    </div>
+    <a href="{{ route('admin.products.create') }}" class="a-btn is-primary">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14m7-7H5"/></svg>Add product
+    </a>
+</div>
+
+<div class="mb-4 bg-white rounded-2xl shadow-sm p-4">
     {{-- Filters apply as soon as one changes (no "Filter" click needed) and are remembered:
          after an edit, delete, duplicate or bulk action the list comes back exactly as it was. --}}
     <form action="{{ route('admin.products.index') }}" method="GET" id="admin-product-filter"
@@ -196,7 +206,7 @@
             </select>
 
             <button type="button" @click="more = !more" class="pl-more-btn pl-sel" style="flex: 1 1 calc(50% - .5rem); font-weight: 600;">
-                <span x-text="more ? 'Hide filters' : 'More filters'">More filters</span>@if($moreCount) <span style="color:#4f46e5">({{ $moreCount }})</span>@endif
+                <span x-text="more ? 'Hide filters' : 'More filters'">More filters</span>@if($moreCount) <span style="color:rgb(var(--brand-btn))">({{ $moreCount }})</span>@endif
             </button>
 
             <div class="pl-filter-more">
@@ -279,12 +289,6 @@
                 <a href="{{ route('admin.products.index', ['reset' => 1]) }}" class="px-4 py-2 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50">Clear all</a>
             @endif
 
-            <div class="ml-auto">
-                <a href="{{ route('admin.products.create') }}" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    Add Product
-                </a>
-            </div>
         </div>
 
         <!-- Active filter chips — ✕ removes just that one -->
@@ -525,7 +529,7 @@
                         @endforeach
                     @endforeach
                 </select>
-                <button type="button" x-show="bulkCategory" x-cloak @click="bulk('set_category', { category_id: bulkCategory })" class="pl-bbtn" style="background:#4f46e5;color:#fff">Apply</button>
+                <button type="button" x-show="bulkCategory" x-cloak @click="bulk('set_category', { category_id: bulkCategory })" class="pl-bbtn" style="background:rgb(var(--brand-btn));color:#fff">Apply</button>
             </span>
             <span class="flex items-center gap-1">
                 <select x-model="bulkBrand" aria-label="Set brand for selected">
@@ -535,7 +539,7 @@
                         <option value="{{ $brand->id }}">{{ $brand->name }}</option>
                     @endforeach
                 </select>
-                <button type="button" x-show="bulkBrand" x-cloak @click="bulk('set_brand', { brand_id: bulkBrand === 'none' ? null : bulkBrand })" class="pl-bbtn" style="background:#4f46e5;color:#fff">Apply</button>
+                <button type="button" x-show="bulkBrand" x-cloak @click="bulk('set_brand', { brand_id: bulkBrand === 'none' ? null : bulkBrand })" class="pl-bbtn" style="background:rgb(var(--brand-btn));color:#fff">Apply</button>
             </span>
             <button type="button" @click="bulk('delete')" class="pl-bbtn pl-t-bad ml-auto">Delete</button>
         </div>
@@ -580,7 +584,7 @@
 
     {{-- Mobile: select-all for the cards (the table header is hidden there) --}}
     <div class="pl-mobile-only mt-3 text-center" x-show="pageIds.length" x-cloak>
-        <button type="button" class="text-sm font-semibold" style="color:#4f46e5"
+        <button type="button" class="text-sm font-semibold" style="color:rgb(var(--brand-btn))"
                 @click="selected = pageIds.every(id => selected.includes(id)) ? selected.filter(id => !pageIds.includes(id)) : [...new Set([...selected, ...pageIds])]"
                 x-text="pageIds.every(id => selected.includes(id)) ? 'Unselect this page' : 'Select all on this page'"></button>
     </div>
@@ -690,7 +694,7 @@
                     <a :href="ed.edit_url" class="text-sm font-medium text-gray-500 hover:text-indigo-600">Full edit →</a>
                     <span class="ml-auto text-xs text-gray-400 hidden sm:inline" x-text="dirty.length ? dirty.length + ' change(s) · Ctrl+Enter' : 'No changes'"></span>
                     <button type="button" @click="close()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">Cancel</button>
-                    <button type="submit" :disabled="saving" class="px-5 py-2 rounded-xl text-sm font-bold text-white disabled:opacity-60" style="background:#4f46e5">
+                    <button type="submit" :disabled="saving" class="px-5 py-2 rounded-xl text-sm font-bold text-white disabled:opacity-60" style="background:rgb(var(--brand-btn))">
                         <span x-text="saving ? 'Saving…' : 'Save'">Save</span>
                     </button>
                 </div>

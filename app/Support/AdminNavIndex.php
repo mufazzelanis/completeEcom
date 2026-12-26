@@ -9,9 +9,20 @@ namespace App\Support;
  */
 class AdminNavIndex
 {
-    public static function all(): array
+    /** @param \App\Models\User|null $user only the pages this user may open; null = every page */
+    public static function all(?\App\Models\User $user = null): array
     {
-        return [
+        $list = self::pages();
+        if ($user === null || \App\Support\Access\Access::isSuperAdmin($user)) {
+            return $list;
+        }
+
+        return array_values(array_filter($list, fn ($item) => \App\Support\Access\Access::canUrl($user, $item['url'])));
+    }
+
+    private static function pages(): array
+    {
+        return array_merge([
             ['label' => 'Dashboard', 'url' => route('admin.dashboard'), 'group' => 'General'],
             ['label' => 'Live Visitors', 'url' => route('admin.live-visitors.index'), 'group' => 'General'],
             ['label' => 'Alerts (new orders & subscribers)', 'url' => route('admin.alerts.index'), 'group' => 'Notifications'],
@@ -50,6 +61,8 @@ class AdminNavIndex
             ['label' => 'Pending Vendor Products', 'url' => route('admin.products.index', ['approval_status' => 'pending']), 'group' => 'Vendors'],
             ['label' => 'Pending Vendor Categories', 'url' => route('admin.categories.index'), 'group' => 'Vendors'],
             ['label' => 'Orders', 'url' => route('admin.orders.index'), 'group' => 'Sales'],
+            ['label' => 'Deleted Orders (trash)', 'url' => route('admin.orders.trash'), 'group' => 'Sales'],
+            ['label' => 'Refund due — cancelled but paid orders', 'url' => route('admin.orders.index', ['refund' => 'due']), 'group' => 'Sales'],
             ['label' => 'Custom Invoices', 'url' => route('admin.custom-invoices.index'), 'group' => 'Sales'],
             ['label' => 'Incomplete Checkouts', 'url' => route('admin.checkout-leads.index'), 'group' => 'Sales'],
             ['label' => 'Stock Alerts', 'url' => route('admin.stock-alerts.index'), 'group' => 'Sales'],
@@ -63,11 +76,6 @@ class AdminNavIndex
             ['label' => 'Reports Overview', 'url' => route('admin.reports.index'), 'group' => 'Reports'],
             ['label' => 'SEO Insights (Google Search Console keywords)', 'url' => route('admin.seo-insights.index'), 'group' => 'Reports'],
             ['label' => 'Page Speed (real visitors, INP)', 'url' => route('admin.page-speed.index'), 'group' => 'Reports'],
-            ['label' => 'Sales Report', 'url' => route('admin.reports.sales'), 'group' => 'Reports'],
-            ['label' => 'Revenue Report', 'url' => route('admin.reports.revenue'), 'group' => 'Reports'],
-            ['label' => 'Product Report', 'url' => route('admin.reports.products'), 'group' => 'Reports'],
-            ['label' => 'Customer Report', 'url' => route('admin.reports.customers'), 'group' => 'Reports'],
-            ['label' => 'Inventory Report', 'url' => route('admin.reports.inventory'), 'group' => 'Reports'],
             ['label' => 'Blog Posts', 'url' => route('admin.blog.posts.index'), 'group' => 'CMS'],
             ['label' => 'Blog Categories', 'url' => route('admin.blog.categories.index'), 'group' => 'CMS'],
             ['label' => 'AI Blog Dashboard', 'url' => route('admin.ai-blog.index'), 'group' => 'AI Blog'],
@@ -93,6 +101,8 @@ class AdminNavIndex
             ['label' => 'Notification Settings', 'url' => route('admin.notifications.settings'), 'group' => 'Notifications'],
             ['label' => 'Users', 'url' => route('admin.users.index'), 'group' => 'People'],
             ['label' => 'Roles & Permissions', 'url' => route('admin.roles.index'), 'group' => 'People'],
+            ['label' => 'Permission Matrix (roles x modules)', 'url' => route('admin.access.matrix'), 'group' => 'People'],
+            ['label' => 'Permission History (who changed access)', 'url' => route('admin.access.audit'), 'group' => 'People'],
             ['label' => 'Support Tickets', 'url' => route('admin.support-tickets.index'), 'group' => 'Support'],
             ['label' => 'Fraud Alerts', 'url' => route('admin.orders.index', ['fraud' => 1]), 'group' => 'Security'],
             ['label' => 'Activity Log', 'url' => route('admin.activity-logs.index'), 'group' => 'Security'],
@@ -125,8 +135,18 @@ class AdminNavIndex
             ['label' => 'Page Settings', 'url' => route('admin.settings.show', 'pages'), 'group' => 'Settings'],
             ['label' => 'Theme & Design Settings', 'url' => route('admin.settings.show', 'theme'), 'group' => 'Settings'],
             ['label' => 'Security Settings', 'url' => route('admin.settings.show', 'security'), 'group' => 'Settings'],
+            ['label' => 'Speed & Traffic (page cache)', 'url' => route('admin.settings.show', 'performance'), 'group' => 'Settings'],
             ['label' => 'Maintenance Settings', 'url' => route('admin.settings.show', 'maintenance'), 'group' => 'Settings'],
             ['label' => 'API & Integration Settings', 'url' => route('admin.settings.show', 'api'), 'group' => 'Settings'],
-        ];
+        ], self::reports());
+    }
+
+    /** Every Report Center report (and Expenses), searchable by name and purpose. */
+    private static function reports(): array
+    {
+        $list = array_map(fn ($r) => ['label' => $r['t'] . ' (' . $r['p'] . ')', 'url' => $r['u'], 'group' => 'Reports · ' . $r['g']], \App\Reports\ReportRegistry::index());
+        $list[] = ['label' => 'Expenses (business costs)', 'url' => route('admin.expenses.index'), 'group' => 'Reports'];
+
+        return $list;
     }
 }

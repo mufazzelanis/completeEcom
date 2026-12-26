@@ -190,6 +190,7 @@ class CrmDashboardController extends Controller
 
     public function sync(CrmSync $sync)
     {
+        @set_time_limit(300); // the first run links every past order
         $st = $sync->run();
 
         return back()->with('success', "Sync done — {$st['orders']} orders linked, {$st['users']} accounts and {$st['subscribers']} subscribers added, {$st['refreshed']} contacts recalculated.");

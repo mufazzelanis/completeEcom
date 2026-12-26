@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Review;
+use App\Support\PageCache;
 use App\Support\PageView;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -31,6 +32,7 @@ class ProductController extends Controller
         // Shared with the client-side fbq('track', 'ViewContent', ..., {eventID}) call in
         // products/show.blade.php so Meta dedupes this pixel+CAPI pair into one event.
         $fbViewContentEventId = (string) Str::uuid();
+        request()->attributes->set(PageCache::VIEW_CONTENT_ID, $fbViewContentEventId);
         // View counter, activity log, recently-viewed history and the CAPI ViewContent —
         // now, or (Turbo hover-prefetch) only once the page is actually shown; see PageView.
         $pageViewToken = PageView::record('product', $product->id, ['event' => $fbViewContentEventId]);
@@ -63,6 +65,7 @@ class ProductController extends Controller
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->take(4)->get();
+        request()->attributes->set(PageCache::RELATED_IDS, $related->modelKeys());
 
         $wishlisted = auth()->check()
             ? $product->wishlists()->where('user_id', auth()->id())->exists()

@@ -75,47 +75,17 @@
                 </div>
             </div>
 
-            {{-- Permission Overrides --}}
-            @if(!$user->isAdmin())
-            <div class="bg-white rounded-2xl shadow-sm p-6">
-                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-1">
-                    <h2 class="text-base font-semibold text-gray-800">Permission Overrides</h2>
-                    <span class="text-xs text-gray-400">Overrides apply on top of the user's role permissions</span>
+            {{-- Access summary; changing it has its own page --}}
+            @if($access)
+            <div class="bg-white rounded-2xl shadow-sm p-6 flex flex-wrap items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <h2 class="text-base font-semibold text-gray-800">Access</h2>
+                    <p class="text-sm text-gray-500 mt-0.5">{{ count($access['names']) }} of {{ count(\App\Support\Access\PermissionCatalog::all()) }} permissions{{ $access['denied'] ? ' · ' . count($access['denied']) . ' taken away' : '' }}</p>
+                    @if(count($access['roles']) > 1)<p class="text-xs text-gray-500 mt-1">{{ implode(' · ', $access['roles']) }}</p>@endif
                 </div>
-                <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-3 text-xs text-amber-700">
-                    <strong>Not yet enforced:</strong> these overrides are saved but not currently checked anywhere in the admin panel. Anyone with admin panel access via their role has full access regardless of these settings.
-                </div>
-                <p class="text-xs text-gray-500 mb-4">
-                    <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 bg-green-400 rounded-full inline-block"></span><span>Green = granted by role</span></span>
-                    &nbsp;·&nbsp;
-                    <span class="inline-flex items-center space-x-1"><span class="w-2 h-2 bg-gray-300 rounded-full inline-block"></span><span>Gray = not in role</span></span>
-                </p>
-                @foreach($permissions as $group => $groupPerms)
-                    <div class="mb-5">
-                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">{{ $group }}</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            @foreach($groupPerms as $perm)
-                                @php
-                                    $override = $userPermissions[$perm->id] ?? null;
-                                    $inRole = in_array($perm->name, $effectivePermissions);
-                                    $currentType = $override ? $override->type : 'inherit';
-                                @endphp
-                                <div class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
-                                    <span class="text-sm text-gray-700 flex items-center space-x-2">
-                                        <span class="w-2 h-2 rounded-full {{ $inRole ? 'bg-green-400' : 'bg-gray-300' }}"></span>
-                                        <span>{{ $perm->display_name }}</span>
-                                    </span>
-                                    <select name="user_permissions[{{ $perm->id }}]"
-                                        class="text-xs border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white">
-                                        <option value="inherit" {{ $currentType === 'inherit' ? 'selected' : '' }}>Inherit</option>
-                                        <option value="grant"   {{ $currentType === 'grant'   ? 'selected' : '' }}>Grant</option>
-                                        <option value="deny"    {{ $currentType === 'deny'    ? 'selected' : '' }}>Deny</option>
-                                    </select>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endforeach
+                @if(auth()->user()->canRoute('admin.users.access'))
+                    <a href="{{ route('admin.users.access', $user) }}" class="px-4 py-2 rounded-xl text-sm font-medium border border-gray-200 text-indigo-600 hover:bg-gray-50 transition">Roles &amp; permissions for this user</a>
+                @endif
             </div>
             @endif
 

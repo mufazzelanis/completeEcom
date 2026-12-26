@@ -3,7 +3,7 @@
 
 @php
     use App\Support\CrmUi as Ui;
-    $canManage = auth()->user()->hasPermission('crm.manage');
+    $canManage = auth()->user()->hasPermission('crm_contacts.edit');
     $filterKeys = ['q', 'lifecycle_stage', 'rfm_segment', 'tag', 'owner', 'city', 'source', 'status', 'vip', 'account', 'min_spent', 'max_spent', 'inactive_days', 'segment', 'sort', 'rfm_r', 'rfm_f'];
     $filterCount = collect($filterKeys)->reject(fn ($k) => in_array($k, ['sort', 'q', 'rfm_r', 'rfm_f']) || ! request()->filled($k))->count();
     $rfmCell = collect(['R' => request('rfm_r'), 'F' => request('rfm_f')])->filter(fn ($v) => in_array((int) $v, [1, 2, 3, 4, 5], true));

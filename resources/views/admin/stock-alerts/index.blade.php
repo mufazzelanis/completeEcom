@@ -16,12 +16,12 @@
 
 <div class="sa-cards mb-6">
     @foreach([
-        ['People waiting', $counts['waiting'], '#6366f1', '🔔'],
+        ['People waiting', $counts['waiting'], 'rgb(var(--brand-600))', '🔔'],
         ['Products they want', $counts['products'], '#f59e0b', '📦'],
         ['Told this month', $counts['notified'], '#10b981', '✅'],
     ] as [$label, $value, $color, $icon])
         <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background: {{ $color }}1a;">{{ $icon }}</div>
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background: color-mix(in srgb, {{ $color }} 10%, transparent);">{{ $icon }}</div>
             <div>
                 <p class="text-2xl font-extrabold tabular-nums" style="color: {{ $color }};">{{ number_format($value) }}</p>
                 <p class="text-sm text-gray-500 dark:text-gray-400">{{ $label }}</p>
@@ -83,7 +83,7 @@
                         @if($inStock && $status === 'waiting')
                             <a href="https://wa.me/{{ $a->waPhone() }}?text={{ rawurlencode($waText) }}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg sa-xs font-bold text-white" style="background:#25d366;">WhatsApp</a>
                         @endif
-                        <a href="tel:{{ $a->phone }}" class="px-2 py-1 rounded-lg sa-xs font-bold" style="background:#6366f11a;color:#6366f1;">Call</a>
+                        <a href="tel:{{ $a->phone }}" class="px-2 py-1 rounded-lg sa-xs font-bold" style="background:rgb(var(--brand-600) / .1);color:rgb(var(--brand-600));">Call</a>
                         <form method="POST" action="{{ route('admin.stock-alerts.destroy', $a) }}">
                             @csrf @method('DELETE')
                             <button class="px-1.5 text-gray-300 hover:text-red-500" title="Remove">✕</button>

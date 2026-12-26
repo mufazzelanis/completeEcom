@@ -647,6 +647,8 @@
             // every second (see x-init below) purely to re-render the countdown text/isFree.
             firstViewedAt: {{ $firstViewedAt->timestamp * 1000 }},
             freeDeliveryMinutes: {{ $freeDeliveryMinutes ?? 'null' }},
+            _fdTimer: null,
+            destroy() { clearInterval(this._fdTimer); },
             now: Date.now(),
             get freeDeliverySecondsLeft() {
                 if (!this.freeDeliveryMinutes) return null;
@@ -687,7 +689,7 @@
              onto every "Order Now" button on the page individually. --}}
         x-init="
             new IntersectionObserver((entries, obs) => { if (entries[0].isIntersecting) { trackInitiateCheckout(); obs.disconnect(); } }, { threshold: 0.3 }).observe($el);
-            if (freeDeliveryMinutes) { setInterval(() => now = Date.now(), 1000); }
+            if (freeDeliveryMinutes) { _fdTimer = setInterval(() => now = Date.now(), 1000); }
         ">
         <div class="bg-white rounded-2xl shadow-xl p-5 reveal">
             @if($freeDeliveryMinutes)
@@ -901,10 +903,13 @@
                 const heroCta = document.getElementById('hero-cta');
                 const orderForm = document.getElementById('order-form');
                 if (!heroCta || !orderForm) { return; }
-                let heroPassed = false, formVisible = false;
-                const update = () => { this.show = heroPassed && !formVisible; };
-                new IntersectionObserver(([e]) => { heroPassed = !e.isIntersecting; update(); }, { threshold: 0 }).observe(heroCta);
-                new IntersectionObserver(([e]) => { formVisible = e.isIntersecting; update(); }, { threshold: 0.15 }).observe(orderForm);
+                let heroPassed = false, formVisible = false, formPassed = false;
+                {{-- formPassed: scrolled below the form (footer area): the bar has nothing left to point at --}}
+                const update = () => { this.show = heroPassed && !formVisible && !formPassed; };
+                this._obs = [new IntersectionObserver(([e]) => { heroPassed = !e.isIntersecting; update(); }, { threshold: 0 })];
+                this._obs[0].observe(heroCta);
+                this._obs.push(new IntersectionObserver(([e]) => { formVisible = e.isIntersecting; formPassed = !e.isIntersecting && e.boundingClientRect.top < 0; update(); }, { threshold: 0.15 }));
+                this._obs[1].observe(orderForm);
             },
         }"
         x-show="show" x-cloak

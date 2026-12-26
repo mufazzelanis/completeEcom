@@ -190,7 +190,7 @@
                     </td>
                     <td class="px-6 py-3 text-sm text-gray-500">
                         {{ $check->created_at->diffForHumans() }}
-                        @if($check->checkedBy)<span class="text-gray-300">· {{ $check->checkedBy->name }}</span>@endif
+                        @if($check->checkedBy)<span class="text-gray-500 dark:text-gray-400">· {{ $check->checkedBy->name }}</span>@endif
                     </td>
                 </tr>
                 @empty

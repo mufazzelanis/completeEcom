@@ -86,7 +86,7 @@ class User extends Authenticatable
         }
 
         // Custom roles: check the roles table
-        return DB::table('roles')->where('name', $this->role)->where('can_access_admin', true)->exists();
+        return DB::table('roles')->where('name', $this->role)->where('can_access_admin', true)->where('is_active', true)->exists();
     }
 
     public function hasRole(string|array $role): bool
@@ -104,74 +104,38 @@ class User extends Authenticatable
 
     public static function roleBadgeClass(string $role): string
     {
-        return match ($role) {
-            'admin' => 'bg-red-100 text-red-700',
-            'manager' => 'bg-purple-100 text-purple-700',
-            'staff' => 'bg-blue-100 text-blue-700',
-            'customer' => 'bg-gray-100 text-gray-600',
-            default => 'bg-indigo-100 text-indigo-700',
-        };
+        // the colour chosen in the role editor; once per request (list pages print it on every row)
+        static $badges = [];
+
+        return $badges[$role] ??= (Role::where('name', $role)->first() ?? new Role(['name' => $role]))->badgeClass();
     }
 
     // ── Permission helpers ────────────────────────────────────────────────────
 
+    /**
+     * Roles, inherited roles, extra roles and per-user grants/denies all count — see
+     * App\Support\Access\Access. Accepts "module.action", "prefix.*" and "a&b".
+     */
     public function hasPermission(string $permission): bool
     {
-        if ($this->role === 'admin') {
-            return true;
-        }
+        return \App\Support\Access\Access::can($this, $permission);
+    }
 
-        // Per-user deny overrides everything
-        if (DB::table('user_permissions')
-            ->join('permissions', 'permissions.id', '=', 'user_permissions.permission_id')
-            ->where('user_permissions.user_id', $this->id)
-            ->where('user_permissions.type', 'deny')
-            ->where('permissions.name', $permission)
-            ->exists()) {
-            return false;
-        }
-
-        // Per-user explicit grant
-        if (DB::table('user_permissions')
-            ->join('permissions', 'permissions.id', '=', 'user_permissions.permission_id')
-            ->where('user_permissions.user_id', $this->id)
-            ->where('user_permissions.type', 'grant')
-            ->where('permissions.name', $permission)
-            ->exists()) {
-            return true;
-        }
-
-        // Role-level permission
-        return DB::table('role_permissions')
-            ->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
-            ->where('role_permissions.role', $this->role)
-            ->where('permissions.name', $permission)
-            ->exists();
+    /** May this user open the given admin route (same rule the panel itself enforces)? */
+    public function canRoute(string $routeName, array $parameters = []): bool
+    {
+        return \App\Support\Access\Access::canRoute($this, $routeName, $parameters);
     }
 
     public function effectivePermissions(): array
     {
-        if ($this->role === 'admin') {
-            return Permission::pluck('name')->toArray();
-        }
+        return array_keys(\App\Support\Access\Access::permissionSet($this));
+    }
 
-        $rolePerms = DB::table('role_permissions')
-            ->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
-            ->where('role', $this->role)
-            ->pluck('permissions.name')
-            ->toArray();
-
-        $grants = DB::table('user_permissions')
-            ->join('permissions', 'permissions.id', '=', 'user_permissions.permission_id')
-            ->where('user_id', $this->id)->where('type', 'grant')
-            ->pluck('permissions.name')->toArray();
-
-        $denies = DB::table('user_permissions')
-            ->join('permissions', 'permissions.id', '=', 'user_permissions.permission_id')
-            ->where('user_id', $this->id)->where('type', 'deny')
-            ->pluck('permissions.name')->toArray();
-
-        return array_values(array_diff(array_unique(array_merge($rolePerms, $grants)), $denies));
+    /** Extra roles on top of users.role (each may expire). */
+    public function extraRoles()
+    {
+        return $this->belongsToMany(Role::class, 'user_roles')->withPivot(['expires_at', 'assigned_by'])->withTimestamps();
     }
 
     // ── Relationships ─────────────────────────────────────────────────────────

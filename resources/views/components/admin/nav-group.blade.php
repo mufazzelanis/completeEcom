@@ -16,6 +16,8 @@
         $groupIcon = $m[0];
     }
 @endphp
+{{-- A group whose links are all hidden (no permission) is not drawn at all. --}}
+@if(str_contains((string) $slot, '<a '))
 {{-- Open/closed state is applied server-side only for the group holding the current page;
      everything else (groups the admin pinned open) is restored by the script in
      partials/admin/sidebar-nav-behavior.blade.php before the sidebar is first shown. --}}
@@ -34,3 +36,4 @@
         </div>
     </div>
 </div>
+@endif

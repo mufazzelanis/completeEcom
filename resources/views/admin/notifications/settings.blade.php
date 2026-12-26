@@ -72,9 +72,8 @@ TWILIO_WHATSAPP_FROM=whatsapp:+14155238886
 ADMIN_NOTIFICATION_PHONE=+8801700000000</pre>
             </div>
             <div>
-                <h3 class="text-sm font-medium text-purple-700 mb-2">Push via Firebase FCM</h3>
-                <pre class="bg-gray-900 text-green-300 text-xs rounded-lg p-4 overflow-x-auto">PUSH_DRIVER=fcm
-FCM_SERVER_KEY=AAAAxxxxxx:APA91bHxxx...</pre>
+                <h3 class="text-sm font-medium text-purple-700 mb-2">Push (customers' phones and computers)</h3>
+                <pre class="bg-gray-900 text-green-300 text-xs rounded-lg p-4 overflow-x-auto">php artisan admin-alerts:setup</pre>
             </div>
             <div>
                 <h3 class="text-sm font-medium text-emerald-700 mb-2">WhatsApp via Meta Cloud API (alternative)</h3>

@@ -95,7 +95,7 @@
                 $steps = collect($v->path ?? []);
             @endphp
             <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 transition"
-                 style="box-shadow: {{ $isCheckout ? '0 0 0 2px #10b981, 0 8px 24px -8px #10b98166' : '0 1px 3px rgba(0,0,0,.08)' }}; border-left: 4px solid {{ $color }};"
+                 style="display: flow-root; box-shadow: {{ $isCheckout ? '0 0 0 2px #10b981, 0 8px 24px -8px #10b98166' : '0 1px 3px rgba(0,0,0,.08)' }}; border-left: 4px solid {{ $color }};"
                  x-data="{ open: !!(window.__lvOpen || {})[{{ $v->id }}] }">
                 <div class="flex gap-4">
                     {{-- picture / page icon --}}
@@ -151,7 +151,7 @@
                     </div>
                 </div>
 
-                @if(!$v->user?->canAccessAdmin() && auth()->user()->hasPermission('orders.update'))
+                @if(!$v->user?->canAccessAdmin() && auth()->user()->hasPermission('fraud.block'))
                     <a href="{{ route('admin.blocks.index', ['live' => $v->id]) }}" class="float-right mt-2 ml-3 text-xs font-semibold hover:underline" style="color:#dc2626">Block</a>
                 @endif
                 {{-- mobile: who / where in one line --}}
@@ -212,7 +212,7 @@
                     <span class="truncate flex-1 text-gray-700 dark:text-gray-300" title="{{ $v->product?->name ?? $v->title }}">{{ $icon }} {{ $v->product?->name ?? $v->title }}</span>
                     @if($v->cart_count > 0)<span title="Left with items in cart" style="color:#d97706;">🛒{{ $money($v->cart_total) }}</span>@endif
                     <span class="text-gray-400 flex-shrink-0">{{ \App\Models\LiveVisitor::flag($geo['cc'] ?? null) }} {{ $ago($v->last_seen_at) }} ago</span>
-                    @if(!$v->user?->canAccessAdmin() && auth()->user()->hasPermission('orders.update'))<a href="{{ route('admin.blocks.index', ['live' => $v->id]) }}" class="flex-shrink-0 font-semibold hover:underline" style="color:#dc2626">Block</a>@endif
+                    @if(!$v->user?->canAccessAdmin() && auth()->user()->hasPermission('fraud.block'))<a href="{{ route('admin.blocks.index', ['live' => $v->id]) }}" class="flex-shrink-0 font-semibold hover:underline" style="color:#dc2626">Block</a>@endif
                 </div>
             @empty
                 <p class="text-sm text-gray-400 py-2 text-center">Nobody yet.</p>

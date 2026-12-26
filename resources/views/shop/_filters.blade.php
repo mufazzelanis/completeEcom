@@ -131,10 +131,10 @@
             <div class="absolute inset-0 rounded-full bg-gray-200"></div>
             <div class="absolute h-full rounded-full bg-orange-500" :style="`left:${loPct}%; right:${100 - hiPct}%`"></div>
             <input type="range" min="0" :max="max" step="{{ max(1, round(($priceMax ?? 1000) / 200)) }}" x-model.number="lo"
-                @input="clampLo()" @change="submitNow()"
+                aria-label="Lowest price" @input="clampLo()" @change="submitNow()"
                 class="price-range absolute inset-x-0 top-1/2 -translate-y-1/2 w-full appearance-none bg-transparent pointer-events-none">
             <input type="range" min="0" :max="max" step="{{ max(1, round(($priceMax ?? 1000) / 200)) }}" x-model.number="hi"
-                @input="clampHi()" @change="submitNow()"
+                aria-label="Highest price" @input="clampHi()" @change="submitNow()"
                 class="price-range absolute inset-x-0 top-1/2 -translate-y-1/2 w-full appearance-none bg-transparent pointer-events-none">
         </div>
 

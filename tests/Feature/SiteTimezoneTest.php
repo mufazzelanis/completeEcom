@@ -160,17 +160,21 @@ class SiteTimezoneTest extends TestCase
         $this->order('2026-12-11 20:00:00', 500);
         // 17:00 UTC on the 11th = 23:00 Dhaka on the 11th → yesterday.
         $this->order('2026-12-11 17:00:00', 300);
+        // order() back-dates created_at quietly, so rebuild the daily summary the reports read.
+        $this->artisan('reports:rebuild', ['--all' => true])->assertSuccessful();
+        $this->assertEquals(500, \DB::table('report_sales_daily')->where('date', '2026-12-12')->sum('net'));
+        $this->assertEquals(300, \DB::table('report_sales_daily')->where('date', '2026-12-11')->sum('net'));
 
         $res = $this->actingAs($this->admin)->get(route('admin.reports.index'))->assertOk();
-        $this->assertEquals(500, $res->viewData('todayRevenue'));
-        $days = $res->viewData('last30')->pluck('revenue', 'date')->map(fn ($v) => (float) $v)->all();
-        $this->assertSame(['2026-12-11' => 300.0, '2026-12-12' => 500.0], $days);
+        $this->assertEquals(500, $res->viewData('today')->net);
+        $this->assertEquals(300, $res->viewData('yesterday')->net);
+        $this->assertEquals([300.0, 500.0], array_slice($res->viewData('values'), -2));
 
         // A date-range filter for the 12th (Dhaka) only picks the 02:00 order.
-        $sales = $this->get(route('admin.reports.sales', ['from' => '2026-12-12', 'to' => '2026-12-12']))->assertOk()
+        $sales = $this->get(route('admin.reports.show', ['sales', 'daily-sales', 'from' => '2026-12-12', 'to' => '2026-12-12']))->assertOk()
             ->assertSee('value="2026-12-12"', false);
-        $this->assertEquals(500, $sales->viewData('summary')->total_revenue);
-        $this->assertSame(['2026-12-12'], $sales->viewData('salesTrend')->pluck('period')->all());
+        $this->assertEquals(500, $sales->viewData('kpis')['net']['value']);
+        $this->assertSame(1, $sales->viewData('kpis')['orders']['value']);
 
         // The persisted daily snapshot buckets by the Dhaka date too.
         SalesReport::query()->delete();
@@ -178,8 +182,10 @@ class SiteTimezoneTest extends TestCase
         $this->assertEquals(500, SalesReport::whereDate('report_date', '2026-12-12')->value('total_revenue'));
         $this->assertEquals(300, SalesReport::whereDate('report_date', '2026-12-11')->value('total_revenue'));
 
-        // Admin dashboard "today" card agrees.
-        $this->assertSame(1, $this->get(route('admin.dashboard'))->assertOk()->viewData('stats')['today_orders']);
+        // The admin dashboard chart puts both orders on the same days: yesterday, today.
+        $series = $this->get(route('admin.dashboard'))->assertOk()->viewData('series');
+        $this->assertEquals([1, 1], array_slice($series['orders'], -2));
+        $this->assertEquals([300, 500], array_slice($series['sales'], -2));
     }
 
     public function test_date_filtered_admin_and_seller_pages_render(): void
@@ -187,9 +193,17 @@ class SiteTimezoneTest extends TestCase
         $range = ['from' => '2026-12-01', 'to' => '2026-12-12'];
         $this->order('2026-12-11 20:00:00');
         $this->actingAs($this->admin);
-        foreach (['sales', 'revenue', 'products', 'customers', 'orders', 'payments', 'marketing', 'shipping', 'returns'] as $r) {
-            $this->get(route("admin.reports.$r", $range))->assertOk()->assertSee('value="2026-12-01"', false);
+        foreach (\App\Reports\ReportRegistry::all() as $category => $cat) {
+            foreach ($cat['reports'] as $slug => $def) {
+                $res = $this->get(route('admin.reports.show', [$category, $slug] + $range))->assertOk();
+                if ($def->dated) {
+                    $res->assertSee('value="2026-12-01"', false)->assertSee('value="2026-12-12"', false);
+                }
+            }
         }
+        // The old report addresses still land on the Report Center.
+        $this->get(route('admin.reports.sales'))->assertRedirect(route('admin.reports.show', ['sales', 'daily-sales']));
+        $this->get('/admin/reports/revenue')->assertRedirect('/admin/reports/sales/profit-loss');
         $this->get(route('admin.payments.index', ['date_from' => '2026-12-01', 'date_to' => '2026-12-12']))->assertOk();
         $this->get(route('admin.stock-adjustments.index', ['date_from' => '2026-12-01', 'date_to' => '2026-12-12']))->assertOk();
         $this->get(route('admin.audit-logs.index', $range))->assertOk();
