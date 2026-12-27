@@ -69,6 +69,12 @@ class AppServiceProvider extends ServiceProvider
 
         $this->ignoreDeadViteDevServer();
 
+        // http://completeecom.localhost opens without the Windows hosts file; its pictures must not
+        // point back at the .test name, which stops working whenever that file is emptied
+        if ($this->app->environment('local') && ! $this->app->runningInConsole() && str_ends_with(request()->getHost(), '.localhost')) {
+            config(['filesystems.disks.public.url' => request()->getSchemeAndHttpHost() . '/storage']);
+        }
+
         // app.js (Alpine + Turbo, ~40 KB): no high-priority <link rel=modulepreload> and a
         // low-priority <script>, so on a slow phone connection the stylesheet and the hero
         // banner (the LCP image) get the bandwidth first. A module script never blocks

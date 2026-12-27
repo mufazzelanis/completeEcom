@@ -28,6 +28,7 @@ class PageCacheTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        \Illuminate\Support\Facades\Vite::useHotFile(storage_path('framework/testing/no-hot')); // the cache is off while `npm run dev` runs
         $this->category = Category::create(['name' => 'Toys', 'slug' => 'toys', 'is_active' => true]);
         $this->product = $this->product('Blue Robot', 500);
         Setting::set('page_cache_enabled', '1');
